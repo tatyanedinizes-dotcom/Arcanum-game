@@ -942,4 +942,95 @@ el('onlineLogout').onclick=async()=>{if(arcanumSupabase)await arcanumSupabase.au
 
 showPage('home');
 initOnline();
-</script></body></html>
+</script>
+<style>
+#arcSocial{position:fixed;right:12px;bottom:12px;z-index:9999;width:min(370px,calc(100vw - 24px));background:#171120;border:1px solid #d8b46b;border-radius:16px;box-shadow:0 12px 40px #000b;padding:12px;color:#f5edf8}
+#arcSocial header{display:flex;justify-content:space-between;align-items:center;color:#f4d99f;font:18px Georgia;margin-bottom:8px}
+#arcSocial .social-row{display:flex;gap:6px;margin:6px 0}
+#arcSocial input{min-width:0;flex:1;background:#100c17;color:white;border:1px solid #665274;border-radius:8px;padding:9px}
+#arcSocial button{padding:8px 10px;font-size:12px}
+#arcChatLog{height:130px;overflow:auto;background:#0d0a12;border:1px solid #493852;border-radius:9px;padding:8px;font-size:12px}
+#arcChatLog p{margin:4px 0;overflow-wrap:anywhere}
+#arcSocial .social-status{font-size:11px;color:#b9aabd;min-height:16px}
+#arcSocial .social-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#arcSocial .social-actions button.active{border-color:#80c49b;color:#80c49b}
+#arcSocial.collapsed #arcSocialBody{display:none}
+@media(max-width:500px){#arcSocial{bottom:8px;right:8px}}
+</style>
+<section id="arcSocial" aria-label="Chat e voz da arena">
+ <header><span>✦ COMUNICAÇÃO DA ARENA</span><button id="arcSocialToggle" aria-label="Recolher chat">−</button></header>
+ <div id="arcSocialBody">
+  <div class="social-row"><input id="arcRoom" maxlength="32" placeholder="Código da sala (ex.: ARENA4)"><button id="arcJoin">Entrar</button></div>
+  <div class="social-status" id="arcSocialStatus">Entre com o mesmo código que seus amigos.</div>
+  <div id="arcChatLog" aria-live="polite"><p>✦ O chat da arena aparecerá aqui.</p></div>
+  <div class="social-row"><input id="arcChatInput" maxlength="300" placeholder="Escreva para os jogadores…"><button id="arcSend">Enviar</button></div>
+  <div class="social-actions">
+   <button id="arcMic">🎙️ Ativar microfone</button><button id="arcMute" disabled>🔇 Silenciar</button><button id="arcLeave">Sair da sala</button>
+  </div>
+  <div class="social-row"><button id="arcSound" class="active">🔊 Sons ligados</button><button id="arcVibe" class="active">📳 Vibração ligada</button></div>
+  <div class="social-status" id="arcVoiceStatus">Voz: desligada · permita o acesso ao microfone quando solicitado.</div>
+ </div>
+</section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ let channel=null,room='',micStream=null,muted=false,peers=new Map(),audioCtx=null;
+ let soundOn=true,vibeOn=true;
+ const status=(s)=>$('arcSocialStatus').textContent=s;
+ const voiceStatus=(s)=>$('arcVoiceStatus').textContent=s;
+ const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function beep(freq=440,duration=.12,type='sine',volume=.045){
+  if(!soundOn)return;
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration);}catch(e){}
+ }
+ function fx(kind){const patterns={send:[[620,.07],[820,.08]],hit:[[130,.13],[85,.18]],magic:[[520,.12],[780,.16],[1040,.2]],win:[[523,.12],[659,.12],[784,.24]],defend:[[260,.1],[330,.1]]};(patterns[kind]||patterns.magic).forEach((p,i)=>setTimeout(()=>beep(p[0],p[1],kind==='hit'?'sawtooth':'sine'),i*95));if(vibeOn&&navigator.vibrate)navigator.vibrate(kind==='hit'?[70,35,100]:kind==='win'?[40,35,40,35,120]:35);}
+ window.ArcanumFX={play:fx,setSound(v){soundOn=!!v;},setVibration(v){vibeOn=!!v;}};
+ function addMessage(name,text){const p=document.createElement('p');p.innerHTML='<b>'+safe(name)+':</b> '+safe(text);$('arcChatLog').appendChild(p);$('arcChatLog').scrollTop=$('arcChatLog').scrollHeight;fx('send');}
+ function broadcast(type,payload){if(channel)channel.send({type:'broadcast',event:type,payload});}
+ function closePeers(){peers.forEach(pc=>pc.close());peers.clear();}
+ async function join(){
+  const sb=window.arcanumSupabase;if(!sb){status('Conexão online indisponível. Configure URL e chave pública do Supabase.');return;}
+  const code=$('arcRoom').value.trim().toUpperCase();if(!code){status('Digite o código da sala.');return;}
+  if(channel)await leave();room=code;
+  channel=sb.channel('arcanum-room-'+room,{config:{broadcast:{self:false}}});
+  channel.on('broadcast',{event:'chat'},({payload})=>addMessage(payload.name||'Duelista',payload.text||''));
+  channel.on('broadcast',{event:'hello'},async({payload})=>{if(micStream&&payload.id!==sb.auth.getUser()?.id)await makeOffer(payload.id);});
+  channel.on('broadcast',{event:'signal'},async({payload})=>{if(!micStream)return;await handleSignal(payload);});
+  const result=await channel.subscribe();
+  if(result!=='SUBSCRIBED'){status('Não foi possível entrar na sala. Verifique a configuração do Supabase.');channel=null;return;}
+  status('Conectado à sala '+room+'. Compartilhe esse código com até 3 amigos.');
+  $('arcChatLog').innerHTML='';broadcast('hello',{id:(await sb.auth.getUser()).data.user?.id||Math.random().toString(36).slice(2)});
+ }
+ async function makePeer(id){
+  if(peers.has(id))return peers.get(id);
+  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  micStream?.getTracks().forEach(t=>pc.addTrack(t,micStream));
+  pc.onicecandidate=e=>{if(e.candidate)broadcast('signal',{to:id,from:(window.arcanumSupabaseUserId||'guest'),candidate:e.candidate});};
+  pc.ontrack=e=>{let a=document.getElementById('arc-audio-'+id);if(!a){a=document.createElement('audio');a.id='arc-audio-'+id;a.autoplay=true;document.body.appendChild(a);}a.srcObject=e.streams[0];};
+  peers.set(id,pc);return pc;
+ }
+ async function makeOffer(id){const pc=await makePeer(id);const offer=await pc.createOffer();await pc.setLocalDescription(offer);broadcast('signal',{to:id,from:(await window.arcanumSupabase.auth.getUser()).data.user?.id,description:pc.localDescription});}
+ async function handleSignal(p){
+  const me=(await window.arcanumSupabase.auth.getUser()).data.user?.id;if(p.to&&p.to!==me)return;
+  let pc=peers.get(p.from);if(!pc)pc=await makePeer(p.from);
+  if(p.description){await pc.setRemoteDescription(p.description);if(p.description.type==='offer'){const answer=await pc.createAnswer();await pc.setLocalDescription(answer);broadcast('signal',{to:p.from,from:me,description:pc.localDescription});}}
+  if(p.candidate)try{await pc.addIceCandidate(p.candidate);}catch(e){}
+ }
+ async function enableMic(){
+  if(!channel){status('Entre em uma sala antes de ativar a voz.');return;}
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});muted=false;$('arcMic').textContent='🎙️ Microfone ativo';$('arcMute').disabled=false;voiceStatus('Microfone ativo. Aguardando conexão de voz com os outros jogadores.');const sb=window.arcanumSupabase;const id=(await sb.auth.getUser()).data.user?.id||'guest-'+Math.random().toString(36).slice(2);window.arcanumSupabaseUserId=id;broadcast('hello',{id});}
+  catch(e){voiceStatus('Não foi possível acessar o microfone: '+e.message);}
+ }
+ function mute(){if(!micStream)return;muted=!muted;micStream.getAudioTracks().forEach(t=>t.enabled=!muted);$('arcMute').textContent=muted?'🔊 Reativar':'🔇 Silenciar';voiceStatus(muted?'Microfone silenciado.':'Microfone ativo.');}
+ async function leave(){if(channel){await channel.unsubscribe();channel=null;}closePeers();if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}document.querySelectorAll('[id^="arc-audio-"]').forEach(a=>a.remove());room='';$('arcMic').textContent='🎙️ Ativar microfone';$('arcMute').disabled=true;voiceStatus('Voz: desligada.');status('Você saiu da sala.');}
+ $('arcJoin').onclick=join;$('arcMic').onclick=enableMic;$('arcMute').onclick=mute;$('arcLeave').onclick=leave;
+ $('arcSend').onclick=()=>{const text=$('arcChatInput').value.trim();if(!text||!channel)return;const name=localStorage.getItem('arcanum_player_name')||'Duelista';broadcast('chat',{name,text});addMessage('Você',text);$('arcChatInput').value='';};
+ $('arcChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('arcSend').click();});
+ $('arcSocialToggle').onclick=()=>{$('arcSocial').classList.toggle('collapsed');$('arcSocialToggle').textContent=$('arcSocial').classList.contains('collapsed')?'+':'−';};
+ $('arcSound').onclick=()=>{soundOn=!soundOn;$('arcSound').textContent=soundOn?'🔊 Sons ligados':'🔇 Sons desligados';$('arcSound').classList.toggle('active',soundOn);};
+ $('arcVibe').onclick=()=>{vibeOn=!vibeOn;$('arcVibe').textContent=vibeOn?'📳 Vibração ligada':'📴 Vibração desligada';$('arcVibe').classList.toggle('active',vibeOn);if(navigator.vibrate)navigator.vibrate(vibeOn?40:0);};
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(b.textContent||'').toLowerCase();if(/atacar|golpe|tsunami|ataque/.test(t))fx('hit');else if(/defender|bloquear|escudo/.test(t))fx('defend');else if(/poder|habilidade|magia|artefato/.test(t))fx('magic');});
+ window.addEventListener('beforeunload',()=>{if(channel)channel.unsubscribe();if(micStream)micStream.getTracks().forEach(t=>t.stop());});
+})();
+</script>
+</body></html>
