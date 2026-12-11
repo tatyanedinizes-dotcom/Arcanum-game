@@ -169,6 +169,31 @@
 .card-back-sigil{font-size:58px;color:#d9b66f;text-shadow:0 0 22px #d9b66f99}
 .fighter .portrait{filter:drop-shadow(0 5px 12px #000) saturate(1.25) contrast(1.1)}
 @media(max-width:600px){.card-art-frame{height:164px;min-height:164px}}
+
+/* ARCANUM — direção de arte adulta: grimórios de luxo, sem aparência infantil */
+.card{min-height:270px;border:1px solid #b99a62;border-radius:13px;padding:8px;background:linear-gradient(155deg,#29202b 0%,#100c13 72%);box-shadow:inset 0 0 0 2px #d4b77a18,inset 0 0 22px #000b,0 8px 18px #0008;position:relative}
+.card:before,.collection-card:before{content:"";position:absolute;inset:5px;border:1px solid #c6a76a55;border-radius:9px;pointer-events:none}
+.card .portrait{height:154px;width:100%;object-fit:cover;margin:0 0 7px;border-radius:7px;filter:saturate(.88) contrast(1.08) drop-shadow(0 5px 8px #000)}
+.card b{font:600 16px/1.15 Georgia,serif;letter-spacing:.035em;text-transform:uppercase;color:#f2dfb6}
+.card small{font:10px/1.35 Georgia,serif;letter-spacing:.035em;color:#d4c5b2}
+.card .rarity{font:9px Georgia,serif;letter-spacing:.18em;text-transform:uppercase;border-color:#c8a86c;color:#ead5a6;background:#171119}
+.card.arcano{border-color:#b9a2dc;background:linear-gradient(155deg,#282238,#0d0b13 75%)}.card.demonio{border-color:#b96b70;background:linear-gradient(155deg,#321a25,#0d090e 75%)}.card.deusa{border-color:#75aaa5;background:linear-gradient(155deg,#1a3030,#090f12 75%)}
+.card .statline span{font:10px Georgia,serif;border:1px solid #8e7652;background:#100d12;color:#e8d2a4}
+.collection-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px}
+.collection-card{position:relative;min-height:250px;padding:9px 9px 12px;border:1px solid #9c8058;border-radius:12px;background:linear-gradient(155deg,#29212c,#100c13 78%);box-shadow:0 8px 18px #0007,inset 0 0 18px #0008}
+.collection-card .portrait{height:164px;width:100%;object-fit:cover;border-radius:7px;margin:0 0 8px;filter:saturate(.88) contrast(1.08)}
+.collection-card b{font:600 14px Georgia,serif;letter-spacing:.04em;text-transform:uppercase;color:#f1dfbd}
+.collection-card small{font:10px/1.4 Georgia,serif;color:#cdbfae}
+.market-grid{gap:14px}
+.market-item{position:relative;padding:12px;border:1px solid #9b805b;border-radius:14px;background:linear-gradient(155deg,#2b222d,#100c13 78%);box-shadow:0 8px 20px #0008,inset 0 0 18px #0008}
+.market-item:before{content:"";position:absolute;inset:5px;border:1px solid #c5a66a44;border-radius:10px;pointer-events:none}
+.artifact-art{height:148px;border:1px solid #b99a6266;border-radius:9px;background:radial-gradient(ellipse at 50% 45%,#715b4633,#08070c 75%);box-shadow:inset 0 0 24px #000b}
+.artifact-art svg{max-width:220px;width:100%;height:100%;filter:drop-shadow(0 8px 12px #000b)}
+.market-item h4{font:600 16px Georgia,serif;letter-spacing:.035em;text-transform:uppercase;color:#f0d9a8}
+.market-item p{font:12px/1.45 Georgia,serif;color:#cdbfae}
+.market-item>small{font-size:10px;letter-spacing:.08em;color:#b9a98e}
+@media(max-width:600px){.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-card{min-height:230px}.collection-card .portrait{height:140px}}
+
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill coin-header" aria-live="polite">◈ <strong id="headerCoinBalance">1.000</strong> MOEDAS</span><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
@@ -626,7 +651,25 @@ function coins(){return Number(localStorage.getItem('arcanum_coins')||1000)}
 function setCoins(v){localStorage.setItem('arcanum_coins',String(Math.max(0,v)));const formatted=coins().toLocaleString('pt-BR');const n=el('coinBalance');if(n)n.textContent=formatted+' ◈';const h=el('headerCoinBalance');if(h)h.textContent=formatted}
 function ownedArtifacts(){try{return JSON.parse(localStorage.getItem('arcanum_artifacts')||'[]')}catch(e){return []}}
 let marketFilter='all';
-function renderMarket(){const grid=el('marketGrid');if(!grid)return;setCoins(coins());const owned=ownedArtifacts();const items=marketArtifacts.filter(a=>marketFilter==='all'||a.deck===marketFilter);grid.innerHTML=items.map(a=>{const have=owned.includes(a.id);return '<div class="market-item"><div class="artifact-art" aria-hidden="true"><svg viewBox="0 0 120 90"><defs><linearGradient id="art'+a.id+'" x2="1" y2="1"><stop stop-color="#f6dfaa"/><stop offset=".5" stop-color="#9d6cba"/><stop offset="1" stop-color="#24172f"/></linearGradient></defs><path d="M60 5L105 45 60 85 15 45Z" fill="none" stroke="url(#art'+a.id+')" stroke-width="3"/><circle cx="60" cy="45" r="25" fill="url(#art'+a.id+')" opacity=".85"/><path d="M60 19V71M34 45H86M42 27L78 63M78 27L42 63" stroke="#fff0c8" stroke-width="2" opacity=".8"/><text x="60" y="53" text-anchor="middle" font-size="24" fill="#fff5d8">'+(a.deck==='Demônios'?'♆':a.deck==='Deusas'?'✧':'✦')+'</text></svg></div><small>'+a.deck.toUpperCase()+' · '+a.owner+'</small><h4>✧ '+a.name+'</h4><p>'+a.desc+'</p><small>Preço: '+a.price+' ◈</small><button data-buy-artifact="'+a.id+'" '+(have?'disabled':'')+'>'+(have?'Adquirido':coins()<a.price?'Moedas insuficientes':'Comprar artefato')+'</button></div>'}).join('');grid.querySelectorAll('[data-buy-artifact]').forEach(b=>b.onclick=()=>buyArtifact(b.dataset.buyArtifact));}
+function artifactPortrait(a){
+ const demon=a.deck==='Demônios',goddess=a.deck==='Deusas';
+ const metal=demon?'#c06a68':goddess?'#82c7bd':'#c6a66a';
+ const glow=demon?'#8f293e':goddess?'#267c82':'#7860a8';
+ const motifs={
+  arcana_astrolabio:'<circle cx="90" cy="70" r="43"/><circle cx="90" cy="70" r="30"/><path d="M90 13V127M33 70H147M49 29L131 111M131 29L49 111"/><path d="M90 37L101 70 90 103 79 70Z" fill="#d9c18c"/>',
+  arcana_manto:'<path d="M90 18Q44 24 48 67Q52 106 90 126Q128 106 132 67Q136 24 90 18Z"/><path d="M90 28V116M57 55Q90 78 123 55M61 91Q90 105 119 91"/>',
+  arcana_torre:'<path d="M52 119V49H128V119M43 49L90 13 137 49M67 49V31H113V49M72 69V88M108 69V88"/><path d="M90 8L81 35 98 30 88 53" stroke="#fff0c7"/>',
+  demon_selo:'<path d="M90 13L145 45 132 108 90 128 48 108 35 45Z"/><path d="M90 30L123 70 90 110 57 70Z"/><path d="M90 37V103M58 70H122"/>',
+  demon_lira:'<path d="M57 30Q35 48 52 93Q63 121 90 119Q117 121 128 93Q145 48 123 30M57 30L57 85M123 30L123 85"/><path d="M66 39V95M78 34V104M90 31V108M102 34V104M114 39V95"/>',
+  demon_cofre:'<path d="M43 50H137V116H43Z M36 50L90 21 144 50Z"/><path d="M54 63H126V104H54Z"/><circle cx="90" cy="82" r="13"/><path d="M90 69V95M77 82H103"/>',
+  goddess_abebe:'<path d="M90 15Q139 43 128 86Q118 119 90 127Q62 119 52 86Q41 43 90 15Z"/><ellipse cx="90" cy="70" rx="25" ry="38"/><path d="M90 30V110M58 70H122M68 45L112 95M112 45L68 95"/>',
+  goddess_menat:'<path d="M90 18C47 18 42 57 55 89Q67 116 90 126Q113 116 125 89C138 57 133 18 90 18Z"/><path d="M63 47Q90 71 117 47M63 66Q90 90 117 66M72 91Q90 107 108 91"/><circle cx="90" cy="71" r="12"/>',
+  goddess_sekhmet:'<circle cx="90" cy="69" r="43"/><circle cx="90" cy="69" r="29"/><path d="M90 10V128M31 69H149M49 28L131 110M131 28L49 110"/><path d="M90 36L102 69 90 102 78 69Z" fill="#f3c66e"/>'
+ };
+ const shape=motifs[a.id]||'<circle cx="90" cy="70" r="40"/><path d="M90 20V120M40 70H140"/>';
+ return '<svg viewBox="0 0 180 140" role="img" aria-label="'+a.name+'"><defs><radialGradient id="g'+a.id+'"><stop stop-color="'+glow+'" stop-opacity=".85"/><stop offset="1" stop-color="#09070d" stop-opacity="0"/></radialGradient><linearGradient id="m'+a.id+'" x2="1" y2="1"><stop stop-color="#fff0c7"/><stop offset=".45" stop-color="'+metal+'"/><stop offset="1" stop-color="#392b27"/></linearGradient></defs><ellipse cx="90" cy="70" rx="83" ry="66" fill="url(#g'+a.id+')"/><g fill="none" stroke="url(#m'+a.id+')" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+shape+'</g><circle cx="90" cy="70" r="5" fill="#fff1ce"/><path d="M90 3V13M90 127V137M23 70H33M147 70H157" stroke="'+metal+'" stroke-width="2"/></svg>';
+}
+function renderMarket(){const grid=el('marketGrid');if(!grid)return;setCoins(coins());const owned=ownedArtifacts();const items=marketArtifacts.filter(a=>marketFilter==='all'||a.deck===marketFilter);grid.innerHTML=items.map(a=>{const have=owned.includes(a.id);return '<div class="market-item"><div class="artifact-art">'+artifactPortrait(a)+'</div><small>'+a.deck.toUpperCase()+' · '+a.owner+'</small><h4>'+a.name+'</h4><p>'+a.desc+'</p><small>Preço: '+a.price+' ◈</small><button data-buy-artifact="'+a.id+'" '+(have?'disabled':'')+'>'+(have?'Adquirido':coins()<a.price?'Moedas insuficientes':'Comprar artefato')+'</button></div>'}).join('');grid.querySelectorAll('[data-buy-artifact]').forEach(b=>b.onclick=()=>buyArtifact(b.dataset.buyArtifact));}
 function buyArtifact(id){const a=marketArtifacts.find(x=>x.id===id);if(!a)return;const owned=ownedArtifacts();if(owned.includes(id))return;if(coins()<a.price){alert('Você não tem moedas suficientes.');return;}localStorage.setItem('arcanum_coins',String(coins()-a.price));owned.push(id);localStorage.setItem('arcanum_artifacts',JSON.stringify(owned));renderMarket();alert(a.name+' adquirido! Ele só pode ser usado no grimório '+a.deck+'.')}
 function applyArtifacts(card){const owned=ownedArtifacts();marketArtifacts.filter(a=>owned.includes(a.id)&&a.deck===chosen&&a.owner===card.name).forEach(a=>{card.atk+=a.atk;card.def+=a.def;card.artifact=a.name});return card}
 
