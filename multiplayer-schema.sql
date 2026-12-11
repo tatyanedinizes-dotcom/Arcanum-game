@@ -1,5 +1,7 @@
--- ARCANUM — salas online para até 4 jogadores
--- Execute depois de supabase-schema.sql no SQL Editor do Supabase.
+-- ARCANUM — multiplayer casual 2x2 (quatro jogadores)
+-- Execute DEPOIS de supabase-schema.sql no SQL Editor do Supabase.
+-- Este modo é amistoso; partidas ranqueadas exigem validação autoritativa adicional.
+
 create extension if not exists pgcrypto;
 
 create table if not exists public.arcanum_rooms (
@@ -8,9 +10,17 @@ create table if not exists public.arcanum_rooms (
   host_id uuid not null references auth.users(id) on delete cascade,
   status text not null default 'waiting' check (status in ('waiting','playing','finished')),
   max_players smallint not null default 4 check (max_players = 4),
+  game_state jsonb not null default '{}'::jsonb,
+  state_version bigint not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.arcanum_rooms
+  add column if not exists game_state jsonb not null default '{}'::jsonb;
+alter table public.arcanum_rooms
+  add column if not exists state_version bigint not null default 0;
+
 create table if not exists public.arcanum_room_players (
   room_id uuid not null references public.arcanum_rooms(id) on delete cascade,
   player_id uuid not null references auth.users(id) on delete cascade,
@@ -21,6 +31,7 @@ create table if not exists public.arcanum_room_players (
   primary key(room_id,player_id),
   unique(room_id,seat)
 );
+
 create table if not exists public.arcanum_room_events (
   id bigint generated always as identity primary key,
   room_id uuid not null references public.arcanum_rooms(id) on delete cascade,
@@ -29,7 +40,8 @@ create table if not exists public.arcanum_room_events (
   payload jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
-create index if not exists arcanum_room_events_room_id_id on public.arcanum_room_events(room_id,id);
+create index if not exists arcanum_room_events_room_id_id
+  on public.arcanum_room_events(room_id,id);
 
 alter table public.arcanum_rooms enable row level security;
 alter table public.arcanum_room_players enable row level security;
@@ -37,54 +49,44 @@ alter table public.arcanum_room_events enable row level security;
 
 create or replace function public.arcanum_is_room_member(p_room_id uuid)
 returns boolean language sql stable security definer set search_path=public,pg_temp as $$
- select exists(select 1 from public.arcanum_room_players p where p.room_id=p_room_id and p.player_id=auth.uid());
+  select exists (
+    select 1 from public.arcanum_room_players p
+    where p.room_id=p_room_id and p.player_id=auth.uid()
+  );
 $$;
 grant execute on function public.arcanum_is_room_member(uuid) to authenticated;
 
 drop policy if exists "room members can read rooms" on public.arcanum_rooms;
-create policy "room members can read rooms" on public.arcanum_rooms for select to authenticated
-using (public.arcanum_is_room_member(id));
-drop policy if exists "authenticated can create rooms" on public.arcanum_rooms;
-create policy "authenticated can create rooms" on public.arcanum_rooms for insert to authenticated
-with check (host_id=auth.uid());
-drop policy if exists "host can update rooms" on public.arcanum_rooms;
-create policy "host can update rooms" on public.arcanum_rooms for update to authenticated
-using(host_id=auth.uid()) with check(host_id=auth.uid());
+create policy "room members can read rooms" on public.arcanum_rooms
+  for select to authenticated using (public.arcanum_is_room_member(id));
 
 drop policy if exists "members can read room players" on public.arcanum_room_players;
-create policy "members can read room players" on public.arcanum_room_players for select to authenticated
-using(public.arcanum_is_room_member(room_id) or player_id=auth.uid());
-drop policy if exists "player can join as self" on public.arcanum_room_players;
-create policy "player can join as self" on public.arcanum_room_players for insert to authenticated
-with check(player_id=auth.uid());
-drop policy if exists "player can update own seat" on public.arcanum_room_players;
-create policy "player can update own seat" on public.arcanum_room_players for update to authenticated
-using(player_id=auth.uid()) with check(player_id=auth.uid());
-drop policy if exists "player can leave own seat" on public.arcanum_room_players;
-create policy "player can leave own seat" on public.arcanum_room_players for delete to authenticated
-using(player_id=auth.uid());
+create policy "members can read room players" on public.arcanum_room_players
+  for select to authenticated using (public.arcanum_is_room_member(room_id) or player_id=auth.uid());
 
 drop policy if exists "room members can read events" on public.arcanum_room_events;
-create policy "room members can read events" on public.arcanum_room_events for select to authenticated
-using(public.arcanum_is_room_member(room_id));
+create policy "room members can read events" on public.arcanum_room_events
+  for select to authenticated using (public.arcanum_is_room_member(room_id));
+
 drop policy if exists "room members can send events" on public.arcanum_room_events;
-create policy "room members can send events" on public.arcanum_room_events for insert to authenticated
-with check(player_id=auth.uid() and public.arcanum_is_room_member(room_id));
+create policy "room members can send events" on public.arcanum_room_events
+  for insert to authenticated
+  with check (player_id=auth.uid() and public.arcanum_is_room_member(room_id));
 
 create or replace function public.arcanum_create_room(p_display_name text default 'Duelista')
 returns table(room_id uuid, room_code text, seat smallint)
 language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_room public.arcanum_rooms%rowtype; v_code text;
 begin
- if auth.uid() is null then raise exception 'Faça login para criar uma sala.'; end if;
- loop
-   v_code := upper(substr(encode(gen_random_bytes(5),'hex'),1,6));
-   exit when not exists(select 1 from public.arcanum_rooms r where r.code=v_code and r.status<>'finished');
- end loop;
- insert into public.arcanum_rooms(code,host_id) values(v_code,auth.uid()) returning * into v_room;
- insert into public.arcanum_room_players(room_id,player_id,seat,display_name)
- values(v_room.id,auth.uid(),1,left(coalesce(nullif(trim(p_display_name),''),'Duelista'),24));
- return query select v_room.id,v_room.code,1::smallint;
+  if auth.uid() is null then raise exception 'Faça login para criar uma sala.'; end if;
+  loop
+    v_code := upper(substr(encode(gen_random_bytes(5),'hex'),1,6));
+    exit when not exists(select 1 from public.arcanum_rooms r where r.code=v_code and r.status<>'finished');
+  end loop;
+  insert into public.arcanum_rooms(code,host_id) values(v_code,auth.uid()) returning * into v_room;
+  insert into public.arcanum_room_players(room_id,player_id,seat,display_name)
+  values(v_room.id,auth.uid(),1,left(coalesce(nullif(trim(p_display_name),''),'Duelista'),24));
+  return query select v_room.id,v_room.code,1::smallint;
 end; $$;
 
 create or replace function public.arcanum_join_room(p_code text,p_display_name text default 'Duelista')
@@ -92,40 +94,84 @@ returns table(room_id uuid, room_code text, seat smallint, player_count bigint)
 language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_room public.arcanum_rooms%rowtype; v_seat smallint;
 begin
- if auth.uid() is null then raise exception 'Faça login para entrar numa sala.'; end if;
- select * into v_room from public.arcanum_rooms where code=upper(trim(p_code)) and status='waiting' for update;
- if not found then raise exception 'Sala não encontrada ou partida já iniciada.'; end if;
- if exists(select 1 from public.arcanum_room_players p where p.room_id=v_room.id and p.player_id=auth.uid()) then
-   select p.seat into v_seat from public.arcanum_room_players p where p.room_id=v_room.id and p.player_id=auth.uid();
- else
-   select n into v_seat from generate_series(1,4) n where not exists(select 1 from public.arcanum_room_players p where p.room_id=v_room.id and p.seat=n) order by n limit 1;
-   if v_seat is null then raise exception 'Esta sala já está cheia.'; end if;
-   insert into public.arcanum_room_players(room_id,player_id,seat,display_name)
-   values(v_room.id,auth.uid(),v_seat,left(coalesce(nullif(trim(p_display_name),''),'Duelista'),24));
- end if;
- return query select v_room.id,v_room.code,v_seat,(select count(*) from public.arcanum_room_players p where p.room_id=v_room.id);
+  if auth.uid() is null then raise exception 'Faça login para entrar numa sala.'; end if;
+  select * into v_room from public.arcanum_rooms
+    where code=upper(trim(p_code)) and status='waiting' for update;
+  if not found then raise exception 'Sala não encontrada ou partida já iniciada.'; end if;
+  select p.seat into v_seat from public.arcanum_room_players p
+    where p.room_id=v_room.id and p.player_id=auth.uid();
+  if v_seat is null then
+    select n::smallint into v_seat from generate_series(1,4) n
+      where not exists(select 1 from public.arcanum_room_players p where p.room_id=v_room.id and p.seat=n)
+      order by n limit 1;
+    if v_seat is null then raise exception 'Esta sala já está cheia.'; end if;
+    insert into public.arcanum_room_players(room_id,player_id,seat,display_name)
+    values(v_room.id,auth.uid(),v_seat,left(coalesce(nullif(trim(p_display_name),''),'Duelista'),24));
+  end if;
+  return query select v_room.id,v_room.code,v_seat,
+    (select count(*) from public.arcanum_room_players p where p.room_id=v_room.id);
 end; $$;
 
 create or replace function public.arcanum_leave_room(p_room_id uuid)
 returns void language plpgsql security definer set search_path=public,pg_temp as $$
 begin
- delete from public.arcanum_room_players where room_id=p_room_id and player_id=auth.uid();
- if not exists(select 1 from public.arcanum_room_players where room_id=p_room_id) then
-   delete from public.arcanum_rooms where id=p_room_id;
- end if;
+  delete from public.arcanum_room_players where room_id=p_room_id and player_id=auth.uid();
+  if not exists(select 1 from public.arcanum_room_players where room_id=p_room_id) then
+    delete from public.arcanum_rooms where id=p_room_id;
+  end if;
+end; $$;
+
+create or replace function public.arcanum_start_match(p_room_id uuid)
+returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+declare v_room public.arcanum_rooms%rowtype; v_count integer;
+begin
+  select * into v_room from public.arcanum_rooms where id=p_room_id for update;
+  if not found then raise exception 'Sala não encontrada.'; end if;
+  if v_room.host_id<>auth.uid() then raise exception 'Somente quem criou a sala pode iniciar.'; end if;
+  select count(*) into v_count from public.arcanum_room_players where room_id=p_room_id;
+  if v_count<>4 then raise exception 'A partida precisa de exatamente quatro jogadores.'; end if;
+  update public.arcanum_rooms
+    set status='playing',game_state=jsonb_build_object(
+      'phase','choosing',
+      'fighters',jsonb_build_array(null,null,null,null),
+      'hp',jsonb_build_array(3000,3000,3000,3000),
+      'guard',jsonb_build_array(false,false,false,false),
+      'cooldown',jsonb_build_array(0,0,0,0),
+      'turn',0,'round',1,'log',jsonb_build_array('A arena foi aberta. Escolham suas entidades.'),
+      'winner',null
+    ),
+    state_version=state_version+1,updated_at=now()
+    where id=p_room_id;
+  return jsonb_build_object('ok',true);
+end; $$;
+
+create or replace function public.arcanum_update_game(p_room_id uuid,p_state jsonb,p_action jsonb default '{}'::jsonb)
+returns bigint language plpgsql security definer set search_path=public,pg_temp as $$
+declare v_host uuid; v_status text; v_version bigint;
+begin
+  select host_id,status into v_host,v_status from public.arcanum_rooms where id=p_room_id for update;
+  if v_host is null then raise exception 'Sala não encontrada.'; end if;
+  if v_host<>auth.uid() then raise exception 'Somente o anfitrião sincroniza o estado da partida.'; end if;
+  if v_status<>'playing' then raise exception 'A partida ainda não começou.'; end if;
+  if jsonb_typeof(p_state)<>'object' then raise exception 'Estado de jogo inválido.'; end if;
+  update public.arcanum_rooms set game_state=p_state,state_version=state_version+1,updated_at=now()
+    where id=p_room_id returning state_version into v_version;
+  if coalesce(p_action,'{}'::jsonb)<>'{}'::jsonb then
+    insert into public.arcanum_room_events(room_id,player_id,event_type,payload)
+    values(p_room_id,auth.uid(),'presence',jsonb_build_object('action',p_action,'version',v_version));
+  end if;
+  return v_version;
 end; $$;
 
 grant execute on function public.arcanum_create_room(text) to authenticated;
 grant execute on function public.arcanum_join_room(text,text) to authenticated;
 grant execute on function public.arcanum_leave_room(uuid) to authenticated;
+grant execute on function public.arcanum_start_match(uuid) to authenticated;
+grant execute on function public.arcanum_update_game(uuid,jsonb,jsonb) to authenticated;
 
-do $$ begin
- alter publication supabase_realtime add table public.arcanum_room_players;
-exception when duplicate_object then null;
-when undefined_object then null;
-end $$;
-do $$ begin
- alter publication supabase_realtime add table public.arcanum_room_events;
-exception when duplicate_object then null;
-when undefined_object then null;
-end $$;
+do $$ begin alter publication supabase_realtime add table public.arcanum_room_players;
+exception when duplicate_object then null; when undefined_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.arcanum_room_events;
+exception when duplicate_object then null; when undefined_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.arcanum_rooms;
+exception when duplicate_object then null; when undefined_object then null; end $$;
