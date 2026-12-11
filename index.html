@@ -300,7 +300,7 @@ function useAbility(side,index){
  const own=side==='player'?pf:cf,opponent=side==='player'?cf:pf,actor=own[index];
  if(!actor||actor.down||actor.abilityUsed)return false;
  const ab=abilityFor(actor.name),player=side==='player';
- if((actor.statuses||[]).some(x=>x.silenceTurns>0)){say(actor.name+' está sob silêncio e não pode ativar habilidades.');return false;}
+ if(isSilenced(actor)){say(actor.name+' está sob silêncio e não pode ativar habilidades.');return false;}
  actor.abilityUsed=true;
  const label=player?'Você':'O Oráculo';
  const drawExtra=()=>{const pile=player?deck:enemyDeck,grip=player?hand:enemyHand;if(pile.length){grip.push(pile.pop());say(label+' comprou uma carta.');}};
@@ -331,9 +331,10 @@ function useAbility(side,index){
   targets.forEach(({c})=>{
    c.statuses=c.statuses||[];
    const control=['inebriate','charm','stun','bind','freeze','sleep','root','confuse','blind','slow'].includes(cfg.effect);
-   if(cfg.atk){c.atk=Math.max(100,c.atk-cfg.atk);}
-   if(cfg.def){c.def=Math.max(100,c.def-cfg.def);}
-   c.statuses.push({name:cfg.name,effect:cfg.effect,turns:cfg.turns,controlTurns:control?cfg.turns:0,silenceTurns:cfg.effect==='silence'?cfg.turns:0,damage:cfg.damage||0,atkLoss:cfg.atk||0,defLoss:cfg.def||0});
+   const atkLoss=cfg.atk?Math.min(cfg.atk,Math.max(0,c.atk-100)):0;
+   const defLoss=cfg.def?Math.min(cfg.def,Math.max(0,c.def-100)):0;
+   c.atk-=atkLoss;c.def-=defLoss;
+   c.statuses.push({name:cfg.name,effect:cfg.effect,turns:cfg.turns,controlTurns:control||cfg.effect==='fear'?cfg.turns:0,silenceTurns:cfg.effect==='silence'?cfg.turns:0,damage:cfg.damage||0,atkLoss,defLoss,markBonus:cfg.effect==='mark'?250:0});
   });
   say(label+' invocou '+cfg.name+': '+targets.length+' alvo(s) receberam o efeito '+cfg.effect+'.');
  }
@@ -375,11 +376,13 @@ function statusLabel(c){
  return live.length?' · '+live.map(x=>x.name+' ('+x.turns+')').join(', '):'';
 }
 function isControlled(c){return (c.statuses||[]).some(x=>x.controlTurns>0);}
+function isSilenced(c){return (c.statuses||[]).some(x=>x.silenceTurns>0);}
 function tickStatuses(side){
  const field=side==='player'?pf:cf;
  field.forEach(c=>{if(!c||!c.statuses)return;
   c.statuses=c.statuses.filter(st=>{
    if(st.damage>0){if(side==='player')plp-=st.damage;else clp-=st.damage;say(c.name+' sofreu '+st.damage+' de dano de '+st.name+'.');}
+   if(st.effect==='fear'&&st.controlTurns>0){st.controlTurns--;say(c.name+' hesita diante do medo de '+st.name+'.');}
    st.turns--;if(st.controlTurns>0)st.controlTurns--;if(st.silenceTurns>0)st.silenceTurns--;
    if(st.turns<=0){c.atk+=st.atkLoss||0;c.def+=st.defLoss||0;say('O efeito '+st.name+' terminou em '+c.name+'.');return false;}return true;
   });
@@ -394,8 +397,8 @@ el('draw').onclick=()=>{if(!drew&&deck.length){hand.push(deck.pop());drew=true;s
 el('summon').onclick=()=>{if(selected<0||!pf.includes(null))return;let i=pf.indexOf(null),c=hand.splice(selected,1)[0];c.down=false;pf[i]=c;selected=-1;say(c.name+' foi invocada em posição de ataque.');render()};
 el('set').onclick=()=>{if(selected<0||!pf.includes(null))return;let i=pf.indexOf(null),c=hand.splice(selected,1)[0];c.down=true;pf[i]=c;selected=-1;say('Uma entidade foi colocada em defesa, com identidade oculta.');render()};
 el('skillBtn').onclick=()=>{if(activeFighter<0){el('hint').textContent='Selecione uma entidade sua na arena.';return;}if(!useAbility('player',activeFighter))el('hint').textContent='Habilidade já utilizada ou entidade indisponível.';};
-el('attack').onclick=()=>{let a=pf.find(x=>x&&!x.down&&!x.attacked);if(!a)return;a.attacked=true;if(isControlled(a)){say(a.name+' não consegue atacar: '+a.statuses.find(x=>x.controlTurns>0).name+'.');render();return;}let t=cf.find(x=>x);if(!t){clp-=a.atk;addCombat('attack',a.atk,a.name);say(a.name+' causou '+a.atk+' de dano direto.')}else if(a.atk>t.def){clp-=a.atk-t.def;addCombat('attack',a.atk-t.def,a.name);cf[cf.indexOf(t)]=null;say(a.name+' rompeu a defesa inimiga.')}else if(a.atk<t.def){plp-=t.def-a.atk;addCombat('defense',a.atk);say(a.name+' foi repelida pela defesa inimiga.')}else{cf[cf.indexOf(t)]=null;pf[pf.indexOf(a)]=null;activeFighter=-1;say('As entidades foram destruídas no confronto.')}finish();render()};
-el('end').onclick=()=>{if(ended)return;tickStatuses('player');say('Turno do Oráculo.');if(enemyDeck.length)enemyHand.push(enemyDeck.pop());let e=cf.findIndex(x=>!x);if(e>=0&&enemyHand.length){let c=enemyHand.shift();c.down=false;cf[e]=c;say('O Oráculo invocou '+c.name+'.')}else{let a=cf.find(x=>x&&!x.down&&!x.attacked),t=pf.find(x=>x);if(a&&t){a.attacked=true;if(isControlled(a)){say(a.name+' teve seu ataque impedido por '+a.statuses.find(x=>x.controlTurns>0).name+'.');}else if(a.atk>t.def){addCombat('defense',t.def,t.name);addCombat('skill',2,a.name);pf[pf.indexOf(t)]=null;activeFighter=-1;say(a.name+' destruiu '+t.name+'.')}else if(a.atk<t.def){addCombat('defense',t.def-a.atk,t.name);say('Sua defesa resistiu ao ataque.')}else{addCombat('defense',t.def,t.name);cf[cf.indexOf(a)]=null;pf[pf.indexOf(t)]=null;activeFighter=-1;say('As duas entidades foram destruídas.')}}else if(a&&!t){plp-=a.atk;say(a.name+' causou '+a.atk+' de dano direto.')}}const enemySkill=cf.findIndex(x=>x&&!x.down&&!x.abilityUsed);if(enemySkill>=0)useAbility('enemy',enemySkill);tickStatuses('enemy');finish();turn++;pf.forEach(x=>{if(x)x.attacked=false});cf.forEach(x=>{if(x)x.attacked=false});drew=false;if(!ended&&deck.length){hand.push(deck.pop());drew=true;say('Novo turno: compra automática realizada.')}render()};
+el('attack').onclick=()=>{let a=pf.find(x=>x&&!x.down&&!x.attacked);if(!a)return;a.attacked=true;if(isControlled(a)){say(a.name+' não consegue atacar: '+a.statuses.find(x=>x.controlTurns>0).name+'.');render();return;}let t=cf.find(x=>x);if(!t){clp-=a.atk;addCombat('attack',a.atk,a.name);say(a.name+' causou '+a.atk+' de dano direto.')}else{const mark=(t.statuses||[]).reduce((n,st)=>n+(st.markBonus||0),0),power=a.atk+mark;if(power>t.def){clp-=power-t.def;addCombat('attack',power-t.def,a.name);cf[cf.indexOf(t)]=null;say(a.name+' rompeu a defesa de '+t.name+(mark?' com '+mark+' de bônus da marca':'')+'.')}else if(power<t.def){plp-=t.def-power;addCombat('defense',power);say(a.name+' foi repelida pela defesa inimiga.')}else{cf[cf.indexOf(t)]=null;pf[pf.indexOf(a)]=null;activeFighter=-1;say('As entidades foram destruídas no confronto.')}}finish();render()};
+el('end').onclick=()=>{if(ended)return;tickStatuses('player');say('Turno do Oráculo.');if(enemyDeck.length)enemyHand.push(enemyDeck.pop());let e=cf.findIndex(x=>!x);if(e>=0&&enemyHand.length){let c=enemyHand.shift();c.down=false;cf[e]=c;say('O Oráculo invocou '+c.name+'.')}else{let a=cf.find(x=>x&&!x.down&&!x.attacked),t=pf.find(x=>x);if(a&&t){a.attacked=true;if(isControlled(a)){say(a.name+' teve seu ataque impedido por '+a.statuses.find(x=>x.controlTurns>0).name+'.');}else{const mark=(t.statuses||[]).reduce((n,st)=>n+(st.markBonus||0),0),power=a.atk+mark;if(power>t.def){addCombat('defense',t.def,t.name);addCombat('skill',2,a.name);pf[pf.indexOf(t)]=null;activeFighter=-1;say(a.name+' destruiu '+t.name+(mark?' com bônus da marca':'')+'.')}else if(power<t.def){addCombat('defense',t.def-power,t.name);say('Sua defesa resistiu ao ataque.')}else{addCombat('defense',t.def,t.name);cf[cf.indexOf(a)]=null;pf[pf.indexOf(t)]=null;activeFighter=-1;say('As duas entidades foram destruídas.')}}}else if(a&&!t){plp-=a.atk;say(a.name+' causou '+a.atk+' de dano direto.')}}const enemySkill=cf.findIndex(x=>x&&!x.down&&!x.abilityUsed&&!(x.statuses||[]).some(st=>st.silenceTurns>0));if(enemySkill>=0)useAbility('enemy',enemySkill);tickStatuses('enemy');finish();turn++;pf.forEach(x=>{if(x)x.attacked=false});cf.forEach(x=>{if(x)x.attacked=false});drew=false;if(!ended&&deck.length){hand.push(deck.pop());drew=true;say('Novo turno: compra automática realizada.')}render()};
 el('restart').onclick=()=>{el('game').classList.add('hidden');el('setup').classList.remove('hidden')};
 
 // ARCANUM — recuperação de cartas
