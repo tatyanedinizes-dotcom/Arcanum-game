@@ -32,7 +32,7 @@
  </div>`;
  document.body.appendChild(box);
  const $=id=>document.getElementById(id);
- let sb=null,room=null,roomChannel=null,roomId=null,mySeat=null,players=[],lastEvent=0,onGameState=null;
+ let sb=null,room=null,roomChannel=null,roomId=null,mySeat=null,players=[],lastEvent=0,onGameState=null,onAction=null;
  const say=(m)=>$('arcRoomStatus').textContent=m;
  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const username=()=>localStorage.getItem('arcanum_player_name')||'Duelista';
@@ -71,7 +71,7 @@
   roomChannel.on('postgres_changes',{event:'INSERT',schema:'public',table:'arcanum_room_events',filter:'room_id=eq.'+roomId},payload=>{
    const e=payload.new;if(e.id<=lastEvent)return;lastEvent=e.id;
    if(e.event_type==='chat')appendChat(e.payload?.username||'Duelista',e.payload?.text||'');
-   if(e.event_type==='game_action'&&e.payload?.state&&onGameState)onGameState(e.payload.state,e.payload.version||0);
+   if(e.event_type==='game_action'){if(e.payload?.state&&onGameState)onGameState(e.payload.state,e.payload.version||0);else if(e.payload?.action&&onAction)onAction(e.payload.action,e.user_id);}
   });
   const result=await roomChannel.subscribe();
   if(result!=='SUBSCRIBED')say('Sala criada, mas a atualização em tempo real não conectou. Confira a publicação Realtime.');
@@ -119,6 +119,7 @@
  window.ArcanumOnline={
   get room(){return room;},get players(){return players;},get seat(){return mySeat;},
   onGameState(fn){onGameState=fn;},
+  onAction(fn){onAction=fn;},
   async publishState(state,action={}){if(!roomId||!sb)throw new Error('Entre em uma sala primeiro.');const {data,error}=await sb.rpc('arcanum_update_game',{p_room_id:roomId,p_state:state,p_action:action});if(error)throw error;return data;},
   async sendAction(action){if(!roomId||!sb)throw new Error('Entre em uma sala primeiro.');const {error}=await sb.from('arcanum_room_events').insert({room_id:roomId,user_id:currentUserId,event_type:'game_action',payload:action});if(error)throw error;},
  };
