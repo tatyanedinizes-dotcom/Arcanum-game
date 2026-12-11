@@ -18,3 +18,11 @@ Abra `index.html` em um navegador moderno. Escolha um dos três grimórios e ent
 Multiplayer online, regras completas de duelo, magias/armadilhas funcionais, fusões e invocações especiais, missões, captura permanente de cartas, economia persistente, equipamentos, evolução RPG e rankings.
 
 Este projeto é independente do jogo Imperatriz. A fase atual é uma base inicial para testar o fluxo de duelo; não representa ainda a versão final.
+
+## Sistema de Ressurgimento
+
+- Altar: quando a mão e o deck ficam vazios, recupera três cartas temporárias básicas uma vez por duelo.
+- Missão de recuperação: concede dois fragmentos uma vez por duelo; o saldo fica salvo no navegador.
+- Forja: consome cinco fragmentos para adicionar uma carta básica ao deck da partida atual.
+- Biblioteca dos Arcanos: empresta três cartas para treinamento; são temporárias e não contam para ranking nem captura.
+- Cartas de sobrevivência têm atributos modestos e são identificadas separadamente.
