@@ -43,3 +43,18 @@ Este projeto é independente do jogo Imperatriz.
 ## Efeitos de personalidade e controle
 
 As 66 entidades possuem um efeito de estado adicional, além da habilidade principal. Os efeitos incluem encantamento, embriaguez, medo, paralisia, sono, congelamento, veneno, queimadura, silêncio, cegueira, raízes, lentidão e exposição. Os estados têm duração e alvos definidos, podem impedir ataques ou habilidades, reduzir atributos e causar dano ao longo dos turnos. Exemplos: Os Enamorados inebriam até duas entidades inimigas; Afrodite encanta até duas e impede seus ataques por dois turnos; Iemanjá congela e enfraquece até duas cartas com o Redemoinho da Rainha. As marcas aumentam em 250 a força do próximo confronto contra o alvo, efeitos de veneno/queimadura/ maldição causam dano por turno, e silêncio bloqueia habilidades.
+
+
+## Configuração do multiplayer 2×2 (Supabase)
+
+1. Crie um projeto no Supabase (ou abra um projeto existente).
+2. No painel do projeto, copie **Project URL** e a chave **anon/public** em Project Settings → API.
+3. No SQL Editor, execute primeiro `supabase-schema.sql` (raiz do repositório).
+4. Em seguida, execute `supabase/multiplayer-2v2.sql`.
+5. Em Project Settings → API, confirme que a API está habilitada. O script adiciona salas, lugares, eventos e tabelas à publicação `supabase_realtime`.
+6. Edite `backend-config.js` e substitua os dois textos `COLE_AQUI...` pela Project URL e pela chave **anon/public**. Nunca use `service_role` no navegador.
+7. Aguarde o GitHub Pages publicar e abra o jogo. Crie uma conta, faça login, abra **ARENA ONLINE · 2×2**, crie uma sala e compartilhe o código com mais três jogadores.
+
+A sala aceita quatro contas autenticadas. Os lugares 1 e 2 formam a Dupla A; os lugares 3 e 4 formam a Dupla B. O anfitrião inicia quando os quatro lugares estiverem ocupados. O painel oferece atualização em tempo real da sala e chat persistido.
+
+**Estado honesto da implementação:** esta entrega prepara a infraestrutura de sala 2×2, lugares, início, chat e API de sincronização (`window.ArcanumOnline.publishState` / `onGameState`). A lógica atual do duelo contra o Oráculo ainda não foi convertida integralmente para um motor de partida autoritativo compartilhado entre os quatro navegadores. Portanto, não anuncie partidas competitivas sincronizadas como prontas até essa integração e os testes com quatro contas serem concluídos.
