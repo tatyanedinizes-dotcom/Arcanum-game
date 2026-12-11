@@ -33,6 +33,27 @@
 .intel-foot{font-size:11px;color:var(--muted);margin:9px 0 0}
 @media(max-width:520px){.opponent-card{grid-template-columns:46px minmax(0,1fr)}.opponent-avatar{width:44px;height:44px}.opponent-rank{grid-column:2;text-align:left}.intel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* Avatar pessoal e ornamentos de progressão */
+.avatar-shell{position:relative;width:148px;height:148px;display:grid;place-items:center}
+.avatar{width:132px;height:132px;overflow:hidden;border-radius:50%;border:4px solid var(--gold);background:radial-gradient(circle at 50% 35%,#8d6a91,#30203d 62%,#120d19);display:grid;place-items:center;font:56px Georgia;color:#f8dfaa;box-shadow:0 0 25px #d8b46b55}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar-ornament{position:absolute;inset:-2px;border:2px solid #a88bd8;border-radius:50%;pointer-events:none;display:grid;place-items:start center;color:#f5d99e;font-size:25px;text-shadow:0 0 12px #f5d99e;filter:drop-shadow(0 0 6px #b58bff)}
+.avatar-shell.rank-silver .avatar{border-color:#c8d2df;box-shadow:0 0 22px #c8d2df77}
+.avatar-shell.rank-gold .avatar{border-color:#f0c45f;box-shadow:0 0 28px #f0c45f99}
+.avatar-shell.rank-crystal .avatar{border-color:#83d9e8;box-shadow:0 0 30px #83d9e899}
+.avatar-shell.rank-diamond .avatar{border-color:#d8c6ff;box-shadow:0 0 34px #c7a6ffcc}
+.avatar-shell.rank-silver .avatar-ornament{border-color:#d5dfeb;color:#fff}
+.avatar-shell.rank-gold .avatar-ornament{border:3px double #f0c45f;color:#ffe7a0}
+.avatar-shell.rank-crystal .avatar-ornament{border:3px dashed #83d9e8;color:#a8f3ff}
+.avatar-shell.rank-diamond .avatar-ornament{border:4px double #d8c6ff;color:#fff;text-shadow:0 0 8px #fff,0 0 18px #b58bff}
+.upload-avatar{display:inline-flex;align-items:center;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;background:#30233d;color:#fff;cursor:pointer}
+.deck-crest{display:inline-block;margin-top:8px;padding:5px 9px;border:1px solid var(--gold);border-radius:8px;color:#f4d99f;font-size:11px;letter-spacing:.08em;background:linear-gradient(120deg,#30233d,#171120)}
+.deck.rank-silver{border-color:#c8d2df;box-shadow:inset 0 0 18px #c8d2df22}
+.deck.rank-gold{border:2px solid #f0c45f;box-shadow:inset 0 0 22px #f0c45f33}
+.deck.rank-crystal{border:2px solid #83d9e8;box-shadow:inset 0 0 24px #83d9e833}
+.deck.rank-diamond{border:2px double #d8c6ff;box-shadow:0 0 18px #b58bff55,inset 0 0 24px #b58bff33}
+.rank-row .mini-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);vertical-align:middle}
+@media(max-width:680px){.avatar-shell{margin:auto}}
 /* Ilustrações originais em vetor para cartas e combatentes */
 .card{position:relative;min-height:208px;padding:7px;overflow:hidden;background:linear-gradient(155deg,#30213d,#100c18 76%);border:1px solid var(--gold);box-shadow:inset 0 0 18px #d8b46b22}
 .card .portrait{display:block;width:100%;height:118px;margin:2px auto 5px;filter:drop-shadow(0 4px 8px #000)}
@@ -49,7 +70,7 @@
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
- <div class="home-hero"><div class="avatar" id="playerAvatar">✦</div><div><div class="hint">PERFIL DO DUELISTA</div><h1 class="profile-name" id="playerName">Duelista</h1><p class="hint" id="playerRank">BRONZE · NÍVEL V</p><p class="hint">Sua jornada, suas conquistas e sua entidade mais poderosa.</p><div class="actions"><input id="nameInput" maxlength="20" placeholder="Nome do jogador" style="max-width:190px"><button id="saveProfile">Salvar perfil</button><button id="changeAvatar">Mudar avatar</button></div></div></div>
+ <div class="home-hero"><div class="avatar-shell" id="avatarShell"><div class="avatar" id="playerAvatar">✦</div><span class="avatar-ornament" id="avatarOrnament">✧</span></div><div><div class="hint">PERFIL DO DUELISTA</div><h1 class="profile-name" id="playerName">Duelista</h1><p class="hint" id="playerRank">BRONZE · NÍVEL V</p><p class="hint" id="ornamentStatus">Moldura inicial · Grimório Bronze</p><p class="hint">Sua jornada, suas conquistas e sua entidade mais poderosa.</p><div class="actions"><input id="nameInput" maxlength="20" placeholder="Nome do jogador" style="max-width:190px"><button id="saveProfile">Salvar perfil</button><button id="changeAvatar">Avatar simbólico</button><label class="upload-avatar" for="avatarUpload">Enviar minha foto</label><input id="avatarUpload" type="file" accept="image/*" hidden></div></div></div>
  <div class="home-menu"><button class="primary" id="goDuel">⚔ Iniciar duelo</button><button id="goCards">🃏 Minhas cartas</button><button id="goRecovery">✧ Ressurgimento</button><button id="goProfile">♛ Meu desempenho</button></div>
  <div class="panel"><h2>Resumo do jogador</h2><div class="stats-grid"><div class="statbox"><strong id="winsCount">0</strong><small>Vitórias</small></div><div class="statbox"><strong id="lossCount">0</strong><small>Derrotas</small></div><div class="statbox"><strong id="cardsCount">66</strong><small>Cartas nos grimórios</small></div><div class="statbox"><strong id="winRate">0%</strong><small>Taxa de vitória</small></div></div></div>
  <div class="panel"><h2>♛ Ranking da demonstração</h2><p class="hint">Classificação local deste navegador. Ainda não é um ranking online entre jogadores reais.</p><div id="rankingList" class="ranking-list"></div></div>
@@ -76,7 +97,7 @@
 <div class="panel"><h3>Sua mão</h3><p class="hint">A carta mostra quem será invocado. ATQ = força do ataque · DEF = força para resistir.</p><div id="hand" class="hand"></div><div class="actions"><button id="draw">Comprar</button><button id="summon">Invocar em ataque</button><button id="set">Colocar em defesa</button><button id="attack" class="danger">Atacar</button><button id="skillBtn">✧ Usar habilidade</button><button id="end" class="primary">Encerrar turno</button><button id="restart">Reiniciar</button></div><p id="hint" class="hint">Escolha uma carta para invocar. Depois toque na entidade na arena e use sua habilidade.</p></div><div class="panel"><h3>Registro do duelo</h3><div id="log" class="log"></div></div></section>
 
 <div class="panel" id="recovery"><h3>✧ Sistema de Ressurgimento</h3><p class="hint">Ficou sem cartas? Recupere seu grimório, cumpra missões e volte à arena. As cartas de sobrevivência não contam para o ranking competitivo.</p><div class="resource-line"><span>Fragmentos: <b id="fragments">0</b></span><span>Missões concluídas: <b id="missionsDone">0</b></span><span>Cartas emprestadas: <b id="loanCount">0</b></span></div><div class="recovery-grid"><div class="recovery-card"><h4>Altar de Ressurgimento</h4><p>Receba 3 cartas básicas de recuperação quando sua mão e seu deck estiverem vazios. Uma ativação por duelo.</p><button id="altarBtn" class="primary">Ressurgir 3 cartas</button></div><div class="recovery-card"><h4>Missões de Recuperação</h4><p>Conclua um desafio simples para ganhar 2 fragmentos. Cada missão pode ser concluída uma vez por duelo.</p><button id="missionBtn">Concluir missão de treino (+2 fragmentos)</button></div><div class="recovery-card"><h4>Forja de Cartas</h4><p>Troque 5 fragmentos por 1 carta básica adicionada ao deck atual.</p><button id="forgeBtn">Forjar 1 carta (5 fragmentos)</button></div><div class="recovery-card"><h4>Biblioteca dos Arcanos</h4><p>Peça 3 cartas emprestadas para um duelo de treinamento. Elas desaparecem ao reiniciar a partida e não podem ser capturadas.</p><button id="libraryBtn">Pegar 3 cartas emprestadas</button></div></div><div class="recovery-note" id="recoveryMsg" aria-live="polite">O Altar só é ativado quando sua mão e seu deck acabarem.</div></div>
-<div class="footer">Projeto original em desenvolvimento. Esta fase é uma demonstração local: ainda não inclui multiplayer, captura permanente, loja, progressão RPG ou ranking online.</div></main>
+<div class="footer">Projeto original em desenvolvimento. Foto e ornamentos ficam salvos neste navegador; para outros jogadores verem seu perfil e ranking online, falta conectar contas e banco de dados compartilhado.</div></main>
 <script>
 const source={
 'Arcanos Maiores':[['O Mago','Arcano','Converte energia em vantagem.','1450','1100'],['A Imperatriz','Arcano','Resiste e protege seus aliados.','1700','1600'],['A Torre','Arcano','Poder ofensivo, defesa frágil.','1900','900'],['A Sacerdotisa','Arcano','Lê o campo e antecipa ameaças.','1200','1800'],['A Força','Arcano','Domina confrontos diretos.','1600','1500'],['A Lua','Arcano','Ilusão e evasão.','1300','1400']],
@@ -149,7 +170,7 @@ function fighter(c,index){if(c.down)return '<div class="card"><b>ARCANUM</b><sma
 function render(){el('deckName').textContent=chosen;el('turn').textContent=turn;el('plp').textContent=plp+' LP';el('clp').textContent=clp+' LP';el('pfield').innerHTML=pf.map((x,i)=>'<div class="slot">'+(x?fighter(x,i):'<small class="hint">Zona livre</small>')+'</div>').join('');el('pfield').querySelectorAll('[data-player-fighter]').forEach(b=>b.onclick=()=>{activeFighter=Number(b.dataset.playerFighter);el('hint').textContent=pf[activeFighter].name+' — '+abilityFor(pf[activeFighter].name).desc;render()});el('cfield').innerHTML=cf.map(x=>'<div class="slot">'+(x?fighter(x):'<small class="hint">Zona livre</small>')+'</div>').join('');el('hand').innerHTML=hand.map((x,i)=>'<button class="'+(i===selected?'sel':'')+'" data-i="'+i+'">'+card(x,false)+'</button>').join('');el('hand').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;el('hint').textContent=hand[selected].name+' — '+hand[selected].desc;render()});el('draw').disabled=drew||ended||!deck.length;el('summon').disabled=selected<0||ended||!pf.includes(null);el('set').disabled=selected<0||ended||!pf.includes(null);el('attack').disabled=ended||!pf.some(x=>x&&!x.down&&!x.attacked);el('skillBtn').disabled=ended||activeFighter<0||!pf[activeFighter]||pf[activeFighter].down||pf[activeFighter].abilityUsed;renderOpponentIntel();}
 function finish(){if(plp<=0||clp<=0){if(ended)return;ended=true;saveCombat();let w=Number(localStorage.getItem('arcanum_wins')||0),l=Number(localStorage.getItem('arcanum_losses')||0);if(clp<=0){w++;localStorage.setItem('arcanum_wins',w);say('Vitória! Você venceu o Oráculo.');}else{l++;localStorage.setItem('arcanum_losses',l);say('Você perdeu o duelo.');}updateHome();}}
 function start(){activeFighter=-1;opponentPowerPrevious=null;opponentPowerDelta=0;opponentIntelOpen=false;battleStats={attack:0,skill:0,healing:0,defense:0,impact:{}};deck=makeDeck(chosen);opponentDeckName=Object.keys(source).filter(x=>x!==chosen)[Math.floor(Math.random()*2)];enemyDeck=makeDeck(opponentDeckName);hand=deck.splice(0,5);enemyHand=enemyDeck.splice(0,5);pf=[null,null,null];cf=[null,null,null];selected=-1;plp=clp=8000;turn=1;drew=false;ended=false;el('setup').classList.add('hidden');el('game').classList.remove('hidden');el('log').innerHTML='';say('Duelo iniciado. O Oráculo aguarda sua estratégia.');updateOpponentInfo();render()}
-el('decks').innerHTML=Object.keys(source).map((n,i)=>'<button class="deck '+(n===chosen?'sel':'')+'" data-name="'+n+'"><strong>'+n+'</strong><span class="hint">'+['Destino, controle e transformação.','Força, pressão e maldições.','Proteção, magia e resistência.'][i]+'</span><br><span class="badge">22 cartas</span></button>').join('');
+el('decks').innerHTML=Object.keys(source).map((n,i)=>{let tier=currentTier(Number(localStorage.getItem('arcanum_wins')||0));return '<button class="deck rank-'+tier+' '+(n===chosen?'sel':'')+'" data-name="'+n+'"><strong>'+n+'</strong><span class="hint">'+['Destino, controle e transformação.','Força, pressão e maldições.','Proteção, magia e resistência.'][i]+'</span><br><span class="badge">22 cartas</span><br><span class="deck-crest">✦ SELO '+tierLabel(tier)+' · GRIMÓRIO '+tierLabel(tier)+'</span></button>'}).join('');
 el('decks').querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>{chosen=b.dataset.name;el('decks').querySelectorAll('.deck').forEach(x=>x.classList.toggle('sel',x===b))});el('start').onclick=start;
 el('draw').onclick=()=>{if(!drew&&deck.length){hand.push(deck.pop());drew=true;say('Você comprou uma carta.');render()}};
 el('summon').onclick=()=>{if(selected<0||!pf.includes(null))return;let i=pf.indexOf(null),c=hand.splice(selected,1)[0];c.down=false;pf[i]=c;selected=-1;say(c.name+' foi invocada em posição de ataque.');render()};
@@ -181,6 +202,18 @@ recoveryStatus();
 /* Perfil persistente do jogador */
 let avatarChoices=['✦','♆','☼','⚔','☾','♛'];
 let avatarIndex=Number(localStorage.getItem('arcanum_avatar')||0);
+function currentTier(w){return w>=100?'diamond':w>=50?'crystal':w>=25?'gold':w>=10?'silver':'bronze'}
+function tierLabel(t){return ({bronze:'BRONZE',silver:'PRATA',gold:'OURO',crystal:'CRISTAL',diamond:'DIAMANTE'})[t]||'BRONZE'}
+function savedPhoto(){return localStorage.getItem('arcanum_avatar_photo')||''}
+function renderPlayerAvatar(){
+ const wins=Number(localStorage.getItem('arcanum_wins')||0),tier=currentTier(wins),shell=el('avatarShell'),av=el('playerAvatar');
+ shell.className='avatar-shell rank-'+tier;
+ const photo=savedPhoto();
+ av.innerHTML=photo?'<img src="'+photo+'" alt="Foto do duelista">':avatarChoices[avatarIndex%avatarChoices.length];
+ el('avatarOrnament').textContent=({bronze:'✧',silver:'❖',gold:'♛',crystal:'✦',diamond:'✥'})[tier];
+ el('ornamentStatus').textContent='Moldura '+tierLabel(tier)+' · Emblema '+tierLabel(tier)+' · Grimório '+tierLabel(tier);
+}
+
 
 function updateOpponentInfo(){
  const wins=Number(localStorage.getItem('arcanum_wins')||0);
@@ -224,7 +257,7 @@ function renderRanking(){
  const wins=Number(localStorage.getItem('arcanum_wins')||0),losses=Number(localStorage.getItem('arcanum_losses')||0);
  const points=wins*100,botPoints=Math.max(500,Math.floor((wins+8)*65));
  const rows=[{name:playerName(),avatar:avatarChoices[avatarIndex%avatarChoices.length],detail:rankName(wins)+' · '+wins+'V / '+losses+'D',points},{name:'Oráculo · IA',avatar:'♜',detail:'Adversário de treino · não é jogador real',points:botPoints}].sort((a,b)=>b.points-a.points);
- el('rankingList').innerHTML=rows.map((r,i)=>'<div class="rank-row"><div class="rank-position">#'+(i+1)+'</div><div><strong>'+r.avatar+' '+r.name+'</strong><small>'+r.detail+'</small></div><div class="rank-points">'+r.points+'<small style="display:block">PTS</small></div></div>').join('');
+ el('rankingList').innerHTML=rows.map((r,i)=>'<div class="rank-row"><div class="rank-position">#'+(i+1)+'</div><div><strong>'+(r.name===playerName()&&savedPhoto()?'<img class="mini-avatar" src="'+savedPhoto()+'" alt="">':r.avatar)+' '+r.name+'</strong><small>'+r.detail+'</small></div><div class="rank-points">'+r.points+'<small style="display:block">PTS</small></div></div>').join('');
 }
 
 function playerName(){return localStorage.getItem('arcanum_player_name')||'Duelista';}
@@ -237,7 +270,7 @@ function profileMetrics(){
 function rankName(w){let tier=w>=100?4:w>=50?3:w>=25?2:w>=10?1:0;let names=['BRONZE','PRATA','OURO','CRISTAL','DIAMANTE'];let progress=[0,10,25,50,100][tier];let step=tier===0?2:tier===1?3:tier===2?5:10;let sub=Math.min(5,Math.floor((w-progress)/step)+1);return names[tier]+' · NÍVEL '+['I','II','III','IV','V'][sub-1];}
 function updateHome(){
  const w=Number(localStorage.getItem('arcanum_wins')||0),l=Number(localStorage.getItem('arcanum_losses')||0),total=w+l;
- el('playerName').textContent=playerName();el('playerAvatar').textContent=avatarChoices[avatarIndex%avatarChoices.length];el('playerRank').textContent=rankName(w);
+ el('playerName').textContent=playerName();renderPlayerAvatar();el('playerRank').textContent=rankName(w);
  el('winsCount').textContent=w;el('lossCount').textContent=l;el('cardsCount').textContent=66;el('winRate').textContent=total?Math.round(w/total*100)+'%':'0%';
  el('nameInput').value=playerName()==='Duelista'?'':playerName();
  const metrics=profileMetrics();const sorted=[...metrics].sort((a,b)=>b.v-a.v);
@@ -259,6 +292,17 @@ el('goProfile').onclick=()=>{showPage('home');el('combatBars').scrollIntoView({b
 el('collectionHome').onclick=()=>showPage('home');
 el('saveProfile').onclick=()=>{let n=el('nameInput').value.trim();if(n)localStorage.setItem('arcanum_player_name',n);updateHome();};
 el('changeAvatar').onclick=()=>{avatarIndex=(avatarIndex+1)%avatarChoices.length;localStorage.setItem('arcanum_avatar',avatarIndex);updateHome();};
+el('avatarUpload').onchange=event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');return;}
+ if(file.size>5*1024*1024){alert('A foto deve ter até 5 MB.');event.target.value='';return;}
+ const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{
+  const canvas=document.createElement('canvas'),max=512,scale=Math.min(1,max/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  try{localStorage.setItem('arcanum_avatar_photo',canvas.toDataURL('image/jpeg',.82));updateHome();}
+  catch(e){alert('Não foi possível guardar a foto neste navegador. Tente uma imagem menor.');}
+ };img.src=reader.result;};reader.readAsDataURL(file);
+};
 
 showPage('home');
 </script></body></html>
