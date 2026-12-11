@@ -122,7 +122,7 @@
  $('arcOnlineToggle').onclick=()=>{box.classList.toggle('arc-collapsed');$('arcOnlineToggle').textContent=box.classList.contains('arc-collapsed')?'+':'−';};
  window.ArcanumOnline={
   get room(){return room;},get players(){return players;},get seat(){return mySeat;},
-  onGameState(fn){onGameState=fn;},
+  onGameState(fn){onGameState=fn;if(room?.game_state&&Object.keys(room.game_state).length)fn(room.game_state,room.state_version);},
   onAction(fn){onAction=fn;},
   async publishState(state,action={}){if(!roomId||!sb)throw new Error('Entre numa sala primeiro.');const {data,error}=await sb.rpc('arcanum_update_game',{p_room_id:roomId,p_state:state,p_action:action});if(error)throw error;return data;},
   async sendAction(action){if(!roomId||!sb||mySeat===null)throw new Error('Entre numa sala primeiro.');const {error}=await sb.from('arcanum_room_events').insert({room_id:roomId,player_id:currentUserId,event_type:'game_action',payload:action});if(error)throw error;}
