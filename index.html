@@ -278,7 +278,23 @@ const abilities={
 'Oxum':{status:{name:'Espelho das Águas Doces',effect:'charm',turns:1,atk:200,def:150,damage:0,targets:2},name:'Cachoeira Dourada',desc:'Recupera até 550 LP e compra uma carta.',kind:'healDraw',value:550},
 'Durga':{status:{name:'Arsenal das Dez Armas',effect:'mark',turns:2,atk:300,def:200,damage:0,targets:2},name:'Dez Braços da Vitória',desc:'Recebe +400 ATQ e +400 DEF.',kind:'buffBoth',value:400}
 };
-function abilityFor(name){return abilities[name]||{name:'Instinto de Sobrevivência',desc:'Recebe +250 DEF.',kind:'def',value:250};}
+function statusDescription(st){
+ const n=st.targets||1,t=st.turns||1;
+ const control=['inebriate','charm','stun','bind','freeze','sleep','root','confuse','blind','slow'].includes(st.effect);
+ const parts=[];
+ if(control)parts.push('impede o ataque');
+ if(st.effect==='silence')parts.push('impede o uso de habilidades');
+ if(st.atk)parts.push('reduz '+st.atk+' ATQ');
+ if(st.def)parts.push('reduz '+st.def+' DEF');
+ if(st.damage)parts.push('causa '+st.damage+' de dano por turno');
+ if(st.effect==='fear')parts.push('provoca medo');
+ if(st.effect==='mark')parts.push('marca o alvo para a caçada');
+ return 'Efeito adicional — '+st.name+': '+n+' alvo(s), '+parts.join(', ')+' por '+t+' turno(s).';
+}
+function abilityFor(name){
+ const ab=abilities[name]||{name:'Instinto de Sobrevivência',desc:'Recebe +250 DEF.',kind:'def',value:250};
+ return ab.status?{...ab,desc:ab.desc+' '+statusDescription(ab.status)}:ab;
+}
 function useAbility(side,index){
  if(ended)return false;
  const own=side==='player'?pf:cf,opponent=side==='player'?cf:pf,actor=own[index];
