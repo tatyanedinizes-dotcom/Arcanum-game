@@ -668,15 +668,21 @@ function tickStatuses(side){
   });
  });
 }
-function holoPulse(id,cls){const node=el(id);if(!node)return;node.classList.remove(cls);void node.offsetWidth;node.classList.add(cls);setTimeout(()=>node.classList.remove(cls),1100)}
+function holoPulse(id,cls){const node=el(id);if(!node)return;node.classList.remove(cls);void node.offsetWidth;node.classList.add(cls);if(window.ArcanumFX)window.ArcanumFX.play('summon');setTimeout(()=>node.classList.remove(cls),1100)}
 function combatMotion(attackerId,targetId,attackerName,moveName,kind='attack'){
  const a=el(attackerId),t=el(targetId);if(!a||!t)return;
+ const label=String(moveName||'').toLowerCase();
+ const isGuard=/bloque|repel|defes|barreira|escudo/.test(label);
+ const isRelic=/artefato|rel[ií]quia|instrumento|abeb[eé]|lira|manto|selo/.test(label);
  const cls=kind==='skill'?'holo-skill':'holo-lunge';
  [a,t].forEach(n=>n.classList.remove('holo-lunge','holo-hit','holo-skill','holo-arrive'));
- void a.offsetWidth;a.classList.add(cls);t.classList.add('holo-hit');
+ void a.offsetWidth;a.classList.add(cls);
  const stage=el('arenaStage');let call=el('combatCallout');if(!call){call=document.createElement('div');call.id='combatCallout';call.className='combat-callout';stage.insertBefore(call,el('stageStatus'));}
- call.innerHTML='<strong>'+escapeOnlineText(attackerName)+' · '+escapeOnlineText(moveName)+'</strong><small>'+(kind==='skill'?'PODER ESPECIAL DESENCADEADO':'GOLPE NA ARENA')+'</small>';
- setTimeout(()=>{a.classList.remove(cls);t.classList.remove('holo-hit')},1050);
+ call.innerHTML='<strong>'+escapeOnlineText(attackerName)+' · '+escapeOnlineText(moveName)+'</strong><small>'+(isGuard?'DEFESA / BLOQUEIO':isRelic?'ARTEFATO DESPERTADO':kind==='skill'?'PODER ESPECIAL DESENCADEADO':'GOLPE NA ARENA')+'</small>';
+ if(window.ArcanumFX)window.ArcanumFX.play(isGuard?'defend':isRelic?'relic':kind==='skill'?'magic':'hit');
+ if(!isGuard){setTimeout(()=>{t.classList.add('holo-hit');if(window.ArcanumFX)window.ArcanumFX.play('impact');},Math.min(380,kind==='skill'?260:180));}
+ else{t.classList.add('holo-arrive');}
+ setTimeout(()=>{a.classList.remove(cls);t.classList.remove('holo-hit','holo-arrive')},1050);
 }
 function paintArenaStage(){
  const unit=(c,side,life)=>{
@@ -1012,7 +1018,7 @@ initOnline();
   if(!soundOn)return;
   try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration);}catch(e){}
  }
- function fx(kind){const patterns={send:[[620,.07],[820,.08]],hit:[[130,.13],[85,.18]],magic:[[520,.12],[780,.16],[1040,.2]],win:[[523,.12],[659,.12],[784,.24]],defend:[[260,.1],[330,.1]]};(patterns[kind]||patterns.magic).forEach((p,i)=>setTimeout(()=>beep(p[0],p[1],kind==='hit'?'sawtooth':'sine'),i*95));if(vibeOn&&navigator.vibrate)navigator.vibrate(kind==='hit'?[70,35,100]:kind==='win'?[40,35,40,35,120]:35);}
+ function fx(kind){const patterns={send:[[620,.07],[820,.08]],hit:[[130,.13],[85,.18]],impact:[[95,.1],[65,.16]],magic:[[520,.12],[780,.16],[1040,.2]],win:[[523,.12],[659,.12],[784,.24]],defend:[[260,.1],[330,.1]],summon:[[300,.12],[460,.15],[620,.2]],relic:[[420,.09],[680,.13],[920,.17]]};(patterns[kind]||patterns.magic).forEach((p,i)=>setTimeout(()=>beep(p[0],p[1],(kind==='hit'||kind==='impact')?'sawtooth':'sine'),i*95));if(vibeOn&&navigator.vibrate)navigator.vibrate((kind==='hit'||kind==='impact')?[70,35,100]:kind==='win'?[40,35,40,35,120]:kind==='summon'?[35,25,55]:35);}
  window.ArcanumFX={play:fx,setSound(v){soundOn=!!v;},setVibration(v){vibeOn=!!v;}};
  function addMessage(name,text){const p=document.createElement('p');p.innerHTML='<b>'+safe(name)+':</b> '+safe(text);$('arcChatLog').appendChild(p);$('arcChatLog').scrollTop=$('arcChatLog').scrollHeight;fx('send');}
  function broadcast(type,payload){if(channel)channel.send({type:'broadcast',event:type,payload});}
