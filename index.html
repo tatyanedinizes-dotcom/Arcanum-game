@@ -211,79 +211,81 @@ function addCombat(key,value=1,cardName=''){
 function saveCombat(){const old=savedCombat();const next={attack:(old.attack||0)+battleStats.attack,skill:(old.skill||0)+battleStats.skill,healing:(old.healing||0)+battleStats.healing,defense:(old.defense||0)+battleStats.defense,impact:{...(old.impact||{})}};Object.entries(battleStats.impact).forEach(([n,v])=>next.impact[n]=(next.impact[n]||0)+v);localStorage.setItem('arcanum_combat_stats',JSON.stringify(next));}
 
 const abilities={
-'O Louco':{name:'Salto do Abismo',desc:'Recebe +350 DEF.',kind:'def',value:350},
-'O Mago':{name:'Transmutação',desc:'Compra uma carta e recebe +150 ATQ.',kind:'drawBoost',value:150},
-'A Sacerdotisa':{name:'Véu Profético',desc:'Reduz 400 ATQ do inimigo mais forte.',kind:'weaken',value:400},
-'A Imperatriz':{name:'Trono da Abundância',desc:'Recupera até 500 LP e concede 200 DEF aos aliados.',kind:'empress',value:500},
-'O Imperador':{name:'Decreto Imperial',desc:'Recebe +550 DEF.',kind:'def',value:550},
-'O Hierofante':{name:'Voto Sagrado',desc:'Recupera até 350 LP e compra uma carta.',kind:'healDraw',value:350},
-'Os Enamorados':{name:'Pacto das Almas',desc:'Reduz 300 ATQ de até dois inimigos.',kind:'sound',value:300},
-'O Carro':{name:'Investida Triunfal',desc:'Recebe +600 ATQ.',kind:'atk',value:600},
-'A Justiça':{name:'Veredito',desc:'Causa 450 de dano direto.',kind:'damage',value:450},
-'O Eremita':{name:'Lanterna da Verdade',desc:'Reduz 450 ATQ do inimigo mais forte.',kind:'weaken',value:450},
-'A Roda da Fortuna':{name:'Giro do Destino',desc:'Recupera até 250 LP e compra uma carta.',kind:'healDraw',value:250},
-'A Força':{name:'Coração Indomável',desc:'Recebe +500 ATQ.',kind:'atk',value:500},
-'O Enforcado':{name:'Suspensão',desc:'Recebe +600 DEF.',kind:'def',value:600},
-'A Morte':{name:'Ceifa dos Ciclos',desc:'Causa 500 de dano e reduz 200 ATQ de todos os inimigos.',kind:'damageWeaken',value:500},
-'A Temperança':{name:'Alambique Celeste',desc:'Recupera até 650 LP.',kind:'heal',value:650},
-'O Diabo':{name:'Correntes do Desejo',desc:'Recebe +650 ATQ.',kind:'atk',value:650},
-'A Torre':{name:'Queda da Torre',desc:'Causa 550 de dano e reduz 250 DEF dos inimigos.',kind:'collapse',value:550},
-'A Estrela':{name:'Chuva de Estrelas',desc:'Recupera até 600 LP e compra uma carta.',kind:'rebirth',value:600},
-'A Lua':{name:'Manto Lunar',desc:'Reduz 350 ATQ de até dois inimigos.',kind:'sound',value:350},
-'O Sol':{name:'Explosão Solar',desc:'Causa 600 de dano direto.',kind:'damage',value:600},
-'O Julgamento':{name:'Trombeta do Despertar',desc:'Compra uma carta e recebe +350 ATQ.',kind:'drawBoost',value:350},
-'O Mundo':{name:'Coroa do Mundo',desc:'Recebe +400 ATQ e +400 DEF.',kind:'buffBoth',value:400},
-'Belial':{name:'Pacto de Sangue',desc:'Recebe +600 ATQ.',kind:'atk',value:600},
-'Astaroth':{name:'Arquivo Abissal',desc:'Compra uma carta e recebe +250 ATQ.',kind:'drawBoost',value:250},
-'Lilith':{name:'Trono da Noite',desc:'Reduz 500 ATQ do inimigo mais forte.',kind:'weaken',value:500},
-'Abaddon':{name:'Fenda do Abismo',desc:'Causa 650 de dano direto.',kind:'damage',value:650},
-'Baal':{name:'Legião do Trovão',desc:'Recebe +250 ATQ e +250 DEF.',kind:'buffBoth',value:250},
-'Mammon':{name:'Tesouro de Mammon',desc:'Investe 300 moedas para receber +700 ATQ.',kind:'coinRisk',value:700},
-'Asmodeus':{name:'Sinfonia da Tentação',desc:'Reduz 450 ATQ de até dois inimigos.',kind:'sound',value:450},
-'Samael':{name:'Sentença Escarlate',desc:'Reduz 550 ATQ do inimigo mais forte.',kind:'weaken',value:550},
-'Leviatã':{name:'Maremoto Abissal',desc:'Causa 500 de dano e reduz 350 ATQ de todos os inimigos.',kind:'wave',value:500},
-'Belzebu':{name:'Enxame Devorador',desc:'Causa 500 de dano direto.',kind:'damage',value:500},
-'Azazel':{name:'Arsenal Caído',desc:'Recebe +500 ATQ.',kind:'atk',value:500},
-'Paimon':{name:'Coroa de Paimon',desc:'Recebe +550 DEF.',kind:'def',value:550},
-'Aamon':{name:'Fogo da Discórdia',desc:'Causa 400 de dano e recupera até 200 LP.',kind:'drain',value:400},
-'Andras':{name:'Lâmina da Ruptura',desc:'Causa 400 de dano e reduz 250 DEF de todos os inimigos.',kind:'collapse',value:400},
-'Buer':{name:'Roda Restauradora',desc:'Recupera até 600 LP.',kind:'heal',value:600},
-'Furfur':{name:'Raio da Tormenta',desc:'Causa 550 de dano direto.',kind:'damage',value:550},
-'Gremory':{name:'Espelho do Desejo',desc:'Reduz 350 ATQ de até dois inimigos.',kind:'sound',value:350},
-'Marchosias':{name:'Fúria da Quimera',desc:'Recebe +550 ATQ.',kind:'atk',value:550},
-'Raum':{name:'Saque das Ruínas',desc:'Causa 450 de dano e compra uma carta.',kind:'damageDraw',value:450},
-'Sitri':{name:'Fascínio Rubro',desc:'Reduz 500 ATQ do inimigo mais forte.',kind:'weaken',value:500},
-'Valak':{name:'Círculo Ofídico',desc:'Recebe +600 DEF.',kind:'def',value:600},
-'Agares':{name:'Comando das Marés',desc:'Recupera até 250 LP e compra uma carta.',kind:'healDraw',value:250},
-'Sekhmet':{name:'Fúria Solar',desc:'Recebe +600 ATQ.',kind:'atk',value:600},
-'Ísis':{name:'Asas de Ísis',desc:'Recupera até 700 LP.',kind:'heal',value:700},
-'Hécate':{name:'Encruzilhada Tripla',desc:'Reduz 450 ATQ do inimigo mais forte.',kind:'weaken',value:450},
-'Atena':{name:'Égide Estratégica',desc:'Recebe +600 DEF.',kind:'def',value:600},
-'Kali':{name:'Dança da Ruptura',desc:'Causa 600 de dano direto.',kind:'damage',value:600},
-'Perséfone':{name:'Retorno da Primavera',desc:'Recupera até 450 LP e compra uma carta.',kind:'rebirth',value:450},
-'Iemanjá':{name:'Tsunami da Rainha',desc:'Causa 650 de dano e reduz 350 ATQ de todos os inimigos revelados.',kind:'wave',value:650},
-'Freyja':{name:'Manto de Falcão',desc:'Recebe +250 ATQ e +250 DEF.',kind:'buffBoth',value:250},
-'Inanna':{name:'Descida e Ascensão',desc:'Recupera até 300 LP e compra uma carta.',kind:'healDraw',value:300},
-'Amaterasu':{name:'Espelho Celestial',desc:'Causa 500 de dano direto.',kind:'damage',value:500},
-'Morrigan':{name:'Presságio do Corvo',desc:'Reduz 500 ATQ do inimigo mais forte.',kind:'weaken',value:500},
-'Brigid':{name:'Chama da Inspiração',desc:'Recupera até 500 LP e concede 200 DEF aos aliados.',kind:'healShield',value:500},
-'Ártemis':{name:'Flecha Infalível',desc:'Causa 550 de dano direto.',kind:'damage',value:550},
-'Deméter':{name:'Colheita Abundante',desc:'Recupera até 650 LP.',kind:'heal',value:650},
-'Afrodite':{name:'Encanto Irresistível',desc:'Reduz 400 ATQ de até dois inimigos.',kind:'sound',value:400},
-'Bastet':{name:'Garras da Guardiã',desc:'Recebe +450 ATQ.',kind:'atk',value:450},
-'Nut':{name:'Manto Estelar',desc:'Recebe +650 DEF.',kind:'def',value:650},
-'Maat':{name:'Pluma da Verdade',desc:'Reduz 350 ATQ e 175 DEF do inimigo mais forte.',kind:'weakenArmor',value:350},
-'Tiamat':{name:'Maré Primordial',desc:'Causa 550 de dano e reduz 350 ATQ de todos os inimigos.',kind:'wave',value:550},
-'Ereshkigal':{name:'Trono do Submundo',desc:'Reduz 450 ATQ e 225 DEF do inimigo mais forte.',kind:'weakenArmor',value:450},
-'Oxum':{name:'Cachoeira Dourada',desc:'Recupera até 550 LP e compra uma carta.',kind:'healDraw',value:550},
-'Durga':{name:'Dez Braços da Vitória',desc:'Recebe +400 ATQ e +400 DEF.',kind:'buffBoth',value:400}
+'O Louco':{status:{name:'Passo Imprevisível',effect:'confuse',turns:1,atk:180,def:0,damage:0,targets:1},name:'Salto do Abismo',desc:'Recebe +350 DEF.',kind:'def',value:350},
+'O Mago':{status:{name:'Transmutação Instável',effect:'expose',turns:2,atk:0,def:180,damage:0,targets:1},name:'Transmutação',desc:'Compra uma carta e recebe +150 ATQ.',kind:'drawBoost',value:150},
+'A Sacerdotisa':{status:{name:'Véu do Silêncio',effect:'silence',turns:1,atk:120,def:0,damage:0,targets:1},name:'Véu Profético',desc:'Reduz 400 ATQ do inimigo mais forte.',kind:'weaken',value:400},
+'A Imperatriz':{status:{name:'Jardim Dominante',effect:'root',turns:1,atk:0,def:150,damage:0,targets:2},name:'Trono da Abundância',desc:'Recupera até 500 LP e concede 200 DEF aos aliados.',kind:'empress',value:500},
+'O Imperador':{status:{name:'Ordem de Submissão',effect:'fear',turns:2,atk:250,def:0,damage:0,targets:1},name:'Decreto Imperial',desc:'Recebe +550 DEF.',kind:'def',value:550},
+'O Hierofante':{status:{name:'Voto de Quietude',effect:'silence',turns:1,atk:0,def:0,damage:0,targets:1},name:'Voto Sagrado',desc:'Recupera até 350 LP e compra uma carta.',kind:'healDraw',value:350},
+'Os Enamorados':{status:{name:'Embriaguez dos Sentidos',effect:'inebriate',turns:1,atk:300,def:0,damage:0,targets:2},name:'Pacto das Almas',desc:'Reduz 300 ATQ de até dois inimigos.',kind:'sound',value:300},
+'O Carro':{status:{name:'Atropelo',effect:'stun',turns:1,atk:250,def:100,damage:0,targets:1},name:'Investida Triunfal',desc:'Recebe +600 ATQ.',kind:'atk',value:600},
+'A Justiça':{status:{name:'Sentença Vinculante',effect:'bind',turns:1,atk:180,def:120,damage:0,targets:1},name:'Veredito',desc:'Causa 450 de dano direto.',kind:'damage',value:450},
+'O Eremita':{status:{name:'Sombra da Lanterna',effect:'blind',turns:1,atk:220,def:0,damage:0,targets:1},name:'Lanterna da Verdade',desc:'Reduz 450 ATQ do inimigo mais forte.',kind:'weaken',value:450},
+'A Roda da Fortuna':{status:{name:'Maré de Azar',effect:'curse',turns:2,atk:150,def:100,damage:100,targets:1},name:'Giro do Destino',desc:'Recupera até 250 LP e compra uma carta.',kind:'healDraw',value:250},
+'A Força':{status:{name:'Rugido Indomável',effect:'fear',turns:1,atk:300,def:0,damage:0,targets:1},name:'Coração Indomável',desc:'Recebe +500 ATQ.',kind:'atk',value:500},
+'O Enforcado':{status:{name:'Suspensão do Tempo',effect:'freeze',turns:1,atk:150,def:100,damage:0,targets:1},name:'Suspensão',desc:'Recebe +600 DEF.',kind:'def',value:600},
+'A Morte':{status:{name:'Marca da Ceifa',effect:'curse',turns:2,atk:200,def:150,damage:120,targets:2},name:'Ceifa dos Ciclos',desc:'Causa 500 de dano e reduz 200 ATQ de todos os inimigos.',kind:'damageWeaken',value:500},
+'A Temperança':{status:{name:'Névoa Calmante',effect:'weaken',turns:2,atk:180,def:100,damage:0,targets:2},name:'Alambique Celeste',desc:'Recupera até 650 LP.',kind:'heal',value:650},
+'O Diabo':{status:{name:'Correntes da Tentação',effect:'bind',turns:2,atk:250,def:150,damage:0,targets:1},name:'Correntes do Desejo',desc:'Recebe +650 ATQ.',kind:'atk',value:650},
+'A Torre':{status:{name:'Pânico da Ruína',effect:'stun',turns:1,atk:250,def:200,damage:100,targets:2},name:'Queda da Torre',desc:'Causa 550 de dano e reduz 250 DEF dos inimigos.',kind:'collapse',value:550},
+'A Estrela':{status:{name:'Presságio Celeste',effect:'mark',turns:2,atk:200,def:0,damage:0,targets:1},name:'Chuva de Estrelas',desc:'Recupera até 600 LP e compra uma carta.',kind:'rebirth',value:600},
+'A Lua':{status:{name:'Delírio Lunar',effect:'confuse',turns:2,atk:250,def:0,damage:0,targets:2},name:'Manto Lunar',desc:'Reduz 350 ATQ de até dois inimigos.',kind:'sound',value:350},
+'O Sol':{status:{name:'Cegueira Radiante',effect:'blind',turns:1,atk:300,def:100,damage:0,targets:1},name:'Explosão Solar',desc:'Causa 600 de dano direto.',kind:'damage',value:600},
+'O Julgamento':{status:{name:'Chamado Inevitável',effect:'fear',turns:2,atk:200,def:100,damage:0,targets:2},name:'Trombeta do Despertar',desc:'Compra uma carta e recebe +350 ATQ.',kind:'drawBoost',value:350},
+'O Mundo':{status:{name:'Decreto do Cosmos',effect:'root',turns:1,atk:250,def:200,damage:0,targets:3},name:'Coroa do Mundo',desc:'Recebe +400 ATQ e +400 DEF.',kind:'buffBoth',value:400},
+'Belial':{status:{name:'Contrato de Obediência',effect:'bind',turns:2,atk:300,def:100,damage:0,targets:1},name:'Pacto de Sangue',desc:'Recebe +600 ATQ.',kind:'atk',value:600},
+'Astaroth':{status:{name:'Segredo Proibido',effect:'silence',turns:2,atk:200,def:0,damage:0,targets:1},name:'Arquivo Abissal',desc:'Compra uma carta e recebe +250 ATQ.',kind:'drawBoost',value:250},
+'Lilith':{status:{name:'Sedução da Noite',effect:'charm',turns:2,atk:250,def:100,damage:0,targets:2},name:'Trono da Noite',desc:'Reduz 500 ATQ do inimigo mais forte.',kind:'weaken',value:500},
+'Abaddon':{status:{name:'Apodrecimento do Vazio',effect:'poison',turns:2,atk:200,def:100,damage:180,targets:2},name:'Fenda do Abismo',desc:'Causa 650 de dano direto.',kind:'damage',value:650},
+'Baal':{status:{name:'Choque do Trovão',effect:'stun',turns:1,atk:300,def:100,damage:0,targets:2},name:'Legião do Trovão',desc:'Recebe +250 ATQ e +250 DEF.',kind:'buffBoth',value:250},
+'Mammon':{status:{name:'Correntes da Cobiça',effect:'bind',turns:2,atk:200,def:150,damage:0,targets:1},name:'Tesouro de Mammon',desc:'Investe 300 moedas para receber +700 ATQ.',kind:'coinRisk',value:700},
+'Asmodeus':{status:{name:'Paixão Desgovernada',effect:'charm',turns:2,atk:250,def:0,damage:0,targets:2},name:'Sinfonia da Tentação',desc:'Reduz 450 ATQ de até dois inimigos.',kind:'sound',value:450},
+'Samael':{status:{name:'Veneno Escarlate',effect:'poison',turns:2,atk:250,def:100,damage:150,targets:1},name:'Sentença Escarlate',desc:'Reduz 550 ATQ do inimigo mais forte.',kind:'weaken',value:550},
+'Leviatã':{status:{name:'Prisão das Profundezas',effect:'freeze',turns:2,atk:250,def:200,damage:100,targets:3},name:'Maremoto Abissal',desc:'Causa 500 de dano e reduz 350 ATQ de todos os inimigos.',kind:'wave',value:500},
+'Belzebu':{status:{name:'Praga Devoradora',effect:'poison',turns:2,atk:180,def:100,damage:200,targets:1},name:'Enxame Devorador',desc:'Causa 500 de dano direto.',kind:'damage',value:500},
+'Azazel':{status:{name:'Ameaça do Arsenal',effect:'fear',turns:2,atk:300,def:100,damage:0,targets:1},name:'Arsenal Caído',desc:'Recebe +500 ATQ.',kind:'atk',value:500},
+'Paimon':{status:{name:'Comando da Coroa',effect:'silence',turns:1,atk:180,def:180,damage:0,targets:1},name:'Coroa de Paimon',desc:'Recebe +550 DEF.',kind:'def',value:550},
+'Aamon':{status:{name:'Discórdia Ardente',effect:'burn',turns:2,atk:200,def:100,damage:180,targets:1},name:'Fogo da Discórdia',desc:'Causa 400 de dano e recupera até 200 LP.',kind:'drain',value:400},
+'Andras':{status:{name:'Fratura da Lâmina',effect:'expose',turns:2,atk:200,def:300,damage:0,targets:2},name:'Lâmina da Ruptura',desc:'Causa 400 de dano e reduz 250 DEF de todos os inimigos.',kind:'collapse',value:400},
+'Buer':{status:{name:'Sono Restaurador',effect:'sleep',turns:1,atk:120,def:100,damage:0,targets:1},name:'Roda Restauradora',desc:'Recupera até 600 LP.',kind:'heal',value:600},
+'Furfur':{status:{name:'Tempestade Elétrica',effect:'stun',turns:1,atk:250,def:100,damage:0,targets:1},name:'Raio da Tormenta',desc:'Causa 550 de dano direto.',kind:'damage',value:550},
+'Gremory':{status:{name:'Espelho Hipnótico',effect:'charm',turns:1,atk:200,def:100,damage:0,targets:2},name:'Espelho do Desejo',desc:'Reduz 350 ATQ de até dois inimigos.',kind:'sound',value:350},
+'Marchosias':{status:{name:'Caçada da Quimera',effect:'mark',turns:2,atk:300,def:100,damage:0,targets:1},name:'Fúria da Quimera',desc:'Recebe +550 ATQ.',kind:'atk',value:550},
+'Raum':{status:{name:'Saque da Essência',effect:'curse',turns:2,atk:200,def:150,damage:100,targets:1},name:'Saque das Ruínas',desc:'Causa 450 de dano e compra uma carta.',kind:'damageDraw',value:450},
+'Sitri':{status:{name:'Fascínio Rubro',effect:'charm',turns:2,atk:300,def:100,damage:0,targets:1},name:'Fascínio Rubro',desc:'Reduz 500 ATQ do inimigo mais forte.',kind:'weaken',value:500},
+'Valak':{status:{name:'Círculo de Imobilidade',effect:'root',turns:2,atk:180,def:250,damage:0,targets:1},name:'Círculo Ofídico',desc:'Recebe +600 DEF.',kind:'def',value:600},
+'Agares':{status:{name:'Areia do Tempo',effect:'slow',turns:2,atk:200,def:100,damage:100,targets:2},name:'Comando das Marés',desc:'Recupera até 250 LP e compra uma carta.',kind:'healDraw',value:250},
+'Sekhmet':{status:{name:'Febre do Deserto',effect:'burn',turns:2,atk:300,def:100,damage:220,targets:2},name:'Fúria Solar',desc:'Recebe +600 ATQ.',kind:'atk',value:600},
+'Ísis':{status:{name:'Asas que Silenciam',effect:'silence',turns:1,atk:180,def:150,damage:0,targets:1},name:'Asas de Ísis',desc:'Recupera até 700 LP.',kind:'heal',value:700},
+'Hécate':{status:{name:'Encruzilhada sem Saída',effect:'confuse',turns:2,atk:220,def:150,damage:0,targets:2},name:'Encruzilhada Tripla',desc:'Reduz 450 ATQ do inimigo mais forte.',kind:'weaken',value:450},
+'Atena':{status:{name:'Estratégia de Contenção',effect:'bind',turns:1,atk:180,def:250,damage:0,targets:1},name:'Égide Estratégica',desc:'Recebe +600 DEF.',kind:'def',value:600},
+'Kali':{status:{name:'Dança Paralisante',effect:'stun',turns:1,atk:300,def:150,damage:0,targets:2},name:'Dança da Ruptura',desc:'Causa 600 de dano direto.',kind:'damage',value:600},
+'Perséfone':{status:{name:'Sono do Submundo',effect:'sleep',turns:2,atk:180,def:150,damage:100,targets:1},name:'Retorno da Primavera',desc:'Recupera até 450 LP e compra uma carta.',kind:'rebirth',value:450},
+'Iemanjá':{status:{name:'Redemoinho da Rainha',effect:'freeze',turns:2,atk:300,def:200,damage:120,targets:3},name:'Tsunami da Rainha',desc:'Causa 650 de dano e reduz 350 ATQ de todos os inimigos revelados.',kind:'wave',value:650},
+'Freyja':{status:{name:'Fascínio da Valquíria',effect:'charm',turns:1,atk:250,def:100,damage:0,targets:2},name:'Manto de Falcão',desc:'Recebe +250 ATQ e +250 DEF.',kind:'buffBoth',value:250},
+'Inanna':{status:{name:'Descida ao Abismo',effect:'curse',turns:2,atk:250,def:150,damage:150,targets:1},name:'Descida e Ascensão',desc:'Recupera até 300 LP e compra uma carta.',kind:'healDraw',value:300},
+'Amaterasu':{status:{name:'Clarão Ofuscante',effect:'blind',turns:1,atk:300,def:150,damage:0,targets:2},name:'Espelho Celestial',desc:'Causa 500 de dano direto.',kind:'damage',value:500},
+'Morrigan':{status:{name:'Corvos do Mau Presságio',effect:'fear',turns:2,atk:250,def:150,damage:150,targets:2},name:'Presságio do Corvo',desc:'Reduz 500 ATQ do inimigo mais forte.',kind:'weaken',value:500},
+'Brigid':{status:{name:'Chama Purificadora',effect:'burn',turns:2,atk:180,def:100,damage:160,targets:1},name:'Chama da Inspiração',desc:'Recupera até 500 LP e concede 200 DEF aos aliados.',kind:'healShield',value:500},
+'Ártemis':{status:{name:'Marca da Caçadora',effect:'mark',turns:2,atk:300,def:100,damage:0,targets:1},name:'Flecha Infalível',desc:'Causa 550 de dano direto.',kind:'damage',value:550},
+'Deméter':{status:{name:'Raízes da Colheita',effect:'root',turns:2,atk:180,def:250,damage:0,targets:2},name:'Colheita Abundante',desc:'Recupera até 650 LP.',kind:'heal',value:650},
+'Afrodite':{status:{name:'Paixão Irresistível',effect:'charm',turns:2,atk:200,def:100,damage:0,targets:3},name:'Encanto Irresistível',desc:'Reduz 400 ATQ de até dois inimigos.',kind:'sound',value:400},
+'Bastet':{status:{name:'Emboscada Felina',effect:'stun',turns:1,atk:250,def:100,damage:0,targets:1},name:'Garras da Guardiã',desc:'Recebe +450 ATQ.',kind:'atk',value:450},
+'Nut':{status:{name:'Céu Intransponível',effect:'blind',turns:1,atk:180,def:250,damage:0,targets:2},name:'Manto Estelar',desc:'Recebe +650 DEF.',kind:'def',value:650},
+'Maat':{status:{name:'Balança da Verdade',effect:'expose',turns:2,atk:200,def:250,damage:0,targets:1},name:'Pluma da Verdade',desc:'Reduz 350 ATQ e 175 DEF do inimigo mais forte.',kind:'weakenArmor',value:350},
+'Tiamat':{status:{name:'Abismo Primordial',effect:'freeze',turns:2,atk:300,def:200,damage:160,targets:3},name:'Maré Primordial',desc:'Causa 550 de dano e reduz 350 ATQ de todos os inimigos.',kind:'wave',value:550},
+'Ereshkigal':{status:{name:'Decreto dos Mortos',effect:'fear',turns:2,atk:250,def:200,damage:180,targets:2},name:'Trono do Submundo',desc:'Reduz 450 ATQ e 225 DEF do inimigo mais forte.',kind:'weakenArmor',value:450},
+'Oxum':{status:{name:'Espelho das Águas Doces',effect:'charm',turns:1,atk:200,def:150,damage:0,targets:2},name:'Cachoeira Dourada',desc:'Recupera até 550 LP e compra uma carta.',kind:'healDraw',value:550},
+'Durga':{status:{name:'Arsenal das Dez Armas',effect:'mark',turns:2,atk:300,def:200,damage:0,targets:2},name:'Dez Braços da Vitória',desc:'Recebe +400 ATQ e +400 DEF.',kind:'buffBoth',value:400}
 };
 function abilityFor(name){return abilities[name]||{name:'Instinto de Sobrevivência',desc:'Recebe +250 DEF.',kind:'def',value:250};}
 function useAbility(side,index){
  if(ended)return false;
  const own=side==='player'?pf:cf,opponent=side==='player'?cf:pf,actor=own[index];
  if(!actor||actor.down||actor.abilityUsed)return false;
- const ab=abilityFor(actor.name),player=side==='player';actor.abilityUsed=true;
+ const ab=abilityFor(actor.name),player=side==='player';
+ if((actor.statuses||[]).some(x=>x.silenceTurns>0)){say(actor.name+' está sob silêncio e não pode ativar habilidades.');return false;}
+ actor.abilityUsed=true;
  const label=player?'Você':'O Oráculo';
  const drawExtra=()=>{const pile=player?deck:enemyDeck,grip=player?hand:enemyHand;if(pile.length){grip.push(pile.pop());say(label+' comprou uma carta.');}};
  if(ab.kind==='drawBoost'){actor.atk+=ab.value;drawExtra();say(label+' usou '+ab.name+': ATQ +'+ab.value+'.');}
@@ -308,6 +310,17 @@ function useAbility(side,index){
   else say(label+' ativou '+ab.name+', mas não havia alvo revelado.');
  }
  if(ab.kind==='draw'||ab.kind==='rebirth'){const pile=player?deck:enemyDeck,grip=player?hand:enemyHand;if(pile.length){grip.push(pile.pop());say(label+' comprou uma carta extra com '+ab.name+'.');}else say('O grimório está vazio; a compra extra não aconteceu.');}
+ if(ab.status){
+  const cfg=ab.status,targets=opponent.map((c,i)=>({c,i})).filter(x=>x.c&&!x.c.down).sort((a,b)=>b.c.atk-a.c.atk).slice(0,cfg.targets||1);
+  targets.forEach(({c})=>{
+   c.statuses=c.statuses||[];
+   const control=['inebriate','charm','stun','bind','freeze','sleep','root','confuse','blind','slow'].includes(cfg.effect);
+   if(cfg.atk){c.atk=Math.max(100,c.atk-cfg.atk);}
+   if(cfg.def){c.def=Math.max(100,c.def-cfg.def);}
+   c.statuses.push({name:cfg.name,effect:cfg.effect,turns:cfg.turns,controlTurns:control?cfg.turns:0,silenceTurns:cfg.effect==='silence'?cfg.turns:0,damage:cfg.damage||0,atkLoss:cfg.atk||0,defLoss:cfg.def||0});
+  });
+  say(label+' invocou '+cfg.name+': '+targets.length+' alvo(s) receberam o efeito '+cfg.effect+'.');
+ }
  if(player){addCombat('skill',1,actor.name);}
  finish();render();return true;
 }
@@ -340,7 +353,22 @@ function portrait(name){
 }
 function rarity(type,name){return name==='Lilith'||name==='Sekhmet'||name==='A Imperatriz'||name==='Hécate'?'LENDÁRIA':type==='Demônio'?'ÉPICA':type==='Deusa'?'RARA':'ARCANA'}
 function card(c,down){return down?'<div class="card"><b>ARCANUM</b><small>Entidade selada</small><em>Identidade oculta</em></div>':'<div class="card '+(c.type==='Demônio'?'demonio':c.type==='Deusa'?'deusa':'arcano')+'"><small>'+c.type+'</small>'+portrait(c.name)+'<b>'+c.name+'</b><span class="rarity">'+rarity(c.type,c.name)+'</span><small>'+c.desc+'</small><small>✧ '+abilityFor(c.name).name+'</small><small class="power-desc">'+abilityFor(c.name).desc+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
-function fighter(c,index){if(c.down)return '<div class="card"><b>ARCANUM</b><small>Entidade em defesa</small><em>Vire a carta para revelar</em></div>';let sig=c.type==='Deusa'?'☼':c.type==='Demônio'?'♆':'✦';return '<div class="fighter '+(activeFighter===index?'selected-fighter':'')+'" data-player-fighter="'+index+'">'+portrait(c.name)+'<span class="sigil">'+sig+'</span><strong>'+c.name+'</strong><small>'+c.type+' · '+abilityFor(c.name).name+(c.abilityUsed?' · usada':' · disponível')+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
+function fighter(c,index){if(c.down)return '<div class="card"><b>ARCANUM</b><small>Entidade em defesa</small><em>Vire a carta para revelar</em></div>';let sig=c.type==='Deusa'?'☼':c.type==='Demônio'?'♆':'✦';return '<div class="fighter '+(activeFighter===index?'selected-fighter':'')+'" data-player-fighter="'+index+'">'+portrait(c.name)+'<span class="sigil">'+sig+'</span><strong>'+c.name+'</strong><small>'+c.type+' · '+abilityFor(c.name).name+(c.abilityUsed?' · usada':' · disponível')+statusLabel(c)+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
+function statusLabel(c){
+ const live=(c.statuses||[]).filter(x=>x.turns>0);
+ return live.length?' · '+live.map(x=>x.name+' ('+x.turns+')').join(', '):'';
+}
+function isControlled(c){return (c.statuses||[]).some(x=>x.controlTurns>0);}
+function tickStatuses(side){
+ const field=side==='player'?pf:cf;
+ field.forEach(c=>{if(!c||!c.statuses)return;
+  c.statuses=c.statuses.filter(st=>{
+   if(st.damage>0){if(side==='player')plp-=st.damage;else clp-=st.damage;say(c.name+' sofreu '+st.damage+' de dano de '+st.name+'.');}
+   st.turns--;if(st.controlTurns>0)st.controlTurns--;if(st.silenceTurns>0)st.silenceTurns--;
+   if(st.turns<=0){c.atk+=st.atkLoss||0;c.def+=st.defLoss||0;say('O efeito '+st.name+' terminou em '+c.name+'.');return false;}return true;
+  });
+ });
+}
 function render(){el('deckName').textContent=chosen;el('turn').textContent=turn;el('plp').textContent=plp+' LP';el('clp').textContent=clp+' LP';el('pfield').innerHTML=pf.map((x,i)=>'<div class="slot">'+(x?fighter(x,i):'<small class="hint">Zona livre</small>')+'</div>').join('');el('pfield').querySelectorAll('[data-player-fighter]').forEach(b=>b.onclick=()=>{activeFighter=Number(b.dataset.playerFighter);el('hint').textContent=pf[activeFighter].name+' — '+abilityFor(pf[activeFighter].name).desc;render()});el('cfield').innerHTML=cf.map(x=>'<div class="slot">'+(x?fighter(x):'<small class="hint">Zona livre</small>')+'</div>').join('');el('hand').innerHTML=hand.map((x,i)=>'<button class="'+(i===selected?'sel':'')+'" data-i="'+i+'">'+card(x,false)+'</button>').join('');el('hand').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;el('hint').textContent=hand[selected].name+' — '+hand[selected].desc;render()});el('draw').disabled=drew||ended||!deck.length;el('summon').disabled=selected<0||ended||!pf.includes(null);el('set').disabled=selected<0||ended||!pf.includes(null);el('attack').disabled=ended||!pf.some(x=>x&&!x.down&&!x.attacked);el('skillBtn').disabled=ended||activeFighter<0||!pf[activeFighter]||pf[activeFighter].down||pf[activeFighter].abilityUsed;renderOpponentIntel();}
 function finish(){if(plp<=0||clp<=0){if(ended)return;if(Date.now()-matchStartedAt<MIN_MATCH_MS){el('matchClockStatus').textContent='Uma condição decisiva ocorreu, mas a partida permanece aberta até completar 40 minutos.';return;}ended=true;lastResult=clp<=0?'win':'loss';saveCombat();let w=Number(localStorage.getItem('arcanum_wins')||0),l=Number(localStorage.getItem('arcanum_losses')||0);if(clp<=0){w++;localStorage.setItem('arcanum_wins',w);const payout=Math.floor((window.arcanumCurrentBet||500)*2*.95);setCoins(coins()+payout);say('Vitória! Você venceu e recebeu '+payout+' moedas do pote (taxa de 5%).');}else{l++;localStorage.setItem('arcanum_losses',l);say('Você perdeu o duelo e a aposta foi perdida.');}setCoins(coins());updateHome();if(onlineUser)syncOnlineProfile();el('matchResultTitle').textContent=lastResult==='win'?'Vitória na arena!':'Derrota na arena';el('matchResultText').textContent='Duração total: '+formatMatchTime(Date.now()-matchStartedAt)+'.';el('matchResult').classList.remove('hidden');}}
 function start(){if(selectedTeam.length!==3){alert('Escolha exatamente 3 entidades para sua equipe.');return;}const wager=Math.floor(Number(el('betAmount').value));if(!Number.isFinite(wager)||wager<500||wager>coins()){alert('A aposta mínima é 500 moedas e não pode ultrapassar seu saldo.');return;}localStorage.setItem('arcanum_coins',String(coins()-wager));window.arcanumCurrentBet=wager;setCoins(coins());activeFighter=-1;opponentPowerPrevious=null;opponentPowerDelta=0;opponentIntelOpen=false;matchStartedAt=Date.now();if(matchClockHandle)clearInterval(matchClockHandle);matchClockHandle=setInterval(updateMatchClock,1000);battleStats={attack:0,skill:0,healing:0,defense:0,impact:{}};deck=makeDeck(chosen);const opening=selectedTeam.map(n=>{const i=deck.findIndex(c=>c.name===n);return i>=0?deck.splice(i,1)[0]:null}).filter(Boolean);opponentDeckName=Object.keys(source).filter(x=>x!==chosen)[Math.floor(Math.random()*2)];enemyDeck=makeDeck(opponentDeckName);hand=[...opening,...deck.splice(0,Math.max(0,5-opening.length))];enemyHand=enemyDeck.splice(0,5);pf=[null,null,null];cf=[null,null,null];selected=-1;plp=clp=8000;turn=1;drew=false;ended=false;el('setup').classList.add('hidden');el('game').classList.remove('hidden');el('log').innerHTML='';el('matchResult').classList.add('hidden');el('matchClock').textContent='00:00:00';say('Duelo iniciado. Duração mínima: 40 minutos. Sem limite máximo.');updateOpponentInfo();updateMatchClock();render()}
@@ -350,8 +378,8 @@ el('draw').onclick=()=>{if(!drew&&deck.length){hand.push(deck.pop());drew=true;s
 el('summon').onclick=()=>{if(selected<0||!pf.includes(null))return;let i=pf.indexOf(null),c=hand.splice(selected,1)[0];c.down=false;pf[i]=c;selected=-1;say(c.name+' foi invocada em posição de ataque.');render()};
 el('set').onclick=()=>{if(selected<0||!pf.includes(null))return;let i=pf.indexOf(null),c=hand.splice(selected,1)[0];c.down=true;pf[i]=c;selected=-1;say('Uma entidade foi colocada em defesa, com identidade oculta.');render()};
 el('skillBtn').onclick=()=>{if(activeFighter<0){el('hint').textContent='Selecione uma entidade sua na arena.';return;}if(!useAbility('player',activeFighter))el('hint').textContent='Habilidade já utilizada ou entidade indisponível.';};
-el('attack').onclick=()=>{let a=pf.find(x=>x&&!x.down&&!x.attacked);if(!a)return;let t=cf.find(x=>x);a.attacked=true;if(!t){clp-=a.atk;addCombat('attack',a.atk,a.name);say(a.name+' causou '+a.atk+' de dano direto.')}else if(a.atk>t.def){clp-=a.atk-t.def;addCombat('attack',a.atk-t.def,a.name);cf[cf.indexOf(t)]=null;say(a.name+' rompeu a defesa inimiga.')}else if(a.atk<t.def){plp-=t.def-a.atk;addCombat('defense',a.atk);say(a.name+' foi repelida pela defesa inimiga.')}else{cf[cf.indexOf(t)]=null;pf[pf.indexOf(a)]=null;activeFighter=-1;say('As entidades foram destruídas no confronto.')}finish();render()};
-el('end').onclick=()=>{if(ended)return;say('Turno do Oráculo.');if(enemyDeck.length)enemyHand.push(enemyDeck.pop());let e=cf.findIndex(x=>!x);if(e>=0&&enemyHand.length){let c=enemyHand.shift();c.down=false;cf[e]=c;say('O Oráculo invocou '+c.name+'.')}else{let a=cf.find(x=>x&&!x.down&&!x.attacked),t=pf.find(x=>x);if(a&&t){a.attacked=true;if(a.atk>t.def){addCombat('defense',t.def,t.name);addCombat('skill',2,a.name);pf[pf.indexOf(t)]=null;activeFighter=-1;say(a.name+' destruiu '+t.name+'.')}else if(a.atk<t.def){addCombat('defense',t.def-a.atk,t.name);say('Sua defesa resistiu ao ataque.')}else{addCombat('defense',t.def,t.name);cf[cf.indexOf(a)]=null;pf[pf.indexOf(t)]=null;activeFighter=-1;say('As duas entidades foram destruídas.')}}else if(a&&!t){plp-=a.atk;say(a.name+' causou '+a.atk+' de dano direto.')}}const enemySkill=cf.findIndex(x=>x&&!x.down&&!x.abilityUsed);if(enemySkill>=0)useAbility('enemy',enemySkill);finish();turn++;pf.forEach(x=>{if(x)x.attacked=false});cf.forEach(x=>{if(x)x.attacked=false});drew=false;if(!ended&&deck.length){hand.push(deck.pop());drew=true;say('Novo turno: compra automática realizada.')}render()};
+el('attack').onclick=()=>{let a=pf.find(x=>x&&!x.down&&!x.attacked);if(!a)return;a.attacked=true;if(isControlled(a)){say(a.name+' não consegue atacar: '+a.statuses.find(x=>x.controlTurns>0).name+'.');render();return;}let t=cf.find(x=>x);if(!t){clp-=a.atk;addCombat('attack',a.atk,a.name);say(a.name+' causou '+a.atk+' de dano direto.')}else if(a.atk>t.def){clp-=a.atk-t.def;addCombat('attack',a.atk-t.def,a.name);cf[cf.indexOf(t)]=null;say(a.name+' rompeu a defesa inimiga.')}else if(a.atk<t.def){plp-=t.def-a.atk;addCombat('defense',a.atk);say(a.name+' foi repelida pela defesa inimiga.')}else{cf[cf.indexOf(t)]=null;pf[pf.indexOf(a)]=null;activeFighter=-1;say('As entidades foram destruídas no confronto.')}finish();render()};
+el('end').onclick=()=>{if(ended)return;tickStatuses('player');say('Turno do Oráculo.');if(enemyDeck.length)enemyHand.push(enemyDeck.pop());let e=cf.findIndex(x=>!x);if(e>=0&&enemyHand.length){let c=enemyHand.shift();c.down=false;cf[e]=c;say('O Oráculo invocou '+c.name+'.')}else{let a=cf.find(x=>x&&!x.down&&!x.attacked),t=pf.find(x=>x);if(a&&t){a.attacked=true;if(isControlled(a)){say(a.name+' teve seu ataque impedido por '+a.statuses.find(x=>x.controlTurns>0).name+'.');}else if(a.atk>t.def){addCombat('defense',t.def,t.name);addCombat('skill',2,a.name);pf[pf.indexOf(t)]=null;activeFighter=-1;say(a.name+' destruiu '+t.name+'.')}else if(a.atk<t.def){addCombat('defense',t.def-a.atk,t.name);say('Sua defesa resistiu ao ataque.')}else{addCombat('defense',t.def,t.name);cf[cf.indexOf(a)]=null;pf[pf.indexOf(t)]=null;activeFighter=-1;say('As duas entidades foram destruídas.')}}else if(a&&!t){plp-=a.atk;say(a.name+' causou '+a.atk+' de dano direto.')}}const enemySkill=cf.findIndex(x=>x&&!x.down&&!x.abilityUsed);if(enemySkill>=0)useAbility('enemy',enemySkill);tickStatuses('enemy');finish();turn++;pf.forEach(x=>{if(x)x.attacked=false});cf.forEach(x=>{if(x)x.attacked=false});drew=false;if(!ended&&deck.length){hand.push(deck.pop());drew=true;say('Novo turno: compra automática realizada.')}render()};
 el('restart').onclick=()=>{el('game').classList.add('hidden');el('setup').classList.remove('hidden')};
 
 // ARCANUM — recuperação de cartas
