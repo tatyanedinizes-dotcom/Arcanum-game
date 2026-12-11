@@ -9,13 +9,14 @@ Abra `index.html` em um navegador moderno. Escolha um dos três grimórios e ent
 ## Conteúdo desta fase
 
 - Três arquétipos iniciais: Arcanos Maiores, Demônios e Deusas.
-- Deck de demonstração com 22 cartas por arquétipo (seis identidades de teste repetidas para completar a lista).
+- Três decks de 22 cartas; cada deck distribui todas as entidades cadastradas antes de repetir cópias para completar as 22 posições. A coleção apresenta apenas personagens únicos, com atributos e habilidade.
 - Duelo local contra o Oráculo, uma IA controlada pelo navegador.
 - Ficha do adversário na arena: grimório, estilo e nível de desafio.
 - Painel tático opcional: ranking e pontos simulados do Oráculo, força total no campo, variação após as jogadas, atributos ATQ/DEF e habilidades de cada entidade revelada.
 - Sugestão de confronto: compara o ATQ das suas entidades com a DEF dos alvos visíveis para apontar uma oportunidade ou alertar sobre um ataque arriscado.
 - Quadro de classificação demonstrativo com pontos locais; não é ranking online e não reúne jogadores reais.
 - Compra, invocação em ataque, posicionamento defensivo, combate e pontos de vida.
+- Mercado visual de artefatos específicos para cada grimório, com bônus de ATQ/DEF.
 
 ## Ainda não implementado
 
