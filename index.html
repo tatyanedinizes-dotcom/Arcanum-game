@@ -5,8 +5,22 @@
 
 /* Sistema de Ressurgimento */
 .recovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.recovery-card{background:linear-gradient(145deg,#241a30,#120e19);border:1px solid #665274;border-radius:12px;padding:12px}.recovery-card h4{margin:0 0 6px;color:var(--gold);font:17px Georgia}.recovery-card p{margin:0 0 9px;color:var(--muted);font-size:12px}.resource-line{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.resource-line span{border:1px solid #79618b;border-radius:99px;padding:5px 9px;color:#f4d99f;font-size:12px}.recovery-note{font-size:12px;color:var(--green);min-height:18px;margin-top:8px}@media(max-width:680px){.recovery-grid{grid-template-columns:1fr}}
+
+/* Menu principal e perfil do duelista */
+.home-hero{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;background:linear-gradient(120deg,#30203b,#171120 70%);border:1px solid #806347;border-radius:16px;padding:18px}
+.avatar{width:132px;height:132px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 35%,#8d6a91,#30203d 62%,#120d19);display:grid;place-items:center;font:56px Georgia;color:#f8dfaa;box-shadow:0 0 25px #d8b46b33}
+.profile-name{font:27px Georgia;color:var(--gold);margin:0}.home-menu{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}.home-menu button{min-height:62px;font-weight:650}.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.statbox{background:#100c17;border:1px solid #493852;border-radius:12px;padding:12px}.statbox strong{display:block;color:var(--gold);font:24px Georgia}.statbox small{color:var(--muted)}.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.profile-panel{background:#100c17;border:1px solid #493852;border-radius:12px;padding:13px}.profile-panel h3{margin:0 0 10px;color:var(--gold);font:18px Georgia}.barline{display:grid;grid-template-columns:76px 1fr 30px;gap:8px;align-items:center;margin:9px 0;font-size:12px}.bartrack{height:8px;background:#30243a;border-radius:99px;overflow:hidden}.barfill{height:100%;background:linear-gradient(90deg,#806047,#e5c27a);border-radius:99px}.weakness{color:#f0a2a8}.best-card{border:1px solid var(--gold);border-radius:12px;padding:12px;background:linear-gradient(145deg,#46334c,#17111f)}.collection-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.collection-card{border:1px solid #806347;border-radius:10px;padding:10px;background:linear-gradient(150deg,#35263f,#17111f)}.collection-card b{display:block;color:#f4d99f;font:16px Georgia}.collection-card small{color:var(--muted)}
+@media(max-width:680px){.home-hero{grid-template-columns:1fr;text-align:center;justify-items:center}.home-menu{grid-template-columns:repeat(2,1fr)}.stats-grid{grid-template-columns:repeat(2,1fr)}.profile-grid{grid-template-columns:1fr}}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></header>
-<section id="setup" class="panel"><h2>Escolha seu grimório</h2><p class="hint">Você começa com os três decks de 22 cartas. Escolha um para esta demonstração contra o Oráculo.</p><div id="decks" class="decks"></div><div class="actions"><button id="start" class="primary">Entrar na arena</button></div></section>
+
+<section id="home" class="panel">
+ <div class="home-hero"><div class="avatar" id="playerAvatar">✦</div><div><div class="hint">PERFIL DO DUELISTA</div><h1 class="profile-name" id="playerName">Duelista</h1><p class="hint" id="playerRank">BRONZE · NÍVEL V</p><p class="hint">Sua jornada, suas conquistas e sua entidade mais poderosa.</p><div class="actions"><input id="nameInput" maxlength="20" placeholder="Nome do jogador" style="max-width:190px"><button id="saveProfile">Salvar perfil</button><button id="changeAvatar">Mudar avatar</button></div></div></div>
+ <div class="home-menu"><button class="primary" id="goDuel">⚔ Iniciar duelo</button><button id="goCards">🃏 Minhas cartas</button><button id="goRecovery">✧ Ressurgimento</button><button id="goProfile">♛ Meu desempenho</button></div>
+ <div class="panel"><h2>Resumo do jogador</h2><div class="stats-grid"><div class="statbox"><strong id="winsCount">0</strong><small>Vitórias</small></div><div class="statbox"><strong id="lossCount">0</strong><small>Derrotas</small></div><div class="statbox"><strong id="cardsCount">66</strong><small>Cartas nos grimórios</small></div><div class="statbox"><strong id="winRate">0%</strong><small>Taxa de vitória</small></div></div></div>
+ <div class="profile-grid"><div class="profile-panel"><h3>Seu estilo de combate</h3><div id="combatBars"></div><p class="hint" id="combatSummary"></p></div><div class="profile-panel"><h3>Diagnóstico do duelista</h3><p id="weaknessText" class="weakness">Seu ponto fraco será identificado conforme seu grimório.</p><h3 style="margin-top:16px">Sua melhor carta</h3><div id="bestCard" class="best-card">Entre na arena para revelar sua carta de destaque.</div></div></div>
+</section>
+<section id="collection" class="panel hidden"><div class="head"><h2>Minha coleção</h2><button id="collectionHome">Voltar ao início</button></div><p class="hint">Os três grimórios iniciais têm 22 cartas cada. Esta versão de teste ainda usa identidades repetidas para completar os decks.</p><div id="collectionContent"></div></section>
+<section id="setup" class="panel hidden" class="panel"><h2>Escolha seu grimório</h2><p class="hint">Você começa com os três decks de 22 cartas. Escolha um para esta demonstração contra o Oráculo.</p><div id="decks" class="decks"></div><div class="actions"><button id="start" class="primary">Entrar na arena</button></div></section>
 <section id="game" class="hidden"><div class="panel"><div class="hint">Seu deck: <b id="deckName"></b> · Turno: <b id="turn">1</b> · 8000 pontos de vida iniciais</div></div><div class="arena">
 <div class="side"><div class="head"><b>Você · Duelista</b><span id="plp" class="lp">8000 LP</span></div><div class="hint">Personagens invocados · escolha cartas para trazer entidades à arena</div><div id="pfield" class="slots"></div></div>
 <div class="side"><div class="head"><b>Oráculo · Adversário</b><span id="clp" class="lp">8000 LP</span></div><div class="hint">Personagens do Oráculo</div><div id="cfield" class="slots"></div></div></div>
@@ -26,7 +40,7 @@ function say(t){el('log').innerHTML+='<div>› '+t+'</div>';el('log').scrollTop=
 function card(c,down){return down?'<div class="card"><b>ARCANUM</b><small>Entidade selada</small><em>Identidade oculta</em></div>':'<div class="card"><small>'+c.type+'</small><b>'+c.name+'</b><small>'+c.desc+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
 function fighter(c){if(c.down)return '<div class="card"><b>ARCANUM</b><small>Entidade em defesa</small><em>Vire a carta para revelar</em></div>';let sig=c.type==='Deusa'?'☼':c.type==='Demônio'?'♆':'✦';return '<div class="fighter"><span class="sigil">'+sig+'</span><span class="silhouette"></span><strong>'+c.name+'</strong><small>'+c.type+' · personagem invocado</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
 function render(){el('deckName').textContent=chosen;el('turn').textContent=turn;el('plp').textContent=plp+' LP';el('clp').textContent=clp+' LP';el('pfield').innerHTML=pf.map(x=>'<div class="slot">'+(x?fighter(x):'<small class="hint">Zona livre</small>')+'</div>').join('');el('cfield').innerHTML=cf.map(x=>'<div class="slot">'+(x?fighter(x):'<small class="hint">Zona livre</small>')+'</div>').join('');el('hand').innerHTML=hand.map((x,i)=>'<button class="'+(i===selected?'sel':'')+'" data-i="'+i+'">'+card(x,false)+'</button>').join('');el('hand').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;el('hint').textContent=hand[selected].name+' — '+hand[selected].desc;render()});el('draw').disabled=drew||ended||!deck.length;el('summon').disabled=selected<0||ended||!pf.includes(null);el('set').disabled=selected<0||ended||!pf.includes(null);el('attack').disabled=ended||!pf.some(x=>x&&!x.down&&!x.attacked)}
-function finish(){if(plp<=0||clp<=0){ended=true;say(plp<=0?'Você perdeu o duelo.':'Vitória! Você venceu o Oráculo.');}}
+function finish(){if(plp<=0||clp<=0){if(ended)return;ended=true;let w=Number(localStorage.getItem('arcanum_wins')||0),l=Number(localStorage.getItem('arcanum_losses')||0);if(clp<=0){w++;localStorage.setItem('arcanum_wins',w);say('Vitória! Você venceu o Oráculo.');}else{l++;localStorage.setItem('arcanum_losses',l);say('Você perdeu o duelo.');}updateHome();}}
 function start(){deck=makeDeck(chosen);enemyDeck=makeDeck(Object.keys(source).filter(x=>x!==chosen)[Math.floor(Math.random()*2)]);hand=deck.splice(0,5);enemyHand=enemyDeck.splice(0,5);pf=[null,null,null];cf=[null,null,null];selected=-1;plp=clp=8000;turn=1;drew=false;ended=false;el('setup').classList.add('hidden');el('game').classList.remove('hidden');el('log').innerHTML='';say('Duelo iniciado. O Oráculo aguarda sua estratégia.');render()}
 el('decks').innerHTML=Object.keys(source).map((n,i)=>'<button class="deck '+(n===chosen?'sel':'')+'" data-name="'+n+'"><strong>'+n+'</strong><span class="hint">'+['Destino, controle e transformação.','Força, pressão e maldições.','Proteção, magia e resistência.'][i]+'</span><br><span class="badge">22 cartas</span></button>').join('');
 el('decks').querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>{chosen=b.dataset.name;el('decks').querySelectorAll('.deck').forEach(x=>x.classList.toggle('sel',x===b))});el('start').onclick=start;
@@ -55,4 +69,43 @@ el('restart').onclick=()=>{altarUsed=false;missionUsed=false;libraryUsed=false;l
 const baseRender=render;
 render=function(){baseRender();if(el('recovery'))recoveryStatus();};
 recoveryStatus();
+
+/* Perfil persistente do jogador */
+let avatarChoices=['✦','♆','☼','⚔','☾','♛'];
+let avatarIndex=Number(localStorage.getItem('arcanum_avatar')||0);
+function playerName(){return localStorage.getItem('arcanum_player_name')||'Duelista';}
+function profileMetrics(deckName){
+ const rows=source[deckName]||source['Arcanos Maiores'];
+ const avg=(key)=>rows.reduce((n,c)=>n+Number(c[key]),0)/rows.length;
+ const attack=avg(3)/22*100;
+ const defense=avg(4)/22*100;
+ const skillNames=['O Mago','A Sacerdotisa','A Lua','Astaroth','Lilith','Hécate','Atena'];
+ const healNames=['A Imperatriz','Ísis','Perséfone'];
+ const skill=rows.filter(c=>skillNames.includes(c[0])).length/rows.length*100;
+ const heal=rows.filter(c=>healNames.includes(c[0])).length/rows.length*100;
+ return [{name:'Ataque',v:Math.round(attack)},{name:'Habilidade',v:Math.round(skill)},{name:'Cura',v:Math.round(heal)},{name:'Defesa',v:Math.round(defense)}];
+}
+function rankName(w){let tier=w>=100?4:w>=50?3:w>=25?2:w>=10?1:0;let names=['BRONZE','PRATA','OURO','CRISTAL','DIAMANTE'];let progress=[0,10,25,50,100][tier];let step=tier===0?2:tier===1?3:tier===2?5:10;let sub=Math.min(5,Math.floor((w-progress)/step)+1);return names[tier]+' · NÍVEL '+['I','II','III','IV','V'][sub-1];}
+function updateHome(){
+ const w=Number(localStorage.getItem('arcanum_wins')||0),l=Number(localStorage.getItem('arcanum_losses')||0),total=w+l;
+ el('playerName').textContent=playerName();el('playerAvatar').textContent=avatarChoices[avatarIndex%avatarChoices.length];el('playerRank').textContent=rankName(w);
+ el('winsCount').textContent=w;el('lossCount').textContent=l;el('cardsCount').textContent=66;el('winRate').textContent=total?Math.round(w/total*100)+'%':'0%';
+ el('nameInput').value=playerName()==='Duelista'?'':playerName();
+ const metrics=profileMetrics(chosen);const sorted=[...metrics].sort((a,b)=>b.v-a.v);el('combatBars').innerHTML=metrics.map(m=>'<div class="barline"><span>'+m.name+'</span><div class="bartrack"><div class="barfill" style="width:'+Math.min(100,m.v)+'%"></div></div><b>'+m.v+'</b></div>').join('');
+ el('combatSummary').textContent='Maior aptidão: '+sorted[0].name+'. Perfil calculado pelo grimório selecionado.';
+ el('weaknessText').textContent='Ponto fraco atual: '+[...metrics].sort((a,b)=>a.v-b.v)[0].name+'. Treine essa área e escolha cartas que compensem essa deficiência.';
+ const best=source[chosen].slice().sort((a,b)=>(Number(b[3])+Number(b[4]))-(Number(a[3])+Number(a[4])))[0];
+ el('bestCard').innerHTML='<b>'+best[0]+'</b><p class="hint">'+best[1]+' · '+best[2]+'</p><div class="hint">⚔ ATQ '+best[3]+' · 🛡 DEF '+best[4]+'</div>';
+}
+function showPage(id){['home','setup','game','collection'].forEach(x=>el(x).classList.toggle('hidden',x!==id));if(id==='home')updateHome();if(id==='collection')renderCollection();}
+function renderCollection(){el('collectionContent').innerHTML=Object.keys(source).map(name=>'<div class="panel"><h3>'+name+' · 22 cartas</h3><div class="collection-grid">'+Array.from({length:22},(_,i)=>{let c=source[name][i%6];return '<div class="collection-card"><b>'+c[0]+'</b><small>'+c[1]+' · ATQ '+c[3]+' · DEF '+c[4]+'</small></div>'}).join('')+'</div></div>').join('');}
+el('goDuel').onclick=()=>showPage('setup');
+el('goCards').onclick=()=>showPage('collection');
+el('goRecovery').onclick=()=>{showPage('home');el('recovery').scrollIntoView({behavior:'smooth',block:'start'});};
+el('goProfile').onclick=()=>{showPage('home');el('combatBars').scrollIntoView({behavior:'smooth',block:'center'});};
+el('collectionHome').onclick=()=>showPage('home');
+el('saveProfile').onclick=()=>{let n=el('nameInput').value.trim();if(n)localStorage.setItem('arcanum_player_name',n);updateHome();};
+el('changeAvatar').onclick=()=>{avatarIndex=(avatarIndex+1)%avatarChoices.length;localStorage.setItem('arcanum_avatar',avatarIndex);updateHome();};
+
+showPage('home');
 </script></body></html>
