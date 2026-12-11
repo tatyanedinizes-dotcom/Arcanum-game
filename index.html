@@ -318,6 +318,7 @@ function useAbility(side,index){
  if(!actor||actor.down||(actor.abilityCooldown||0)>0)return false;
  const ab=abilityFor(actor.name),player=side==='player';
  if(isSilenced(actor)){say(actor.name+' está sob silêncio e não pode ativar habilidades.');return false;}
+ if(ab.kind==='coinRisk'&&player&&Number(localStorage.getItem('arcanum_coins')||1000)<300){say('Moedas insuficientes para o pacto de Mammon.');return false;}
  actor.abilityCooldown=abilityCooldown(ab);actor.cooldownSetTurn=turn;
  const label=player?'Você':'O Oráculo';
  const drawExtra=()=>{const pile=player?deck:enemyDeck,grip=player?hand:enemyHand;if(pile.length){grip.push(pile.pop());say(label+' comprou uma carta.');}};
