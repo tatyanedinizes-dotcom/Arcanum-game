@@ -35,3 +35,7 @@ Cada personagem possui descrição, ATQ, DEF e uma habilidade exclusiva. As habi
 Multiplayer online validado em servidor, ranking global competitivo, captura permanente de cartas, progressão completa de personagem, missões de campanha, fusões e invocações especiais. O backend Supabase tem estrutura inicial, mas precisa de configuração e validação segura antes de habilitar partidas competitivas.
 
 Este projeto é independente do jogo Imperatriz.
+
+## Efeitos de personalidade e controle
+
+As 66 entidades possuem um efeito de estado adicional, além da habilidade principal. Os efeitos incluem encantamento, embriaguez, medo, paralisia, sono, congelamento, veneno, queimadura, silêncio, cegueira, raízes, lentidão e exposição. Os estados têm duração e alvos definidos, podem impedir ataques ou habilidades, reduzir atributos e causar dano ao longo dos turnos. Exemplos: Os Enamorados inebriam até duas entidades inimigas; Afrodite encanta até três e impede seus ataques; Iemanjá congela e enfraquece vários alvos com o redemoinho da Rainha.
