@@ -706,7 +706,7 @@ function entityVoiceLine(name,event){
 function speakEntity(name,event){
  if(!entityVoicesEnabled||!('speechSynthesis'in window))return;
  const now=Date.now();if(now-voiceLastAt<650)return;voiceLastAt=now;
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(entityVoiceLine(name,event));u.lang='pt-BR';u.rate=event==='summon'?.92:event==='victory'?.9:1.02;u.pitch=event==='skill'?.82:1;u.volume=.9;speechSynthesis.speak(u);}catch(e){}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(entityVoiceLine(name,event));u.lang='pt-BR';const row=Object.values(source).flat().find(x=>x[0]===name),kind=row?.[1]||'Arcano';const voices=speechSynthesis.getVoices().filter(v=>/^pt(-|_)/i.test(v.lang));const hash=[...name].reduce((n,ch)=>n+ch.charCodeAt(0),0);if(voices.length)u.voice=voices[hash%voices.length];u.rate=(kind==='Demônio'?.91:kind==='Deusa'?.96:1.02)*(event==='victory'?.96:1);u.pitch=(kind==='Demônio'?.78:kind==='Deusa'?1.18:1.02)+((hash%7)-3)*.035;u.volume=.92;speechSynthesis.speak(u);}catch(e){}
 }
 function combatMotion(attackerId,targetId,attackerName,moveName,kind='attack'){
  const a=el(attackerId),t=el(targetId);if(!a||!t)return;
