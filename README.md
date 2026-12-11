@@ -6,30 +6,32 @@ Protótipo web original de duelo estratégico de cartas, em português.
 
 Abra `index.html` em um navegador moderno. Escolha um dos três grimórios, selecione sua equipe e entre na arena contra o Oráculo.
 
-## Conteúdo desta fase
+## Os 66 personagens
+
+- **22 Arcanos Maiores:** O Louco, O Mago, A Sacerdotisa, A Imperatriz, O Imperador, O Hierofante, Os Enamorados, O Carro, A Justiça, O Eremita, A Roda da Fortuna, A Força, O Enforcado, A Morte, A Temperança, O Diabo, A Torre, A Estrela, A Lua, O Sol, O Julgamento e O Mundo.
+- **22 Demônios:** Belial, Astaroth, Lilith, Abaddon, Baal, Mammon, Asmodeus, Samael, Leviatã, Belzebu, Azazel, Paimon, Aamon, Andras, Buer, Furfur, Gremory, Marchosias, Raum, Sitri, Valak e Agares.
+- **22 Deusas:** Sekhmet, Ísis, Hécate, Atena, Kali, Perséfone, Iemanjá, Freyja, Inanna, Amaterasu, Morrigan, Brigid, Ártemis, Deméter, Afrodite, Bastet, Nut, Maat, Tiamat, Ereshkigal, Oxum e Durga.
+
+Cada personagem possui descrição, ATQ, DEF e uma habilidade exclusiva. As habilidades incluem fortalecimento, dano direto, efeitos em área, enfraquecimento, cura, drenagem e compra de cartas. O deck de jogo mantém 22 cartas e distribui as entidades antes de repetir cópias; a coleção apresenta os 66 personagens sem duplicatas.
+
+## Identidade visual
+
+- 18 personagens principais usam ilustrações SVG dedicadas já presentes em `characters.svg`.
+- Os demais retratos são vetoriais gerados no navegador, com variações de paleta, silhueta, adereços e símbolos por grimório.
+- As cartas e a coleção exibem o nome e a descrição da habilidade.
+
+## Sistemas existentes
 
 - Duelo local contra o Oráculo, uma IA controlada pelo navegador.
 - Ficha do adversário na arena: grimório, estilo e nível de desafio.
-- Painel tático opcional: ranking e pontos simulados do Oráculo, força total no campo, variação após as jogadas, atributos ATQ/DEF e habilidades de cada entidade revelada.
-- Sugestão de confronto: compara o ATQ das suas entidades com a DEF dos alvos visíveis para apontar uma oportunidade ou alertar sobre um ataque arriscado.
+- Painel tático opcional com força no campo, variação após as jogadas, atributos ATQ/DEF e habilidades reveladas.
+- Sugestão de confronto baseada no ATQ das suas entidades e na DEF dos alvos visíveis.
 - Quadro de classificação demonstrativo com pontos locais; não é ranking online e não reúne jogadores reais.
-- Compra, invocação em ataque, posicionamento defensivo, combate e pontos de vida.
 - Mercado visual de artefatos específicos para cada grimório, com bônus de ATQ/DEF.
+- Sistema de Ressurgimento com altar, missões, forja e cartas emprestadas.
 
 ## Ainda não implementado
 
-Contas e ranking global sincronizado em servidor, multiplayer online, regras completas de duelo, magias/armadilhas funcionais, fusões e invocações especiais, missões, captura permanente de cartas, economia persistente, equipamentos, evolução RPG e ranking online entre jogadores.
+Multiplayer online validado em servidor, ranking global competitivo, captura permanente de cartas, progressão completa de personagem, missões de campanha, fusões e invocações especiais. O backend Supabase tem estrutura inicial, mas precisa de configuração e validação segura antes de habilitar partidas competitivas.
 
-Este projeto é independente do jogo Imperatriz. A fase atual é uma base inicial para testar o fluxo de duelo; não representa ainda a versão final.
-
-## Sistema de Ressurgimento
-
-- Altar: quando a mão e o deck ficam vazios, recupera três cartas temporárias básicas uma vez por duelo.
-- Missão de recuperação: concede dois fragmentos uma vez por duelo; o saldo fica salvo no navegador.
-- Forja: consome cinco fragmentos para adicionar uma carta básica ao deck da partida atual.
-- Biblioteca dos Arcanos: empresta três cartas para treinamento; são temporárias e não contam para ranking nem captura.
-- Cartas de sobrevivência têm atributos modestos e são identificadas separadamente.
-
-## Preparação do backend
-
-O esquema inicial do Supabase está em `supabase/schema.sql`. Siga `SUPABASE_SETUP.md` para criar o projeto e preparar perfis, coleção e a base do ranking. A integração de login, sincronização e validação segura de partidas ainda precisa ser concluída antes de habilitar o ranking competitivo.
+Este projeto é independente do jogo Imperatriz.
