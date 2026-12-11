@@ -54,6 +54,12 @@ create policy "Players insert their own profile"
 create policy "Players update their own profile"
   on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
 
+-- O navegador só pode definir identidade visual. Pontos e vitórias ficam protegidos
+-- para não permitir que alguém altere o próprio ranking pelo console do navegador.
+revoke insert, update on public.profiles from authenticated;
+grant insert (id, username, avatar) on public.profiles to authenticated;
+grant update (username, avatar) on public.profiles to authenticated;
+
 -- Coleção privada: cada jogador vê e altera somente as próprias cartas.
 create policy "Players read their own cards"
   on public.player_cards for select using (auth.uid() = player_id);
