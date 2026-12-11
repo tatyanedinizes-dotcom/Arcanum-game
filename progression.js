@@ -48,8 +48,9 @@
   if(!user){status('Faça login no ARCANUM para acessar a coleção permanente.');return;}
   if(busy)return;busy=true;
   try{
-   const [cards,missions,defs,fusions,summons,wallet,cooldowns]=await Promise.all([
+   const [cards,catalog,missions,defs,fusions,summons,wallet,cooldowns]=await Promise.all([
     client.from('player_cards').select('card_code,deck_type,level,xp,copies').eq('player_id',user.id).order('card_code'),
+    client.from('arcanum_card_catalog').select('card_code,card_name'),
     client.from('arcanum_player_missions').select('mission_id,progress,claimed_at').eq('player_id',user.id),
     client.from('arcanum_campaign_missions').select('id,title,description,goal,reward_coins,reward_card_code').eq('enabled',true),
     client.from('arcanum_fusion_recipes').select('id,name,ingredients,result_card_code').eq('enabled',true),
@@ -57,11 +58,12 @@
     client.from('arcanum_wallets').select('coins').eq('player_id',user.id).maybeSingle(),
     client.from('arcanum_summon_cooldowns').select('recipe_id,ready_at').eq('player_id',user.id)
    ]);
-   const firstError=[cards,missions,defs,fusions,summons,wallet,cooldowns].find(x=>x.error);
+   const firstError=[cards,catalog,missions,defs,fusions,summons,wallet,cooldowns].find(x=>x.error);
    if(firstError)throw firstError.error;
+   const names=new Map((catalog.data||[]).map(x=>[x.card_code,x.card_name]));
    const owned=cards.data||[],prog=new Map((missions.data||[]).map(x=>[x.mission_id,x]));
    $('arcProgressWallet').textContent=String(wallet.data?.coins||0)+' moedas';
-   $('arcProgressCards').innerHTML=owned.length?owned.map(c=>'<div class="arc-progress-card"><b>'+esc(c.card_code)+'</b><small>'+esc(c.deck_type)+' · nível '+c.level+' · XP '+c.xp+'</small><small>Cópias: '+c.copies+'</small></div>').join(''):'<small>Você ainda não capturou cartas permanentemente. Complete missões quando a campanha estiver ativa.</small>';
+   $('arcProgressCards').innerHTML=owned.length?owned.map(c=>'<div class="arc-progress-card"><b>'+esc(names.get(c.card_code)||c.card_code)+'</b><small>'+esc(c.deck_type)+' · nível '+c.level+' · XP '+c.xp+'</small><small>Cópias: '+c.copies+'</small></div>').join(''):'<small>Você ainda não capturou cartas permanentemente. Complete missões quando a campanha estiver ativa.</small>';
    $('arcProgressMissions').innerHTML=sectionRows((defs.data||[]).map(d=>({...d,...(prog.get(d.id)||{progress:0,claimed_at:null})})),'mission');
    $('arcProgressFusions').innerHTML=sectionRows(fusions.data||[],'fusion');
    const cd=new Map((cooldowns.data||[]).map(x=>[x.recipe_id,x.ready_at]));
