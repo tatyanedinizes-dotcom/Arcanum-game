@@ -226,7 +226,7 @@ let avatarChoices=['✦','♆','☼','⚔','☾','♛'];
 let avatarIndex=Number(localStorage.getItem('arcanum_avatar')||0);
 function currentTier(w){return w>=100?'diamond':w>=50?'crystal':w>=25?'gold':w>=10?'silver':'bronze'}
 function tierLabel(t){return ({bronze:'BRONZE',silver:'PRATA',gold:'OURO',crystal:'CRISTAL',diamond:'DIAMANTE'})[t]||'BRONZE'}
-function savedPhoto(){return localStorage.getItem('arcanum_avatar_photo')||''}
+function savedPhoto(){return localStorage.getItem('arcanum_avatar_photo')||localStorage.getItem('arcanum_avatar_url')||''}
 function renderPlayerAvatar(){
  const wins=Number(localStorage.getItem('arcanum_wins')||0),tier=currentTier(wins),shell=el('avatarShell'),av=el('playerAvatar');
  shell.className='avatar-shell rank-'+tier;
