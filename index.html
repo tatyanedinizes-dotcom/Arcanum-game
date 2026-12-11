@@ -1136,5 +1136,6 @@ initOnline();
  window.addEventListener('beforeunload',()=>{if(channel)channel.unsubscribe();if(micStream)micStream.getTracks().forEach(t=>t.stop());});
 })();
 </script>
+<script src="progression.js"></script>
 <script src="multiplayer.js"></script>
 </body></html>
