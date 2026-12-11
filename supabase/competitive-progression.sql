@@ -136,8 +136,8 @@ begin
  end loop;
  for ing in select value from jsonb_array_elements(r.ingredients) loop
   code:=ing->>'card_code'; qty:=greatest(1,coalesce((ing->>'copies')::integer,1));
-  update public.player_cards set copies=copies-qty where player_id=auth.uid() and card_code=code;
-  delete from public.player_cards where player_id=auth.uid() and card_code=code and copies<=0;
+  if owned=qty then delete from public.player_cards where player_id=auth.uid() and card_code=code;
+  else update public.player_cards set copies=copies-qty where player_id=auth.uid() and card_code=code; end if;
  end loop;
  select card_name into result_name from public.arcanum_card_catalog where card_code=r.result_card_code;
  insert into public.player_cards(player_id,card_code,deck_type,level,xp,copies)
