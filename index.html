@@ -282,7 +282,7 @@ function updateHome(){
  renderRanking();
  el('bestCard').innerHTML=best?'<b>'+best[0]+'</b><p class="hint">'+best[1]+' · '+best[2]+'</p><div class="hint">Contribuição acumulada: '+impact[bestName]+'</div>':'Ainda não há uma carta destaque. Ela será definida pelo impacto real nas batalhas.';
 }
-function showPage(id){['home','setup','game','collection'].forEach(x=>el(x).classList.toggle('hidden',x!==id));if(id==='home')updateHome();if(id==='collection')renderCollection();}
+function showPage(id){['home','setup','game','collection'].forEach(x=>el(x).classList.toggle('hidden',x!==id));if(id==='home')updateHome();if(id==='setup'){const tier=currentTier(Number(localStorage.getItem('arcanum_wins')||0));el('decks').querySelectorAll('.deck').forEach(b=>{b.classList.remove('rank-bronze','rank-silver','rank-gold','rank-crystal','rank-diamond');b.classList.add('rank-'+tier);const crest=b.querySelector('.deck-crest');if(crest)crest.textContent='✦ SELO '+tierLabel(tier)+' · GRIMÓRIO '+tierLabel(tier);});}if(id==='collection')renderCollection();}
 function renderCollection(){el('collectionContent').innerHTML=Object.keys(source).map(name=>'<div class="panel"><h3>'+name+' · 22 cartas</h3><div class="collection-grid">'+Array.from({length:22},(_,i)=>{let c=source[name][i%6];return '<div class="collection-card">'+portrait(c[0])+'<b>'+c[0]+'</b><small>'+c[1]+' · ATQ '+c[3]+' · DEF '+c[4]+'</small></div>'}).join('')+'</div></div>').join('');}
 el('headerHome').onclick=()=>showPage('home');
 el('goDuel').onclick=()=>showPage('setup');
