@@ -640,16 +640,16 @@ function ownedArtifacts(){try{return JSON.parse(localStorage.getItem('arcanum_ar
 let marketFilter='all';
 function artifactPortrait(a){
  const artifactImages={
-  arcana_astrolabio:'https://resizer.mail.ru/p/4e1fa98f-b2c9-557a-8b26-b95d014534e7/AQA4DIEkCz04zQb3RQifsDqpt4SozmHSUdkhSi4-p1-LNNuw85bw3ETsnage_foHD437TP-in42cRJsKXIXxgKElGqU.png',
-  arcana_manto:'https://media.vam.ac.uk/media/thira/collection_images/2010EE/2010EE9675.jpg',
-  arcana_torre:'https://static.wixstatic.com/media/3890e7_ce762c6371f6498087a00ebd9f1cdb42~mv2.jpeg/v1/fill/w_1000%2Ch_1000%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01/3890e7_ce762c6371f6498087a00ebd9f1cdb42~mv2.jpeg',
-  demon_selo:'https://img-new.cgtrader.com/items/6954446/b8c4a193d8/arcane-pentagram-skull-ritual-seal-3d-model-stl-occult-3d-model-b8c4a193d8.webp',
-  demon_lira:'https://upload.wikimedia.org/wikipedia/commons/0/00/The_Queen%27s_gold_lyre_from_the_Royal_Cemetery_at_Ur._C._2500_BCE._Iraq_Museum.jpg',
-  demon_cofre:'https://www.evonyguru.com/img/bg/317.png',
-  goddess_abebe:'https://img.elo7.com.br/product/zoom/44EF7CC/espelho-de-iemanja-espelho-com-conchas-espelho-umbanda.jpg',
+  arcana_astrolabio:'https://collections.whipplemuseum.cam.ac.uk/media/library_images/web/20045_1264a.jpg',
+  arcana_manto:'https://media.tourispo.com/images/ecu/entity/e_sight/ausflugsziel_kaiserliche-schatzkammer-wien_n482-891-1_l.jpg',
+  arcana_torre:'https://upload.wikimedia.org/wikipedia/commons/9/9d/Destruction_of_Leviathan.png',
+  demon_selo:'https://upload.wikimedia.org/wikipedia/commons/9/9e/68-Belial_seal.png',
+  demon_lira:'https://archaeologist.ir/wp-content/uploads/2024/12/urlir3-759x1024.jpg',
+  demon_cofre:'https://cdn.mos.cms.futurecdn.net/epHkQuun5j3p9ouTJZAeY.jpg',
+  goddess_abebe:'https://cdn11.bigcommerce.com/s-682ofa81nw/images/stencil/1280x1280/products/1741/1346/original__90262.1680998498.jpg?c=1',
   goddess_menat:'https://images.metmuseum.org/CRDImages/eg/original/DT234778.jpg',
-  goddess_sekhmet:'https://egypttourmagic.com/wp-content/uploads/2024/09/Luxor-Museum-1.jpg'
- };
+  goddess_sekhmet:'https://media.britishmuseum.org/media/Repository/Documents/2021_12/8_14/5569cb04_147e_4286_9d7e_adf800e76e6c/mid_YCA57729F.jpg'
+ };;
  if(artifactImages[a.id])return '<img class="artifact-image" src="'+artifactImages[a.id]+'" alt="'+a.name+'" loading="lazy">';
 
  const demon=a.deck==='Demônios',goddess=a.deck==='Deusas';
