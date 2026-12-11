@@ -14,6 +14,24 @@
 
 /* Ranking local e ficha do adversário */
 .ranking-list{display:grid;gap:8px}.rank-row{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid #493852;border-radius:11px;background:#100c17}.rank-position{font:20px Georgia;color:var(--gold);text-align:center}.rank-row strong{display:block;color:#f4d99f}.rank-row small{color:var(--muted)}.rank-points{font:18px Georgia;color:var(--gold);text-align:right}.opponent-card{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;background:linear-gradient(110deg,#2c2039,#15101d);border:1px solid #806347;border-radius:13px;padding:12px;margin-bottom:10px}.opponent-avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#78567f,#21172c);border:1px solid var(--gold);font:28px Georgia;color:#ffe4a9}.opponent-card h3{margin:0;color:var(--gold);font:19px Georgia}.opponent-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}.opponent-meta span{font-size:11px;color:#e5d6ec;background:#100b18;border:1px solid #554260;border-radius:99px;padding:4px 7px}.opponent-rank{text-align:right;color:var(--gold);font-size:12px}.opponent-rank b{display:block;font:17px Georgia}@media(max-width:520px){.opponent-card{grid-template-columns:48px 1fr}.opponent-avatar{width:46px;height:46px}.opponent-rank{grid-column:2;text-align:left}}
+
+/* Inteligência tática da arena */
+.opponent-card{grid-template-columns:58px minmax(0,1fr) auto}
+.opponent-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.opponent-tools button{font-size:12px;padding:7px 10px}
+.intel-panel{background:#100c17;border:1px solid #806347;border-radius:12px;padding:12px;margin:0 0 12px}
+.intel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.intel-stat{border:1px solid #493852;border-radius:9px;padding:9px;background:#1b1525;min-width:0}
+.intel-stat b{display:block;color:var(--gold);font:20px Georgia;overflow-wrap:anywhere}
+.intel-stat small{color:var(--muted);font-size:11px}
+.trend-up{color:#80c49b!important}.trend-down{color:#e58a91!important}.trend-flat{color:#d8b46b!important}
+.intel-target{margin-top:9px;padding:10px;border-radius:9px;background:#21182b;border:1px solid #574365;font-size:13px}
+.intel-units{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-top:9px}
+.intel-unit{border:1px solid #574365;border-radius:9px;padding:8px;background:#191321}
+.intel-unit strong{display:block;color:#f4d99f}
+.intel-unit small{color:#d8c8e0}
+.intel-foot{font-size:11px;color:var(--muted);margin:9px 0 0}
+@media(max-width:520px){.opponent-card{grid-template-columns:46px minmax(0,1fr)}.opponent-avatar{width:44px;height:44px}.opponent-rank{grid-column:2;text-align:left}.intel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
@@ -25,7 +43,20 @@
 </section>
 <section id="collection" class="panel hidden"><div class="head"><h2>Minha coleção</h2><button id="collectionHome">Voltar ao início</button></div><p class="hint">Os três grimórios iniciais têm 22 cartas cada. Esta versão de teste ainda usa identidades repetidas para completar os decks.</p><div id="collectionContent"></div></section>
 <section id="setup" class="panel hidden"><h2>Escolha seu grimório</h2><p class="hint">Você começa com os três decks de 22 cartas. Escolha um para esta demonstração contra o Oráculo.</p><div id="decks" class="decks"></div><div class="actions"><button id="start" class="primary">Entrar na arena</button></div></section>
-<section id="game" class="hidden"><div class="panel"><div class="hint">Seu deck: <b id="deckName"></b> · Turno: <b id="turn">1</b> · 8000 pontos de vida iniciais</div></div><div id="opponentInfo" class="opponent-card"><div class="opponent-avatar">♜</div><div><h3>Oráculo · IA</h3><div class="opponent-meta"><span>Adversário de treino</span><span>Grimório: —</span><span>Estilo: estratégico</span></div></div><div class="opponent-rank"><b>BRONZE</b>DESAFIO</div></div><div class="arena">
+<section id="game" class="hidden"><div class="panel"><div class="hint">Seu deck: <b id="deckName"></b> · Turno: <b id="turn">1</b> · 8000 pontos de vida iniciais</div></div><div id="opponentInfo" class="opponent-card"><div class="opponent-avatar">♜</div><div><h3>Oráculo · IA</h3><div class="opponent-meta"><span>Adversário de treino</span><span>Grimório: —</span><span>Estilo: estratégico</span></div></div><div class="opponent-rank"><b>BRONZE</b>DESAFIO</div></div>
+<div class="intel-panel">
+ <div class="head"><h3>♜ Análise do adversário</h3><button id="toggleOpponentIntel" type="button">Mostrar análise</button></div>
+ <div id="opponentIntelBody" class="hidden">
+  <div class="intel-grid">
+   <div class="intel-stat"><b id="oppRankValue">BRONZE</b><small>Ranking do desafio</small></div>
+   <div class="intel-stat"><b id="oppPowerValue">0</b><small>Força no campo · ATQ + DEF</small></div>
+   <div class="intel-stat"><b id="oppTrendValue">—</b><small>Variação desde a última jogada</small></div>
+  </div>
+  <div class="intel-target" id="oppTactic">Aguardando jogadas para analisar o campo.</div>
+  <div class="intel-units" id="oppUnits"></div>
+  <p class="intel-foot">A análise usa somente cartas reveladas, atributos atuais e habilidades já usadas. O ranking é do Oráculo desta partida, não de uma conta de jogador real.</p>
+ </div>
+</div><div class="arena">
 <div class="side"><div class="head"><b>Você · Duelista</b><span id="plp" class="lp">8000 LP</span></div><div class="hint">Personagens invocados · escolha cartas para trazer entidades à arena</div><div id="pfield" class="slots"></div></div>
 <div class="side"><div class="head"><b>Oráculo · IA</b><span id="clp" class="lp">8000 LP</span></div><div class="hint">Personagens do Oráculo</div><div id="cfield" class="slots"></div></div></div>
 <div class="panel"><h3>Sua mão</h3><p class="hint">A carta mostra quem será invocado. ATQ = força do ataque · DEF = força para resistir.</p><div id="hand" class="hand"></div><div class="actions"><button id="draw">Comprar</button><button id="summon">Invocar em ataque</button><button id="set">Colocar em defesa</button><button id="attack" class="danger">Atacar</button><button id="skillBtn">✧ Usar habilidade</button><button id="end" class="primary">Encerrar turno</button><button id="restart">Reiniciar</button></div><p id="hint" class="hint">Escolha uma carta para invocar. Depois toque na entidade na arena e use sua habilidade.</p></div><div class="panel"><h3>Registro do duelo</h3><div id="log" class="log"></div></div></section>
@@ -91,16 +122,16 @@ function useAbility(side,index){
  finish();render();return true;
 }
 
-let activeFighter=-1,opponentDeckName='';
+let activeFighter=-1,opponentDeckName='',opponentChallengeWins=4,opponentPowerPrevious=null,opponentPowerDelta=0,opponentIntelOpen=false;
 let chosen='Arcanos Maiores',deck=[],enemyDeck=[],hand=[],enemyHand=[],pf=[null,null,null],cf=[null,null,null],selected=-1,plp=8000,clp=8000,turn=1,drew=false,ended=false;
 const el=id=>document.getElementById(id);
 function makeDeck(name){return Array.from({length:22},(_,i)=>{let x=source[name][i%6];return {name:x[0],type:x[1],desc:x[2],atk:+x[3],def:+x[4],down:false,attacked:false}}).sort(()=>Math.random()-.5)}
 function say(t){el('log').innerHTML+='<div>› '+t+'</div>';el('log').scrollTop=el('log').scrollHeight}
 function card(c,down){return down?'<div class="card"><b>ARCANUM</b><small>Entidade selada</small><em>Identidade oculta</em></div>':'<div class="card"><small>'+c.type+'</small><b>'+c.name+'</b><small>'+c.desc+'</small><small>✧ '+abilityFor(c.name).name+': '+abilityFor(c.name).desc+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
 function fighter(c,index){if(c.down)return '<div class="card"><b>ARCANUM</b><small>Entidade em defesa</small><em>Vire a carta para revelar</em></div>';let sig=c.type==='Deusa'?'☼':c.type==='Demônio'?'♆':'✦';return '<div class="fighter '+(activeFighter===index?'selected-fighter':'')+'" data-player-fighter="'+index+'"><span class="sigil">'+sig+'</span><span class="silhouette"></span><strong>'+c.name+'</strong><small>'+c.type+' · '+abilityFor(c.name).name+(c.abilityUsed?' · usada':' · disponível')+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
-function render(){el('deckName').textContent=chosen;el('turn').textContent=turn;el('plp').textContent=plp+' LP';el('clp').textContent=clp+' LP';el('pfield').innerHTML=pf.map((x,i)=>'<div class="slot">'+(x?fighter(x,i):'<small class="hint">Zona livre</small>')+'</div>').join('');el('pfield').querySelectorAll('[data-player-fighter]').forEach(b=>b.onclick=()=>{activeFighter=Number(b.dataset.playerFighter);el('hint').textContent=pf[activeFighter].name+' — '+abilityFor(pf[activeFighter].name).desc;render()});el('cfield').innerHTML=cf.map(x=>'<div class="slot">'+(x?fighter(x):'<small class="hint">Zona livre</small>')+'</div>').join('');el('hand').innerHTML=hand.map((x,i)=>'<button class="'+(i===selected?'sel':'')+'" data-i="'+i+'">'+card(x,false)+'</button>').join('');el('hand').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;el('hint').textContent=hand[selected].name+' — '+hand[selected].desc;render()});el('draw').disabled=drew||ended||!deck.length;el('summon').disabled=selected<0||ended||!pf.includes(null);el('set').disabled=selected<0||ended||!pf.includes(null);el('attack').disabled=ended||!pf.some(x=>x&&!x.down&&!x.attacked);el('skillBtn').disabled=ended||activeFighter<0||!pf[activeFighter]||pf[activeFighter].down||pf[activeFighter].abilityUsed;}
+function render(){el('deckName').textContent=chosen;el('turn').textContent=turn;el('plp').textContent=plp+' LP';el('clp').textContent=clp+' LP';el('pfield').innerHTML=pf.map((x,i)=>'<div class="slot">'+(x?fighter(x,i):'<small class="hint">Zona livre</small>')+'</div>').join('');el('pfield').querySelectorAll('[data-player-fighter]').forEach(b=>b.onclick=()=>{activeFighter=Number(b.dataset.playerFighter);el('hint').textContent=pf[activeFighter].name+' — '+abilityFor(pf[activeFighter].name).desc;render()});el('cfield').innerHTML=cf.map(x=>'<div class="slot">'+(x?fighter(x):'<small class="hint">Zona livre</small>')+'</div>').join('');el('hand').innerHTML=hand.map((x,i)=>'<button class="'+(i===selected?'sel':'')+'" data-i="'+i+'">'+card(x,false)+'</button>').join('');el('hand').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;el('hint').textContent=hand[selected].name+' — '+hand[selected].desc;render()});el('draw').disabled=drew||ended||!deck.length;el('summon').disabled=selected<0||ended||!pf.includes(null);el('set').disabled=selected<0||ended||!pf.includes(null);el('attack').disabled=ended||!pf.some(x=>x&&!x.down&&!x.attacked);el('skillBtn').disabled=ended||activeFighter<0||!pf[activeFighter]||pf[activeFighter].down||pf[activeFighter].abilityUsed;renderOpponentIntel();}
 function finish(){if(plp<=0||clp<=0){if(ended)return;ended=true;saveCombat();let w=Number(localStorage.getItem('arcanum_wins')||0),l=Number(localStorage.getItem('arcanum_losses')||0);if(clp<=0){w++;localStorage.setItem('arcanum_wins',w);say('Vitória! Você venceu o Oráculo.');}else{l++;localStorage.setItem('arcanum_losses',l);say('Você perdeu o duelo.');}updateHome();}}
-function start(){activeFighter=-1;battleStats={attack:0,skill:0,healing:0,defense:0,impact:{}};deck=makeDeck(chosen);opponentDeckName=Object.keys(source).filter(x=>x!==chosen)[Math.floor(Math.random()*2)];enemyDeck=makeDeck(opponentDeckName);hand=deck.splice(0,5);enemyHand=enemyDeck.splice(0,5);pf=[null,null,null];cf=[null,null,null];selected=-1;plp=clp=8000;turn=1;drew=false;ended=false;el('setup').classList.add('hidden');el('game').classList.remove('hidden');el('log').innerHTML='';say('Duelo iniciado. O Oráculo aguarda sua estratégia.');updateOpponentInfo();render()}
+function start(){activeFighter=-1;opponentPowerPrevious=null;opponentPowerDelta=0;opponentIntelOpen=false;battleStats={attack:0,skill:0,healing:0,defense:0,impact:{}};deck=makeDeck(chosen);opponentDeckName=Object.keys(source).filter(x=>x!==chosen)[Math.floor(Math.random()*2)];enemyDeck=makeDeck(opponentDeckName);hand=deck.splice(0,5);enemyHand=enemyDeck.splice(0,5);pf=[null,null,null];cf=[null,null,null];selected=-1;plp=clp=8000;turn=1;drew=false;ended=false;el('setup').classList.add('hidden');el('game').classList.remove('hidden');el('log').innerHTML='';say('Duelo iniciado. O Oráculo aguarda sua estratégia.');updateOpponentInfo();render()}
 el('decks').innerHTML=Object.keys(source).map((n,i)=>'<button class="deck '+(n===chosen?'sel':'')+'" data-name="'+n+'"><strong>'+n+'</strong><span class="hint">'+['Destino, controle e transformação.','Força, pressão e maldições.','Proteção, magia e resistência.'][i]+'</span><br><span class="badge">22 cartas</span></button>').join('');
 el('decks').querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>{chosen=b.dataset.name;el('decks').querySelectorAll('.deck').forEach(x=>x.classList.toggle('sel',x===b))});el('start').onclick=start;
 el('draw').onclick=()=>{if(!drew&&deck.length){hand.push(deck.pop());drew=true;say('Você comprou uma carta.');render()}};
@@ -136,9 +167,40 @@ let avatarIndex=Number(localStorage.getItem('arcanum_avatar')||0);
 
 function updateOpponentInfo(){
  const wins=Number(localStorage.getItem('arcanum_wins')||0);
- const challengeWins=Math.max(0,Math.floor(wins*.6)+4);
- const rank=rankName(challengeWins);
- el('opponentInfo').innerHTML='<div class="opponent-avatar">♜</div><div><h3>Oráculo · Inteligência artificial</h3><div class="opponent-meta"><span>Adversário de treino</span><span>Grimório: '+(opponentDeckName||'—')+'</span><span>Estilo: '+(opponentDeckName==='Demônios'?'agressivo':opponentDeckName==='Deusas'?'defensivo':'estratégico')+'</span></div></div><div class="opponent-rank"><b>'+rank+'</b>DESAFIO DA IA</div>';
+ opponentChallengeWins=Math.max(4,Math.floor(wins*.6)+4);
+ const rank=rankName(opponentChallengeWins);
+ el('opponentInfo').innerHTML='<div class="opponent-avatar">♜</div><div><h3>Oráculo · Inteligência artificial</h3><div class="opponent-meta"><span>Adversário de treino</span><span>Grimório: '+(opponentDeckName||'—')+'</span><span>Estilo: '+(opponentDeckName==='Demônios'?'agressivo':opponentDeckName==='Deusas'?'defensivo':'estratégico')+'</span></div><div class="opponent-tools"><button id="openOpponentIntel" type="button">♛ Ver ranking e força do oponente</button></div></div><div class="opponent-rank"><b>'+rank+'</b>RANKING DA IA</div>';
+ const toggle=()=>{opponentIntelOpen=!opponentIntelOpen;el('opponentIntelBody').classList.toggle('hidden',!opponentIntelOpen);el('toggleOpponentIntel').textContent=opponentIntelOpen?'Ocultar análise':'Mostrar análise';renderOpponentIntel();};
+ el('openOpponentIntel').onclick=toggle;
+ el('toggleOpponentIntel').onclick=toggle;
+ el('opponentIntelBody').classList.toggle('hidden',!opponentIntelOpen);
+ renderOpponentIntel();
+}
+function opponentFieldPower(){
+ return cf.reduce((sum,c)=>sum+(c&&!c.down?Math.max(0,c.atk)+Math.max(0,c.def):0),0);
+}
+function renderOpponentIntel(){
+ if(!el('oppPowerValue'))return;
+ const power=opponentFieldPower();
+ if(opponentPowerPrevious!==null)opponentPowerDelta=power-opponentPowerPrevious;
+ opponentPowerPrevious=power;
+ el('oppRankValue').textContent=rankName(opponentChallengeWins);
+ el('oppPowerValue').textContent=power;
+ const trend=el('oppTrendValue');
+ trend.textContent=(opponentPowerDelta>0?'+':'')+opponentPowerDelta+(opponentPowerDelta>0?' · MAIS FORTE':opponentPowerDelta<0?' · MAIS FRACO':' · ESTÁVEL');
+ trend.className=opponentPowerDelta>0?'trend-up':opponentPowerDelta<0?'trend-down':'trend-flat';
+ const units=cf.map((c,i)=>c&&!c.down?{c,i}:null).filter(Boolean);
+ el('oppUnits').innerHTML=units.length?units.map(({c,i})=>'<div class="intel-unit"><strong>'+c.name+'</strong><small>⚔ ATQ '+c.atk+' · 🛡 DEF '+c.def+'</small><br><small>'+abilityFor(c.name).name+(c.abilityUsed?' · usada':' · disponível')+'</small></div>').join(''):'<div class="intel-foot">Nenhuma entidade revelada no campo inimigo. Quando ele invocar, os atributos aparecerão aqui.</div>';
+ const mine=pf.filter(c=>c&&!c.down),options=[];
+ mine.forEach(a=>units.forEach(({c:t})=>options.push({a,t,margin:a.atk-t.def})));
+ options.sort((a,b)=>b.margin-a.margin);
+ let advice='Ainda não há informação suficiente. Aguarde o Oráculo revelar cartas e compare seus personagens.';
+ if(options.length){
+  const best=options[0];
+  if(best.margin>0)advice='MELHOR OPORTUNIDADE: '+best.a.name+' contra '+best.t.name+'. Seu ATQ ('+best.a.atk+') supera a DEF ('+best.t.def+') em '+best.margin+'.';
+  else advice='ATAQUE ARRISCADO: nenhum dos seus personagens supera a DEF do alvo. Enfraqueça '+best.t.name+' com uma habilidade ou aumente seu ATQ antes de atacar.';
+ }else if(units.length&&!mine.length)advice='O oponente já revelou '+units.length+' personagem(ns). Invoque uma carta para calcular o melhor confronto.';
+ el('oppTactic').textContent=advice;
 }
 function renderRanking(){
  const wins=Number(localStorage.getItem('arcanum_wins')||0),losses=Number(localStorage.getItem('arcanum_losses')||0);
