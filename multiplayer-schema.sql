@@ -35,9 +35,15 @@ alter table public.arcanum_rooms enable row level security;
 alter table public.arcanum_room_players enable row level security;
 alter table public.arcanum_room_events enable row level security;
 
+create or replace function public.arcanum_is_room_member(p_room_id uuid)
+returns boolean language sql stable security definer set search_path=public,pg_temp as $$
+ select exists(select 1 from public.arcanum_room_players p where p.room_id=p_room_id and p.player_id=auth.uid());
+$$;
+grant execute on function public.arcanum_is_room_member(uuid) to authenticated;
+
 drop policy if exists "room members can read rooms" on public.arcanum_rooms;
 create policy "room members can read rooms" on public.arcanum_rooms for select to authenticated
-using (exists(select 1 from public.arcanum_room_players p where p.room_id=id and p.player_id=auth.uid()));
+using (public.arcanum_is_room_member(id));
 drop policy if exists "authenticated can create rooms" on public.arcanum_rooms;
 create policy "authenticated can create rooms" on public.arcanum_rooms for insert to authenticated
 with check (host_id=auth.uid());
@@ -47,7 +53,7 @@ using(host_id=auth.uid()) with check(host_id=auth.uid());
 
 drop policy if exists "members can read room players" on public.arcanum_room_players;
 create policy "members can read room players" on public.arcanum_room_players for select to authenticated
-using(exists(select 1 from public.arcanum_room_players mine where mine.room_id=room_id and mine.player_id=auth.uid()));
+using(public.arcanum_is_room_member(room_id) or player_id=auth.uid());
 drop policy if exists "player can join as self" on public.arcanum_room_players;
 create policy "player can join as self" on public.arcanum_room_players for insert to authenticated
 with check(player_id=auth.uid());
@@ -60,10 +66,10 @@ using(player_id=auth.uid());
 
 drop policy if exists "room members can read events" on public.arcanum_room_events;
 create policy "room members can read events" on public.arcanum_room_events for select to authenticated
-using(exists(select 1 from public.arcanum_room_players p where p.room_id=arcanum_room_events.room_id and p.player_id=auth.uid()));
+using(public.arcanum_is_room_member(room_id));
 drop policy if exists "room members can send events" on public.arcanum_room_events;
 create policy "room members can send events" on public.arcanum_room_events for insert to authenticated
-with check(player_id=auth.uid() and exists(select 1 from public.arcanum_room_players p where p.room_id=arcanum_room_events.room_id and p.player_id=auth.uid()));
+with check(player_id=auth.uid() and public.arcanum_is_room_member(room_id));
 
 create or replace function public.arcanum_create_room(p_display_name text default 'Duelista')
 returns table(room_id uuid, room_code text, seat smallint)
