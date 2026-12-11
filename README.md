@@ -30,3 +30,7 @@ Este projeto é independente do jogo Imperatriz. A fase atual é uma base inicia
 - Forja: consome cinco fragmentos para adicionar uma carta básica ao deck da partida atual.
 - Biblioteca dos Arcanos: empresta três cartas para treinamento; são temporárias e não contam para ranking nem captura.
 - Cartas de sobrevivência têm atributos modestos e são identificadas separadamente.
+
+## Preparação do backend
+
+O esquema inicial do Supabase está em `supabase/schema.sql`. Siga `SUPABASE_SETUP.md` para criar o projeto e preparar perfis, coleção e a base do ranking. A integração de login, sincronização e validação segura de partidas ainda precisa ser concluída antes de habilitar o ranking competitivo.
