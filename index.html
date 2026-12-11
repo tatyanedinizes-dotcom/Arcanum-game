@@ -272,6 +272,27 @@
 .card-reversed .power-desc{color:#e2b9f1!important}
 .reversed-stage{filter:hue-rotate(35deg) drop-shadow(0 0 20px #bd75ef)!important}
 .reversed-warning{color:#edc8ff!important;text-shadow:0 0 10px #9d5cc9}
+
+/* Correções de visibilidade das cartas e uso em telas pequenas */
+.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:stretch}
+.hand>button{display:block;min-width:0;width:100%;padding:0;border:0;background:transparent;text-align:inherit;box-shadow:none}
+.hand .card{min-height:405px;height:100%;padding:9px;gap:7px;overflow:hidden}
+.hand .card-art-frame{height:170px;min-height:170px}
+.hand .card-art-frame .portrait{height:100%;width:100%;object-fit:contain}
+.hand .card>b{font-size:17px;line-height:1.15}
+.hand .card-lore{min-height:42px;font-size:11px}
+.hand .card-power{min-height:66px;align-content:center}
+.hand .statline{margin-top:auto}
+@media(max-width:680px){
+ .hand{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:12px;padding:5px 3px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+ .hand>button{flex:0 0  min(78vw,270px);width:min(78vw,270px);scroll-snap-align:start}
+ .hand .card{min-height:430px}
+ .hand .card-art-frame{height:190px;min-height:190px}
+ .hand .card-lore{min-height:45px}
+ .hand>button:focus-visible{outline:2px solid #f4d99f;outline-offset:3px}
+ #arcSocial{bottom:8px;right:8px;width:min(330px,calc(100vw - 16px))}
+}
+
 </style>
 <style>
 .victory-stage{position:relative;overflow:hidden;margin:12px 0;padding:16px;border:1px solid #d8b46b;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#75502c88,transparent 65%),linear-gradient(145deg,#24172e,#0d0912);text-align:center;animation:victoryRise .8s cubic-bezier(.2,.8,.2,1) both}
@@ -1034,11 +1055,11 @@ initOnline();
 #arcSocial.collapsed #arcSocialBody{display:none}
 @media(max-width:500px){#arcSocial{bottom:8px;right:8px}}
 </style>
-<section id="arcSocial" aria-label="Chat e voz da arena">
- <header><span>✦ COMUNICAÇÃO DA ARENA</span><button id="arcSocialToggle" aria-label="Recolher chat">−</button></header>
+<section id="arcSocial" class="collapsed" aria-label="Chat e voz da arena">
+ <header><span>✦ COMUNICAÇÃO DA ARENA</span><button id="arcSocialToggle" aria-label="Expandir chat">+</button></header>
  <div id="arcSocialBody">
   <div class="social-row"><input id="arcRoom" maxlength="32" placeholder="Código da sala (ex.: ARENA4)"><button id="arcJoin">Entrar</button></div>
-  <div class="social-status" id="arcSocialStatus">Entre com o mesmo código que seus amigos.</div>
+  <div class="social-status" id="arcSocialStatus">Chat e voz entre amigos exigem a conexão do servidor. O duelo atual ainda é contra a IA.</div>
   <div id="arcChatLog" aria-live="polite"><p>✦ O chat da arena aparecerá aqui.</p></div>
   <div class="social-row"><input id="arcChatInput" maxlength="300" placeholder="Escreva para os jogadores…"><button id="arcSend">Enviar</button></div>
   <div class="social-actions">
@@ -1065,7 +1086,7 @@ initOnline();
  function addMessage(name,text){const p=document.createElement('p');p.innerHTML='<b>'+safe(name)+':</b> '+safe(text);$('arcChatLog').appendChild(p);$('arcChatLog').scrollTop=$('arcChatLog').scrollHeight;fx('send');}
  function broadcast(type,payload){if(channel)channel.send({type:'broadcast',event:type,payload});}
  function closePeers(){peers.forEach(pc=>pc.close());peers.clear();}
- async function join(){
+ async async function join(){
   const sb=window.arcanumSupabase;if(!sb){status('Conexão online indisponível. Configure URL e chave pública do Supabase.');return;}
   const code=$('arcRoom').value.trim().toUpperCase();if(!code){status('Digite o código da sala.');return;}
   if(channel)await leave();room=code;
