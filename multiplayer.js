@@ -71,7 +71,7 @@
   roomChannel.on('postgres_changes',{event:'INSERT',schema:'public',table:'arcanum_room_events',filter:'room_id=eq.'+roomId},payload=>{
    const e=payload.new;if(e.id<=lastEvent)return;lastEvent=e.id;
    if(e.event_type==='chat')appendChat(e.payload?.username||'Duelista',e.payload?.text||'');
-   if(e.event_type==='game_action'){if(e.payload?.state&&onGameState)onGameState(e.payload.state,e.payload.version||0);else if(e.payload?.action&&onAction)onAction(e.payload.action,e.user_id);}
+   if(e.event_type==='game_action'){if(e.payload?.state&&onGameState)onGameState(e.payload.state,e.payload.version||0);else if(e.payload?.type&&onAction)onAction(e.payload,e.user_id);else if(e.payload?.action&&onAction)onAction(e.payload.action,e.user_id);}
   });
   const result=await roomChannel.subscribe();
   if(result!=='SUBSCRIBED')say('Sala criada, mas a atualização em tempo real não conectou. Confira a publicação Realtime.');
