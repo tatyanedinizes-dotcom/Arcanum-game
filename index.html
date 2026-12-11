@@ -288,7 +288,7 @@ function statusDescription(st){
  if(st.def)parts.push('reduz '+st.def+' DEF');
  if(st.damage)parts.push('causa '+st.damage+' de dano por turno');
  if(st.effect==='fear')parts.push('provoca medo');
- if(st.effect==='mark')parts.push('marca o alvo para a caçada');
+ if(st.effect==='mark')parts.push('marca o alvo: ataques contra ele recebem +250 de força');
  return 'Efeito adicional — '+st.name+': '+n+' alvo(s), '+parts.join(', ')+' por '+t+' turno(s).';
 }
 function abilityFor(name){
@@ -336,7 +336,8 @@ function useAbility(side,index){
    c.atk-=atkLoss;c.def-=defLoss;
    c.statuses.push({name:cfg.name,effect:cfg.effect,turns:cfg.turns,controlTurns:control||cfg.effect==='fear'?cfg.turns:0,silenceTurns:cfg.effect==='silence'?cfg.turns:0,damage:cfg.damage||0,atkLoss,defLoss,markBonus:cfg.effect==='mark'?250:0});
   });
-  say(label+' invocou '+cfg.name+': '+targets.length+' alvo(s) receberam o efeito '+cfg.effect+'.');
+  const targetNames=targets.map(x=>x.c.name).join(', ');
+  say(label+' invocou '+cfg.name+': '+(targetNames||'nenhum alvo revelado')+(targets.length?'; efeito '+cfg.effect+' por '+cfg.turns+' turno(s).':'.'));
  }
  if(player){addCombat('skill',1,actor.name);}
  finish();render();return true;
@@ -373,7 +374,8 @@ function card(c,down){return down?'<div class="card"><b>ARCANUM</b><small>Entida
 function fighter(c,index){if(c.down)return '<div class="card"><b>ARCANUM</b><small>Entidade em defesa</small><em>Vire a carta para revelar</em></div>';let sig=c.type==='Deusa'?'☼':c.type==='Demônio'?'♆':'✦';return '<div class="fighter '+(activeFighter===index?'selected-fighter':'')+'" data-player-fighter="'+index+'">'+portrait(c.name)+'<span class="sigil">'+sig+'</span><strong>'+c.name+'</strong><small>'+c.type+' · '+abilityFor(c.name).name+(c.abilityUsed?' · usada':' · disponível')+statusLabel(c)+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
 function statusLabel(c){
  const live=(c.statuses||[]).filter(x=>x.turns>0);
- return live.length?' · '+live.map(x=>x.name+' ('+x.turns+')').join(', '):'';
+ const icons={inebriate:'◉',charm:'♡',stun:'ϟ',bind:'⛓',freeze:'❄',sleep:'☾',root:'♧',confuse:'〰',blind:'◌',slow:'⌛',fear:'!',silence:'⊘',poison:'☠',burn:'♨',expose:'⚔',curse:'✧',mark:'◎',weaken:'↓'};
+ return live.length?' · '+live.map(x=>(icons[x.effect]||'✦')+' '+x.name+' ('+x.turns+'T)').join(' · '):'';
 }
 function isControlled(c){return (c.statuses||[]).some(x=>x.controlTurns>0);}
 function isSilenced(c){return (c.statuses||[]).some(x=>x.silenceTurns>0);}
