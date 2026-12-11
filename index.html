@@ -120,6 +120,39 @@
 @keyframes stageFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.025)}}
 @media(max-width:600px){.arena-stage{padding:10px}.stage-combatants{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:4px;min-height:205px}.stage-unit .stage-portrait,.stage-empty{height:128px}.stage-unit b{font-size:15px}.stage-vs{width:38px;height:38px;font-size:16px}.stage-unit small{font-size:9px}}
  .setup-entry-actions{position:sticky;bottom:8px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px -4px 4px;padding:14px;background:rgba(15,11,20,.97);border:1px solid #a77a48;border-radius:14px;box-shadow:0 8px 30px #000b;backdrop-filter:blur(10px)}.setup-entry-actions>div{display:grid;gap:4px}.setup-entry-actions strong{color:#f3d39a}.setup-entry-actions small{color:var(--muted)}.setup-enter{min-height:50px;padding:12px 24px;font-weight:900;letter-spacing:.04em}.setup-enter:disabled{opacity:.45;cursor:not-allowed}@media(max-width:600px){.setup-entry-actions{bottom:4px;gap:8px}.setup-entry-actions>div{width:100%}.setup-enter{flex:1}}
+
+/* Redesign das cartas: moldura de grimório, arte em destaque e hierarquia editorial */
+.card{position:relative;isolation:isolate;overflow:hidden;min-height:370px;aspect-ratio: .70;padding:10px 9px 9px;border:1px solid #c3a16b;border-radius:13px;background:radial-gradient(ellipse at 50% 24%,#49364e 0%,#211725 47%,#100c15 100%);box-shadow:inset 0 0 0 3px #0b0810,inset 0 0 0 4px #b58b5144,0 8px 18px #0008;display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left}
+.card:before{content:'';position:absolute;inset:7px;border:1px solid #d5b77b66;border-radius:8px;pointer-events:none;z-index:-1}
+.card:after{content:'✦';position:absolute;top:7px;right:11px;color:#e5c78b;font-size:12px;opacity:.8}
+.card.arcano{border-color:#b4a0e8;background:radial-gradient(ellipse at 50% 25%,#4b3b6b,#20182c 55%,#0e0a16)}
+.card.demonio{border-color:#d67b82;background:radial-gradient(ellipse at 50% 25%,#682d3b,#28121d 55%,#10090f)}
+.card.deusa{border-color:#8ac8c1;background:radial-gradient(ellipse at 50% 25%,#285d65,#142b35 55%,#091116)}
+.card-topline{display:flex;align-items:center;justify-content:space-between;padding:1px 5px 5px;border-bottom:1px solid #d4b77a66;color:#e6cc98}
+.card-topline small{font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+.card-topline span{font-size:8px;letter-spacing:.12em;color:#d4bd91}
+.card-art-frame{position:relative;height:166px;min-height:166px;margin:2px 3px 1px;overflow:hidden;border:1px solid #d7b77799;border-radius:7px;background:radial-gradient(ellipse at 50% 34%,#9b795455,transparent 58%),linear-gradient(180deg,#0d0a12aa,#100c17);box-shadow:inset 0 0 24px #000b}
+.card-art-frame:before{content:'';position:absolute;inset:6px;border:1px solid #d8bd8b44;pointer-events:none;z-index:2}
+.card-art-frame:after{content:'☾  ✦  ☽';position:absolute;left:0;right:0;bottom:5px;text-align:center;color:#e3c88e88;font-size:10px;letter-spacing:.6em;pointer-events:none}
+.card-art-frame .portrait{height:100%;width:100%;margin:0;object-fit:contain;filter:drop-shadow(0 5px 8px #000) saturate(1.13) contrast(1.08)}
+.card-art-corner{position:absolute;right:8px;top:6px;color:#f4d99f;font-size:15px;text-shadow:0 0 8px #f4d99f}
+.card>b{font: bold 16px Georgia,serif;text-align:center;color:#f5dfb0;letter-spacing:.015em;text-shadow:0 2px 6px #000}
+.card .rarity{align-self:center;border:1px solid #d8b46b99;border-radius:3px;padding:2px 9px;color:#f5d99e;font-size:8px;letter-spacing:.2em;background:#100b18aa}
+.card .card-lore{min-height:27px;color:#d9c9b8;font:italic 10px/1.35 Georgia,serif;text-align:center;padding:0 5px}
+.card-power{display:grid;gap:3px;padding:6px 7px;border-top:1px solid #d5b77a55;border-bottom:1px solid #d5b77a55;background:#09070d55;text-align:center}
+.card-power>small:first-child{font-size:8px;letter-spacing:.16em;color:#c9a96f}
+.card-power strong{font:12px Georgia,serif;color:#f3d9a1}
+.card-power .power-desc{font-size:9px;line-height:1.3;color:#d7c9dc}
+.card .statline{display:flex;justify-content:space-between;gap:5px;margin-top:auto;padding-top:5px}
+.card .statline span{font-size:10px;background:#09070dcc;border:1px solid #b3925b66;border-radius:4px;padding:4px 6px;color:#f5d99e;white-space:nowrap}
+.card-back{justify-content:center;align-items:center;text-align:center;background:radial-gradient(circle,#493050,#120d19 68%);border:2px solid #c4a36a}
+.card-back-sigil{width:95px;height:95px;display:grid;place-items:center;border:2px solid #d8b46b;border-radius:50%;font:48px Georgia;color:#f4d99f;box-shadow:0 0 35px #d8b46b44,inset 0 0 22px #d8b46b33}
+.card-back b{font:22px Georgia;letter-spacing:.2em;color:#f4d99f}
+.card-back-mark{font-size:24px;color:#d8b46b}
+.hand{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:start}
+.hand>button{padding:0;border:0;background:transparent;box-shadow:none;min-width:0}
+.hand>button.sel{outline:2px solid #e8c77b;outline-offset:3px;border-radius:14px;filter:drop-shadow(0 0 12px #d8b46b88)}
+@media(max-width:600px){.hand{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{min-height:330px;padding:8px 7px}.card-art-frame{height:142px;min-height:142px}.card>b{font-size:14px}.card .card-lore{font-size:9px}.card-power .power-desc{font-size:8px}.card .statline span{font-size:9px;padding:3px 4px}}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
@@ -423,7 +456,7 @@ function portrait(name){
  return '<svg class="portrait" viewBox="0 0 100 150" role="img" aria-label="'+name+'"><defs><linearGradient id="g'+hash+'" x2="0" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[2]+'"/></linearGradient><radialGradient id="h'+hash+'"><stop stop-color="'+p[1]+'" stop-opacity=".85"/><stop offset="1" stop-color="'+p[0]+'" stop-opacity="0"/></radialGradient></defs><rect x="2" y="2" width="96" height="146" rx="43" fill="url(#h'+hash+')"/>'+halo+'<path d="M8 150Q12 103 34 94L50 87 67 94Q90 106 92 150Z" fill="url(#g'+hash+')" stroke="'+p[1]+'" stroke-width="2"/><path d="'+hairShape+'" fill="'+hair+'" stroke="'+p[1]+'" stroke-width="1.5"/>'+horns+'<ellipse cx="50" cy="57" rx="21" ry="27" fill="'+skin+'" stroke="'+p[1]+'" stroke-width="1.5"/><path d="M30 52Q31 27 50 28Q70 27 71 52Q61 42 50 44Q39 42 30 52Z" fill="'+hair+'"/><path d="M38 59h8m8 0h8" stroke="'+(type==='Demônio'?'#ffdfae':'#281b25')+'" stroke-width="2.5" stroke-linecap="round"/><path d="M46 73q4 3 8 0" fill="none" stroke="#9e5962"/>'+headgear+'<circle cx="50" cy="56" r="3" fill="'+p[1]+'"/><path d="M38 83Q50 91 62 83" fill="none" stroke="'+p[1]+'" stroke-width="2"/><text x="50" y="139" text-anchor="middle" font-size="18" fill="#fff0c8">'+mark+'</text><text x="50" y="149" text-anchor="middle" font-size="7" fill="'+p[1]+'">'+emblem+'</text></svg>';
 }
 function rarity(type,name){return name==='Lilith'||name==='Sekhmet'||name==='A Imperatriz'||name==='Hécate'?'LENDÁRIA':type==='Demônio'?'ÉPICA':type==='Deusa'?'RARA':'ARCANA'}
-function card(c,down){return down?'<div class="card"><b>ARCANUM</b><small>Entidade selada</small><em>Identidade oculta</em></div>':'<div class="card '+(c.type==='Demônio'?'demonio':c.type==='Deusa'?'deusa':'arcano')+'"><small>'+c.type+'</small>'+portrait(c.name)+'<b>'+c.name+'</b><span class="rarity">'+rarity(c.type,c.name)+'</span><small>'+c.desc+'</small><small>✧ '+abilityFor(c.name).name+'</small><small class="power-desc">'+abilityFor(c.name).desc+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
+function card(c,down){return down?'<div class="card card-back"><div class="card-back-sigil">✦</div><b>ARCANUM</b><small>Entidade selada</small><em>Identidade oculta</em><span class="card-back-mark">✧</span></div>':'<div class="card '+(c.type==='Demônio'?'demonio':c.type==='Deusa'?'deusa':'arcano')+'"><div class="card-topline"><small>'+c.type+'</small><span>✦ ARCANUM</span></div><div class="card-art-frame">'+portrait(c.name)+'<span class="card-art-corner">✧</span></div><b>'+c.name+'</b><span class="rarity">'+rarity(c.type,c.name)+'</span><small class="card-lore">'+c.desc+'</small><div class="card-power"><small>✧ PODER EXCLUSIVO</small><strong>'+abilityFor(c.name).name+'</strong><small class="power-desc">'+abilityFor(c.name).desc+'</small></div><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
 function fighter(c,index){if(c.down)return '<div class="card"><b>ARCANUM</b><small>Entidade em defesa</small><em>Vire a carta para revelar</em></div>';let sig=c.type==='Deusa'?'☼':c.type==='Demônio'?'♆':'✦',cd=c.abilityCooldown||0;return '<div class="fighter '+(activeFighter===index?'selected-fighter':'')+'" data-player-fighter="'+index+'">'+portrait(c.name)+'<span class="sigil">'+sig+'</span><strong>'+c.name+'</strong><small>'+c.type+' · '+abilityFor(c.name).name+(cd?' · recarga '+cd+'T':' · poder disponível')+statusLabel(c)+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
 function statusLabel(c){
  const live=(c.statuses||[]).filter(x=>x.turns>0);
