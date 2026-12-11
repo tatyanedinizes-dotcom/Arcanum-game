@@ -532,7 +532,7 @@ function renderOpponentIntel(){
  trend.textContent=(opponentPowerDelta>0?'+':'')+opponentPowerDelta+(opponentPowerDelta>0?' · MAIS FORTE':opponentPowerDelta<0?' · MAIS FRACO':' · ESTÁVEL');
  trend.className=opponentPowerDelta>0?'trend-up':opponentPowerDelta<0?'trend-down':'trend-flat';
  const units=cf.map((c,i)=>c&&!c.down?{c,i}:null).filter(Boolean);
- el('oppUnits').innerHTML=units.length?units.map(({c,i})=>'<div class="intel-unit"><strong>'+c.name+'</strong><small>⚔ ATQ '+c.atk+' · 🛡 DEF '+c.def+'</small><br><small>'+abilityFor(c.name).name+(c.abilityUsed?' · usada':' · disponível')+'</small></div>').join(''):'<div class="intel-foot">Nenhuma entidade revelada no campo inimigo. Quando ele invocar, os atributos aparecerão aqui.</div>';
+ el('oppUnits').innerHTML=units.length?units.map(({c,i})=>'<div class="intel-unit"><strong>'+c.name+'</strong><small>⚔ ATQ '+c.atk+' · 🛡 DEF '+c.def+'</small><br><small>'+abilityFor(c.name).name+((c.abilityCooldown||0)>0?' · recarga '+c.abilityCooldown+'T':' · disponível')+'</small></div>').join(''):'<div class="intel-foot">Nenhuma entidade revelada no campo inimigo. Quando ele invocar, os atributos aparecerão aqui.</div>';
  const mine=pf.filter(c=>c&&!c.down),options=[];
  mine.forEach(a=>units.forEach(({c:t})=>options.push({a,t,margin:a.atk-t.def})));
  options.sort((a,b)=>b.margin-a.margin);
