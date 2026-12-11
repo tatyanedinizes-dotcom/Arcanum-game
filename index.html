@@ -319,7 +319,7 @@ el('avatarUpload').onchange=event=>{
  const file=event.target.files&&event.target.files[0];if(!file)return;
  if(!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');return;}
  if(file.size>5*1024*1024){alert('A foto deve ter até 5 MB.');event.target.value='';return;}
- const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=async()=>{img.onload=()=>{
+ const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=async()=>{
   const canvas=document.createElement('canvas'),max=512,scale=Math.min(1,max/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
   canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
   try{const dataUrl=canvas.toDataURL('image/jpeg',.82);localStorage.setItem('arcanum_avatar_photo',dataUrl);updateHome();if(onlineUser&&arcanumSupabase){const blob=await (await fetch(dataUrl)).blob(),path=onlineUser.id+'/avatar.jpg';const {error:uploadError}=await arcanumSupabase.storage.from('arcanum-avatars').upload(path,blob,{contentType:'image/jpeg',upsert:true});if(uploadError)onlineMessage('Foto local salva; envio online falhou: '+uploadError.message,'bad');else{const {data:publicData}=arcanumSupabase.storage.from('arcanum-avatars').getPublicUrl(path);localStorage.setItem('arcanum_avatar_url',publicData.publicUrl);await syncOnlineProfile();}}}
