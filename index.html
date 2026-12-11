@@ -20,7 +20,7 @@
 .opponent-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 .opponent-tools button{font-size:12px;padding:7px 10px}
 .intel-panel{background:#100c17;border:1px solid #806347;border-radius:12px;padding:12px;margin:0 0 12px}
-.intel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.intel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .intel-stat{border:1px solid #493852;border-radius:9px;padding:9px;background:#1b1525;min-width:0}
 .intel-stat b{display:block;color:var(--gold);font:20px Georgia;overflow-wrap:anywhere}
 .intel-stat small{color:var(--muted);font-size:11px}
@@ -49,7 +49,7 @@
  <div id="opponentIntelBody" class="hidden">
   <div class="intel-grid">
    <div class="intel-stat"><b id="oppRankValue">BRONZE</b><small>Ranking do desafio</small></div>
-   <div class="intel-stat"><b id="oppPowerValue">0</b><small>Força no campo · ATQ + DEF</small></div>
+   <div class="intel-stat"><b id="oppPointsValue">0</b><small>Pontos do ranking</small></div><div class="intel-stat"><b id="oppPowerValue">0</b><small>Força no campo · ATQ + DEF</small></div>
    <div class="intel-stat"><b id="oppTrendValue">—</b><small>Variação desde a última jogada</small></div>
   </div>
   <div class="intel-target" id="oppTactic">Aguardando jogadas para analisar o campo.</div>
@@ -182,9 +182,10 @@ function opponentFieldPower(){
 function renderOpponentIntel(){
  if(!el('oppPowerValue'))return;
  const power=opponentFieldPower();
- if(opponentPowerPrevious!==null)opponentPowerDelta=power-opponentPowerPrevious;
+ if(opponentPowerPrevious!==null&&power!==opponentPowerPrevious)opponentPowerDelta=power-opponentPowerPrevious;
  opponentPowerPrevious=power;
  el('oppRankValue').textContent=rankName(opponentChallengeWins);
+ el('oppPointsValue').textContent=opponentChallengeWins*100;
  el('oppPowerValue').textContent=power;
  const trend=el('oppTrendValue');
  trend.textContent=(opponentPowerDelta>0?'+':'')+opponentPowerDelta+(opponentPowerDelta>0?' · MAIS FORTE':opponentPowerDelta<0?' · MAIS FRACO':' · ESTÁVEL');
