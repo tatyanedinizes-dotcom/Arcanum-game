@@ -34,9 +34,9 @@ Cada personagem possui descrição, ATQ, DEF e uma habilidade exclusiva. As habi
 
 O duelo tem duração mínima de 40 minutos e não possui limite máximo de tempo. Os efeitos de estado são exibidos junto ao combatente, mostram os turnos restantes e expiram restaurando exatamente os atributos reduzidos. Cada entidade também possui recarga individual de habilidade: poderes de controle e congelamento levam normalmente 4 turnos (5 quando atingem múltiplos alvos), efeitos de silêncio/maldição 4, efeitos de dano contínuo ou enfraquecimento 3 e habilidades comuns 2–3. A recarga avança apenas nos turnos do próprio dono da carta, aparece na carta da arena e desativa o botão até o poder voltar. A carta continua podendo atacar enquanto a habilidade recarrega.
 
-## Ainda não implementado
+## Sistemas de backend preparados, ainda pendentes de ativação
 
-Multiplayer online validado em servidor, ranking global competitivo, captura permanente de cartas, progressão completa de personagem, missões de campanha, fusões e invocações especiais. O backend Supabase tem estrutura inicial, mas precisa de configuração e validação segura antes de habilitar partidas competitivas.
+A migração `supabase/competitive-progression.sql` prepara persistência de coleção, XP/níveis, moedas, missões de campanha, receitas de fusão, invocações com recarga e liquidação de ranking exclusiva do servidor. As operações de fusão, invocação e resgate verificam posse e consumo de cartas no banco. O ranking só pode ser liquidado por uma função de backend confiável com `service_role`, nunca pelo navegador. A migração precisa ser executada e receber catálogo/receitas antes de essas funções serem utilizáveis; a validação do combate online e a Edge Function ainda precisam ser construídas e testadas.
 
 Este projeto é independente do jogo Imperatriz.
 
@@ -51,10 +51,11 @@ As 66 entidades possuem um efeito de estado adicional, além da habilidade princ
 2. No painel do projeto, copie **Project URL** e a chave **anon/public** em Project Settings → API.
 3. No SQL Editor, execute primeiro `supabase-schema.sql` (raiz do repositório).
 4. Em seguida, execute `supabase/multiplayer-2v2.sql`.
-5. Em Project Settings → API, confirme que a API está habilitada. O script adiciona salas, lugares, eventos e tabelas à publicação `supabase_realtime`.
-6. Edite `backend-config.js` e substitua os dois textos `COLE_AQUI...` pela Project URL e pela chave **anon/public**. Nunca use `service_role` no navegador.
+5. Depois execute `supabase/competitive-progression.sql` para criar a estrutura de coleção permanente, XP/níveis, missões, receitas de fusão, invocações com recarga e registros do ranking.
+6. Em Project Settings → API, confirme que a API está habilitada. Os scripts adicionam salas, lugares, eventos e tabelas à publicação `supabase_realtime`.
+7. Edite `backend-config.js` e substitua os dois textos `COLE_AQUI...` pela Project URL e pela chave **anon/public**. Nunca use `service_role` no navegador.
 7. Aguarde o GitHub Pages publicar e abra o jogo. Crie uma conta, faça login, abra **ARENA ONLINE · 2×2**, crie uma sala e compartilhe o código com mais três jogadores.
 
 A sala aceita quatro contas autenticadas. Os lugares 1 e 2 formam a Dupla A; os lugares 3 e 4 formam a Dupla B. O anfitrião inicia quando os quatro lugares estiverem ocupados. O painel oferece atualização em tempo real da sala e chat persistido.
 
-**Estado honesto da implementação:** esta entrega prepara a infraestrutura de sala 2×2, lugares, início, chat e API de sincronização (`window.ArcanumOnline.publishState` / `onGameState`). A lógica atual do duelo contra o Oráculo ainda não foi convertida integralmente para um motor de partida autoritativo compartilhado entre os quatro navegadores. Portanto, não anuncie partidas competitivas sincronizadas como prontas até essa integração e os testes com quatro contas serem concluídos.
+**Estado honesto da implementação:** a infraestrutura de sala 2×2, coleção/progressão e funções seguras de fusão, invocação e recompensa de campanha está preparada no SQL. Ainda faltam o catálogo completo das 66 cartas e as receitas concretas, o registro server-side dos eventos de campanha, a integração do combate num motor autoritativo compartilhado e a Edge Function que valida uma partida antes de chamar a liquidação do ranking. O navegador não recebe permissão para atribuir vitórias, pontos ou recompensas de progresso. Até executar as migrações no Supabase, preencher catálogo/receitas e testar com quatro contas reais, multiplayer competitivo, ranking global e progressão não devem ser considerados ativos ou validados.
