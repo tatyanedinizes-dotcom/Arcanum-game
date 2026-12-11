@@ -197,6 +197,9 @@
 
 /* Imperatriz artwork: 66 card portraits */
 .portrait-frame{position:relative;width:100%;height:174px;overflow:hidden;border-radius:9px 9px 4px 4px;background:#09070d;border:1px solid #b18a4d;box-shadow:inset 0 0 18px #000}.portrait-frame .portrait{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;border:0;border-radius:0;filter:saturate(1.08) contrast(1.04)}.collection-card .portrait-frame{height:210px;margin-bottom:8px}.card .portrait-frame{height:116px;margin:-2px -2px 7px;width:calc(100% + 4px)}.fighter .portrait-frame{position:absolute;inset:0;height:100%;border:0;border-radius:9px;opacity:.92;z-index:-1}.fighter .portrait-frame:after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#100b18 90%)}.fighter .portrait-frame .portrait{object-position:center 20%}
+
+/* Layering das artes nos combatentes da arena */
+.fighter .portrait-frame{z-index:0}.fighter>*:not(.portrait-frame){position:relative;z-index:2}.fighter .silhouette{z-index:1;opacity:.22}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill coin-header" aria-live="polite">◈ <strong id="headerCoinBalance">1.000</strong> MOEDAS</span><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
