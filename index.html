@@ -211,7 +211,7 @@ function addCombat(key,value=1,cardName=''){
 function saveCombat(){const old=savedCombat();const next={attack:(old.attack||0)+battleStats.attack,skill:(old.skill||0)+battleStats.skill,healing:(old.healing||0)+battleStats.healing,defense:(old.defense||0)+battleStats.defense,impact:{...(old.impact||{})}};Object.entries(battleStats.impact).forEach(([n,v])=>next.impact[n]=(next.impact[n]||0)+v);localStorage.setItem('arcanum_combat_stats',JSON.stringify(next));}
 
 const abilities={
-'O Louco':{name:'Salto do Abismo',desc:'Evita o próximo efeito que o escolheria como alvo.',kind:'def',value:350},
+'O Louco':{name:'Salto do Abismo',desc:'Recebe +350 DEF.',kind:'def',value:350},
 'O Mago':{name:'Transmutação',desc:'Compra uma carta e recebe +150 ATQ.',kind:'drawBoost',value:150},
 'A Sacerdotisa':{name:'Véu Profético',desc:'Reduz 400 ATQ do inimigo mais forte.',kind:'weaken',value:400},
 'A Imperatriz':{name:'Trono da Abundância',desc:'Recupera até 500 LP e concede 200 DEF aos aliados.',kind:'empress',value:500},
@@ -231,8 +231,8 @@ const abilities={
 'A Estrela':{name:'Chuva de Estrelas',desc:'Recupera até 600 LP e compra uma carta.',kind:'rebirth',value:600},
 'A Lua':{name:'Manto Lunar',desc:'Reduz 350 ATQ de até dois inimigos.',kind:'sound',value:350},
 'O Sol':{name:'Explosão Solar',desc:'Causa 600 de dano direto.',kind:'damage',value:600},
-'O Julgamento':{name:'Trombeta do Despertar',desc:'Compra uma carta e recebe +350 ATQ.',kind:'draw',value:350},
-'O Mundo':{name:'Coroa do Mundo',desc:'Recebe +400 ATQ e +400 DEF.',kind:'atk',value:400},
+'O Julgamento':{name:'Trombeta do Despertar',desc:'Compra uma carta e recebe +350 ATQ.',kind:'drawBoost',value:350},
+'O Mundo':{name:'Coroa do Mundo',desc:'Recebe +400 ATQ e +400 DEF.',kind:'buffBoth',value:400},
 'Belial':{name:'Pacto de Sangue',desc:'Recebe +600 ATQ.',kind:'atk',value:600},
 'Astaroth':{name:'Arquivo Abissal',desc:'Compra uma carta e recebe +250 ATQ.',kind:'drawBoost',value:250},
 'Lilith':{name:'Trono da Noite',desc:'Reduz 500 ATQ do inimigo mais forte.',kind:'weaken',value:500},
