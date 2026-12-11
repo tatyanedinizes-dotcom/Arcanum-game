@@ -10,12 +10,14 @@ Abra `index.html` em um navegador moderno. Escolha um dos três grimórios e ent
 
 - Três arquétipos iniciais: Arcanos Maiores, Demônios e Deusas.
 - Deck de demonstração com 22 cartas por arquétipo (seis identidades de teste repetidas para completar a lista).
-- Duelo local contra um adversário controlado pelo navegador.
+- Duelo local contra o Oráculo, uma IA controlada pelo navegador.
+- Ficha do adversário na arena: grimório, estilo e nível de desafio.
+- Quadro de classificação demonstrativo com pontos locais; não é ranking online e não reúne jogadores reais.
 - Compra, invocação em ataque, posicionamento defensivo, combate e pontos de vida.
 
 ## Ainda não implementado
 
-Multiplayer online, regras completas de duelo, magias/armadilhas funcionais, fusões e invocações especiais, missões, captura permanente de cartas, economia persistente, equipamentos, evolução RPG e rankings.
+Multiplayer online, regras completas de duelo, magias/armadilhas funcionais, fusões e invocações especiais, missões, captura permanente de cartas, economia persistente, equipamentos, evolução RPG e ranking online entre jogadores.
 
 Este projeto é independente do jogo Imperatriz. A fase atual é uma base inicial para testar o fluxo de duelo; não representa ainda a versão final.
 
