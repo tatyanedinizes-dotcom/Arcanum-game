@@ -129,6 +129,13 @@ alter table public.arcanum_rooms enable row level security;
 alter table public.arcanum_room_players enable row level security;
 alter table public.arcanum_room_events enable row level security;
 
+-- Remove permissive policies from older prototypes; writes must go through RPCs.
+drop policy if exists "authenticated can create rooms" on public.arcanum_rooms;
+drop policy if exists "host can update rooms" on public.arcanum_rooms;
+drop policy if exists "player can join as self" on public.arcanum_room_players;
+drop policy if exists "player can update own seat" on public.arcanum_room_players;
+drop policy if exists "player can leave own seat" on public.arcanum_room_players;
+
 create or replace function public.arcanum_is_room_member(p_room_id uuid)
 returns boolean language sql stable security definer set search_path=public,pg_temp as $$
   select exists (
