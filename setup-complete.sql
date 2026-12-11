@@ -252,6 +252,13 @@ begin
   return v_version;
 end; $$;
 
+revoke all on function public.arcanum_is_room_member(uuid) from public, anon;
+revoke all on function public.arcanum_create_room(text) from public, anon;
+revoke all on function public.arcanum_join_room(text,text) from public, anon;
+revoke all on function public.arcanum_leave_room(uuid) from public, anon;
+revoke all on function public.arcanum_start_match(uuid) from public, anon;
+revoke all on function public.arcanum_update_game(uuid,jsonb,jsonb) from public, anon;
+
 grant execute on function public.arcanum_create_room(text) to authenticated;
 grant execute on function public.arcanum_join_room(text,text) to authenticated;
 grant execute on function public.arcanum_leave_room(uuid) to authenticated;
