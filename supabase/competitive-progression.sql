@@ -3,6 +3,18 @@
 -- Ranking competitivo só pode ser liquidado por backend confiável (Edge Function/service_role).
 create extension if not exists pgcrypto;
 
+create table if not exists public.player_cards (
+ id uuid primary key default gen_random_uuid(),
+ player_id uuid not null references public.profiles(id) on delete cascade,
+ card_code text not null,
+ deck_type text not null check(deck_type in ('arcana','demons','goddesses')),
+ level integer not null default 1 check(level between 1 and 100),
+ xp integer not null default 0 check(xp>=0),
+ copies integer not null default 1 check(copies>=0),
+ acquired_at timestamptz not null default now(),
+ unique(player_id,card_code)
+);
+
 create table if not exists public.arcanum_card_catalog (
  card_code text primary key,
  card_name text not null,
