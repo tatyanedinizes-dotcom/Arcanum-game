@@ -286,7 +286,7 @@ function useAbility(side,index){
  const ab=abilityFor(actor.name),player=side==='player';actor.abilityUsed=true;
  const label=player?'Você':'O Oráculo';
  const drawExtra=()=>{const pile=player?deck:enemyDeck,grip=player?hand:enemyHand;if(pile.length){grip.push(pile.pop());say(label+' comprou uma carta.');}};
- if(ab.kind==='drawBoost'){actor.atk+=ab.value;drawExtra();say(label+' usou '+ab.name: '+ab.value+' ATQ.');}
+ if(ab.kind==='drawBoost'){actor.atk+=ab.value;drawExtra();say(label+' usou '+ab.name+': ATQ +'+ab.value+'.');}
  if(ab.kind==='healDraw'){const max=player?plp:clp,gain=Math.min(ab.value,8000-max);if(player){plp+=gain;addCombat('healing',gain,actor.name)}else clp+=gain;drawExtra();say(label+' usou '+ab.name+': recuperou '+gain+' LP e comprou uma carta.');}
  if(ab.kind==='buffBoth'){actor.atk+=ab.value;actor.def+=ab.value;say(label+' usou '+ab.name+': ATQ e DEF +'+ab.value+'.');if(player)addCombat('defense',ab.value,actor.name);}
  if(ab.kind==='damageWeaken'){if(player){clp-=ab.value;addCombat('attack',ab.value,actor.name)}else plp-=ab.value;opponent.forEach(c=>{if(c&&!c.down)c.atk=Math.max(100,c.atk-200)});say(label+' usou '+ab.name+': dano direto e ATQ inimigo reduzido em 200.');}
