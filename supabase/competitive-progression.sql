@@ -37,6 +37,30 @@ create table if not exists public.arcanum_summon_recipes (
  cooldown_hours integer not null default 24 check(cooldown_hours between 1 and 720),
  enabled boolean not null default true
 );
+-- Catálogo permanente inicial das 66 entidades jogáveis.
+insert into public.arcanum_card_catalog(card_code,card_name,deck_type,rarity) values
+('o_louco','O Louco','arcana','rare'),('o_mago','O Mago','arcana','epic'),('a_sacerdotisa','A Sacerdotisa','arcana','epic'),('a_imperatriz','A Imperatriz','arcana','epic'),('o_imperador','O Imperador','arcana','epic'),('o_hierofante','O Hierofante','arcana','rare'),('os_enamorados','Os Enamorados','arcana','epic'),('o_carro','O Carro','arcana','rare'),('a_justica','A Justiça','arcana','rare'),('o_eremita','O Eremita','arcana','rare'),('a_roda_da_fortuna','A Roda da Fortuna','arcana','epic'),('a_forca','A Força','arcana','rare'),('o_enforcado','O Enforcado','arcana','rare'),('a_morte','A Morte','arcana','epic'),('a_temperanca','A Temperança','arcana','rare'),('o_diabo','O Diabo','arcana','epic'),('a_torre','A Torre','arcana','rare'),('a_estrela','A Estrela','arcana','rare'),('a_lua','A Lua','arcana','epic'),('o_sol','O Sol','arcana','rare'),('o_julgamento','O Julgamento','arcana','epic'),('o_mundo','O Mundo','arcana','legendary'),
+('belial','Belial','demons','epic'),('astaroth','Astaroth','demons','epic'),('lilith','Lilith','demons','legendary'),('abaddon','Abaddon','demons','epic'),('baal','Baal','demons','epic'),('mammon','Mammon','demons','rare'),('asmodeus','Asmodeus','demons','epic'),('samael','Samael','demons','epic'),('leviata','Leviatã','demons','legendary'),('belzebu','Belzebu','demons','epic'),('azazel','Azazel','demons','rare'),('paimon','Paimon','demons','epic'),('aamon','Aamon','demons','rare'),('andras','Andras','demons','rare'),('buer','Buer','demons','rare'),('furfur','Furfur','demons','rare'),('gremory','Gremory','demons','epic'),('marchosias','Marchosias','demons','rare'),('raum','Raum','demons','rare'),('sitri','Sitri','demons','rare'),('valak','Valak','demons','epic'),('agares','Agares','demons','rare'),
+('sekhmet','Sekhmet','goddesses','legendary'),('isis','Ísis','goddesses','epic'),('hecate','Hécate','goddesses','epic'),('atena','Atena','goddesses','epic'),('kali','Kali','goddesses','legendary'),('persefone','Perséfone','goddesses','epic'),('iemanja','Iemanjá','goddesses','legendary'),('freyja','Freyja','goddesses','epic'),('inanna','Inanna','goddesses','epic'),('amaterasu','Amaterasu','goddesses','legendary'),('morrigan','Morrigan','goddesses','epic'),('brigid','Brigid','goddesses','rare'),('artemis','Ártemis','goddesses','rare'),('demeter','Deméter','goddesses','rare'),('afrodite','Afrodite','goddesses','epic'),('bastet','Bastet','goddesses','rare'),('nut','Nut','goddesses','rare'),('maat','Maat','goddesses','epic'),('tiamat','Tiamat','goddesses','legendary'),('ereshkigal','Ereshkigal','goddesses','epic'),('oxum','Oxum','goddesses','epic'),('durga','Durga','goddesses','legendary')
+on conflict(card_code) do update set card_name=excluded.card_name,deck_type=excluded.deck_type,rarity=excluded.rarity,enabled=true;
+
+-- Formas especiais desbloqueadas por receitas: não substituem a carta-base.
+insert into public.arcanum_card_catalog(card_code,card_name,deck_type,rarity) values
+('lilith_ascendida','Lilith Ascendida','demons','mythic'),
+('iemanja_abissal','Iemanjá Abissal','goddesses','mythic'),
+('sekhmet_incandescente','Sekhmet Incandescente','goddesses','mythic'),
+('o_mundo_transcendente','O Mundo Transcendente','arcana','mythic')
+on conflict(card_code) do nothing;
+
+insert into public.arcanum_fusion_recipes(id,name,ingredients,result_card_code) values
+('fusion_lilith','Coroa da Noite','[{"card_code":"lilith","copies":1},{"card_code":"astaroth","copies":1}]','lilith_ascendida'),
+('fusion_mare','Maré Abissal','[{"card_code":"iemanja","copies":1},{"card_code":"leviata","copies":1}]','iemanja_abissal')
+on conflict(id) do nothing;
+insert into public.arcanum_summon_recipes(id,name,ingredients,result_card_code,cooldown_hours) values
+('summon_sekhmet','Invocação Incandescente','[{"card_code":"sekhmet","copies":1},{"card_code":"o_sol","copies":1}]','sekhmet_incandescente',24),
+('summon_world','Portal da Totalidade','[{"card_code":"o_mundo","copies":1},{"card_code":"a_roda_da_fortuna","copies":1}]','o_mundo_transcendente',48)
+on conflict(id) do nothing;
+
 create table if not exists public.arcanum_summon_cooldowns (
  player_id uuid not null references auth.users(id) on delete cascade,
  recipe_id text not null references public.arcanum_summon_recipes(id),
