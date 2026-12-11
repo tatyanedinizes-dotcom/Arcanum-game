@@ -3,7 +3,7 @@
  'use strict';
  const style=document.createElement('style');
  style.textContent=`
- #arcOnlineLobby{position:fixed;z-index:9998;left:12px;bottom:12px;width:min(390px,calc(100vw - 24px));max-height:76vh;overflow:auto;background:#171120;border:1px solid #d8b46b;border-radius:16px;padding:13px;color:#f5edf8;box-shadow:0 12px 40px #000b;font:13px system-ui}
+ #arcOnlineLobby{position:fixed;z-index:9998;left:12px;top:12px;bottom:auto;width:min(360px,calc(100vw - 24px));max-height:62vh;overflow:auto;background:#171120;border:1px solid #d8b46b;border-radius:16px;padding:13px;color:#f5edf8;box-shadow:0 12px 40px #000b;font:13px system-ui}
  #arcOnlineLobby h3{margin:0 0 8px;color:#f4d99f;font:19px Georgia}
  #arcOnlineLobby input{width:100%;min-width:0;background:#100c17;color:white;border:1px solid #665274;border-radius:8px;padding:10px;margin:4px 0}
  #arcOnlineLobby button{padding:8px 10px;margin:3px 2px;font-size:12px}
