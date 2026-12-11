@@ -1087,7 +1087,7 @@ initOnline();
  function addMessage(name,text){const p=document.createElement('p');p.innerHTML='<b>'+safe(name)+':</b> '+safe(text);$('arcChatLog').appendChild(p);$('arcChatLog').scrollTop=$('arcChatLog').scrollHeight;fx('send');}
  function broadcast(type,payload){if(channel)channel.send({type:'broadcast',event:type,payload});}
  function closePeers(){peers.forEach(pc=>pc.close());peers.clear();}
- async async function join(){
+ async function join(){
   const sb=window.arcanumSupabase;if(!sb){status('Conexão online indisponível. Configure URL e chave pública do Supabase.');return;}
   const code=$('arcRoom').value.trim().toUpperCase();if(!code){status('Digite o código da sala.');return;}
   if(channel)await leave();room=code;
