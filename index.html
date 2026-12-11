@@ -141,8 +141,8 @@ function saveCombat(){const old=savedCombat();const next={attack:(old.attack||0)
 
 const abilities={
 'O Mago':{name:'Transmutação',desc:'Compra 1 carta extra.',kind:'draw'},
-'A Imperatriz':{name:'Bênção da Vida',desc:'Recupera até 500 LP.',kind:'heal',value:500},
-'A Torre':{name:'Ruptura',desc:'Causa 500 de dano direto.',kind:'damage',value:500},
+'A Imperatriz':{name:'Trono da Abundância',desc:'Recupera até 500 LP e concede 200 DEF aos aliados.',kind:'empress',value:500},
+'A Torre':{name:'Queda da Torre',desc:'Derruba a estrutura inimiga: 500 de dano e -250 DEF em todos os inimigos revelados.',kind:'collapse',value:500},
 'A Sacerdotisa':{name:'Véu Profético',desc:'Reduz 300 ATQ do inimigo mais forte.',kind:'weaken',value:300},
 'A Força':{name:'Ímpeto',desc:'Recebe +400 ATQ.',kind:'atk',value:400},
 'A Lua':{name:'Manto Lunar',desc:'Recebe +400 DEF.',kind:'def',value:400},
@@ -159,7 +159,7 @@ const abilities={
 'Atena':{name:'Égide Estratégica',desc:'Recebe +500 DEF.',kind:'def',value:500},
 'Kali':{name:'Dança da Ruptura',desc:'Causa 400 de dano direto.',kind:'damage',value:400},
 'Perséfone':{name:'Retorno da Primavera',desc:'Recupera até 400 LP e compra 1 carta.',kind:'rebirth',value:400},
-'Iemanjá':{name:'Tsunami da Rainha',desc:'Uma tsunami atravessa a arena e causa 900 de dano direto.',kind:'damage',value:900}
+'Iemanjá':{name:'Tsunami da Rainha',desc:'A maré invade a arena: causa 650 de dano direto e reduz 350 ATQ de todas as entidades inimigas reveladas.',kind:'wave',value:650}
 };
 function abilityFor(name){return abilities[name]||{name:'Instinto de Sobrevivência',desc:'Recebe +250 DEF.',kind:'def',value:250};}
 function useAbility(side,index){
@@ -168,14 +168,14 @@ function useAbility(side,index){
  if(!actor||actor.down||actor.abilityUsed)return false;
  const ab=abilityFor(actor.name),player=side==='player';actor.abilityUsed=true;
  const label=player?'Você':'O Oráculo';
- if(ab.kind==='heal'||ab.kind==='rebirth'){
+ if(ab.kind==='empress'){if(player){const gain=Math.min(ab.value,8000-plp);plp+=gain;pf.forEach(c=>{if(c)c.def+=200});addCombat('healing',gain,actor.name);say('A Imperatriz restaurou '+gain+' LP e fortaleceu a defesa da sua equipe.')}else{const gain=Math.min(ab.value,8000-clp);clp+=gain;cf.forEach(c=>{if(c)c.def+=200});say('A Imperatriz do Oráculo restaurou '+gain+' LP e protegeu sua equipe.')}} if(ab.kind==='heal'||ab.kind==='rebirth'){
   if(player){const gain=Math.min(ab.value,8000-plp);plp+=gain;addCombat('healing',gain,actor.name);say(label+' usou '+ab.name+': recuperou '+gain+' LP.');}
   else{const gain=Math.min(ab.value,8000-clp);clp+=gain;say(label+' usou '+ab.name+': recuperou '+gain+' LP.');}
  }
  if(ab.kind==='damage'){if(player){clp-=ab.value;addCombat('attack',ab.value,actor.name);say(label+' usou '+ab.name+': '+ab.value+' de dano direto!');}else{plp-=ab.value;say(label+' usou '+ab.name+': '+ab.value+' de dano direto!');}}
  if(ab.kind==='atk'||ab.kind==='risk'||ab.kind==='coinRisk'){actor.atk+=ab.value;if(ab.kind==='risk'){if(player)plp=Math.max(1,plp-250);else clp=Math.max(1,clp-250);}if(ab.kind==='coinRisk'&&player){let coins=Number(localStorage.getItem('arcanum_coins')||1000);if(coins<300){actor.atk-=ab.value;say('Moedas insuficientes para o pacto de Mammon.');return false;}localStorage.setItem('arcanum_coins',String(coins-300));}say(label+' ativou '+ab.name+': ATQ +'+ab.value+'.');}
  if(ab.kind==='def'){actor.def+=ab.value;say(label+' ativou '+ab.name+': DEF +'+ab.value+'.');if(player)addCombat('defense',ab.value,actor.name);}
- if(ab.kind==='sound'){let targets=opponent.map((c,i)=>({c,i})).filter(x=>x.c&&!x.c.down).sort((a,b)=>b.c.atk-a.c.atk).slice(0,2);targets.forEach(x=>x.c.atk=Math.max(100,x.c.atk-ab.value));say(label+' tocou '+ab.name+': '+targets.length+' inimigo(s) perderam até '+ab.value+' ATQ.');}
+ if(ab.kind==='collapse'){if(player){clp-=ab.value;addCombat('attack',ab.value,actor.name)}else plp-=ab.value;opponent.forEach(c=>{if(c&&!c.down)c.def=Math.max(100,c.def-250)});say(label+' desencadeou '+ab.name+': dano direto e defesas inimigas enfraquecidas!')} if(ab.kind==='wave'){if(player){clp-=ab.value;addCombat('attack',ab.value,actor.name)}else plp-=ab.value;opponent.forEach(c=>{if(c&&!c.down)c.atk=Math.max(100,c.atk-350)});say(label+' invocou '+ab.name+': '+ab.value+' de dano e maré enfraquecedora em todo o campo!')} if(ab.kind==='sound'){let targets=opponent.map((c,i)=>({c,i})).filter(x=>x.c&&!x.c.down).sort((a,b)=>b.c.atk-a.c.atk).slice(0,2);targets.forEach(x=>x.c.atk=Math.max(100,x.c.atk-ab.value));say(label+' tocou '+ab.name+': '+targets.length+' inimigo(s) perderam até '+ab.value+' ATQ.');}
  if(ab.kind==='weaken'){
   const target=opponent.map((c,i)=>({c,i})).filter(x=>x.c&&!x.c.down).sort((a,b)=>b.c.atk-a.c.atk)[0];
   if(target){target.c.atk=Math.max(100,target.c.atk-ab.value);say(label+' usou '+ab.name+': '+target.c.name+' perdeu '+ab.value+' ATQ.');}
