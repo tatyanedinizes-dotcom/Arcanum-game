@@ -278,9 +278,9 @@ grant execute on function public.arcanum_record_progress(uuid,text,integer,text,
 grant execute on function public.arcanum_finalize_ranked_match(uuid,text,jsonb) to service_role;
 
 -- Missões iniciais de campanha; progresso só aumenta após validação server-side.
-insert into public.arcanum_campaign_missions(id,title,description,goal,reward_coins)
+insert into public.arcanum_campaign_missions(id,title,description,goal,reward_coins,reward_card_code)
 values
- ('first_victory','Primeira vitória','Vença seu primeiro duelo de campanha.',1,250),
- ('arena_veteran','Veterano da arena','Conclua dez duelos de campanha.',10,1000),
- ('entity_master','Mestre das entidades','Evolua uma entidade até o nível 10.',1,750)
-on conflict(id) do nothing;
+ ('first_victory','Primeira vitória','Vença seu primeiro duelo de campanha.',1,250,'o_louco'),
+ ('arena_veteran','Veterano da arena','Conclua dez duelos de campanha.',10,1000,'lilith'),
+ ('entity_master','Mestre das entidades','Evolua uma entidade até o nível 10.',1,750,'iemanja')
+on conflict(id) do update set title=excluded.title,description=excluded.description,goal=excluded.goal,reward_coins=excluded.reward_coins,reward_card_code=excluded.reward_card_code;
