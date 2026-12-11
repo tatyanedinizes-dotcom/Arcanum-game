@@ -59,3 +59,12 @@ As 66 entidades possuem um efeito de estado adicional, além da habilidade princ
 A sala aceita quatro contas autenticadas. Os lugares 1 e 2 formam a Dupla A; os lugares 3 e 4 formam a Dupla B. O anfitrião inicia quando os quatro lugares estiverem ocupados. O painel oferece atualização em tempo real da sala e chat persistido.
 
 **Estado honesto da implementação:** a infraestrutura de sala 2×2, coleção/progressão e funções seguras de fusão, invocação e recompensa de campanha está preparada no SQL. Ainda faltam o catálogo completo das 66 cartas e as receitas concretas, o registro server-side dos eventos de campanha, a integração do combate num motor autoritativo compartilhado e a Edge Function que valida uma partida antes de chamar a liquidação do ranking. O navegador não recebe permissão para atribuir vitórias, pontos ou recompensas de progresso. Até executar as migrações no Supabase, preencher catálogo/receitas e testar com quatro contas reais, multiplayer competitivo, ranking global e progressão não devem ser considerados ativos ou validados.
+
+
+## Multiplayer online 2×2
+
+O projeto agora inclui lobby privado para quatro contas, código de convite, distribuição de lugares em duas duplas, chat de sala e sincronização de estado/turnos da arena via Supabase.
+
+Para ativar o banco, execute [setup-complete.sql](setup-complete.sql) no SQL Editor do seu projeto Supabase. Depois, cada um dos quatro jogadores cria a própria conta no jogo; o anfitrião cria uma sala e compartilha o código.
+
+**Estado:** implementação inicial de partidas amistosas 2×2. A sincronização depende da execução do SQL no Supabase e de teste real com quatro contas. O anfitrião calcula o estado da partida no navegador; portanto, ainda não é seguro para ranking competitivo, apostas ou torneios com prémios.
