@@ -32,7 +32,7 @@ Cada personagem possui descrição, ATQ, DEF e uma habilidade exclusiva. As habi
 
 ## Regras de duração
 
-O duelo tem duração mínima de 40 minutos e não possui limite máximo de tempo. Os efeitos de estado são exibidos junto ao combatente, mostram os turnos restantes e expiram restaurando exatamente os atributos reduzidos.
+O duelo tem duração mínima de 40 minutos e não possui limite máximo de tempo. Os efeitos de estado são exibidos junto ao combatente, mostram os turnos restantes e expiram restaurando exatamente os atributos reduzidos. Cada entidade também possui recarga individual de habilidade: poderes de controle e congelamento levam normalmente 4 turnos (5 quando atingem múltiplos alvos), efeitos de silêncio/maldição 4, efeitos de dano contínuo ou enfraquecimento 3 e habilidades comuns 2–3. A recarga avança apenas nos turnos do próprio dono da carta, aparece na carta da arena e desativa o botão até o poder voltar. A carta continua podendo atacar enquanto a habilidade recarrega.
 
 ## Ainda não implementado
 
