@@ -136,6 +136,7 @@ begin
  end loop;
  for ing in select value from jsonb_array_elements(r.ingredients) loop
   code:=ing->>'card_code'; qty:=greatest(1,coalesce((ing->>'copies')::integer,1));
+  select copies into owned from public.player_cards where player_id=auth.uid() and card_code=code for update;
   if owned=qty then delete from public.player_cards where player_id=auth.uid() and card_code=code;
   else update public.player_cards set copies=copies-qty where player_id=auth.uid() and card_code=code; end if;
  end loop;
