@@ -30,6 +30,10 @@ Cada personagem possui descrição, ATQ, DEF e uma habilidade exclusiva. As habi
 - Mercado visual de artefatos específicos para cada grimório, com bônus de ATQ/DEF.
 - Sistema de Ressurgimento com altar, missões, forja e cartas emprestadas.
 
+## Regras de duração
+
+O duelo tem duração mínima de 40 minutos e não possui limite máximo de tempo. Os efeitos de estado são exibidos junto ao combatente, mostram os turnos restantes e expiram restaurando exatamente os atributos reduzidos.
+
 ## Ainda não implementado
 
 Multiplayer online validado em servidor, ranking global competitivo, captura permanente de cartas, progressão completa de personagem, missões de campanha, fusões e invocações especiais. O backend Supabase tem estrutura inicial, mas precisa de configuração e validação segura antes de habilitar partidas competitivas.
@@ -38,4 +42,4 @@ Este projeto é independente do jogo Imperatriz.
 
 ## Efeitos de personalidade e controle
 
-As 66 entidades possuem um efeito de estado adicional, além da habilidade principal. Os efeitos incluem encantamento, embriaguez, medo, paralisia, sono, congelamento, veneno, queimadura, silêncio, cegueira, raízes, lentidão e exposição. Os estados têm duração e alvos definidos, podem impedir ataques ou habilidades, reduzir atributos e causar dano ao longo dos turnos. Exemplos: Os Enamorados inebriam até duas entidades inimigas; Afrodite encanta até três e impede seus ataques; Iemanjá congela e enfraquece vários alvos com o redemoinho da Rainha.
+As 66 entidades possuem um efeito de estado adicional, além da habilidade principal. Os efeitos incluem encantamento, embriaguez, medo, paralisia, sono, congelamento, veneno, queimadura, silêncio, cegueira, raízes, lentidão e exposição. Os estados têm duração e alvos definidos, podem impedir ataques ou habilidades, reduzir atributos e causar dano ao longo dos turnos. Exemplos: Os Enamorados inebriam até duas entidades inimigas; Afrodite encanta até duas e impede seus ataques por dois turnos; Iemanjá congela e enfraquece até duas cartas com o Redemoinho da Rainha. As marcas aumentam em 250 a força do próximo confronto contra o alvo, efeitos de veneno/queimadura/ maldição causam dano por turno, e silêncio bloqueia habilidades.
