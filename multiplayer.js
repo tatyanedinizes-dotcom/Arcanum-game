@@ -115,7 +115,7 @@
  $('arcRoomChatSend').onclick=async()=>{
   const t=$('arcRoomChatInput').value.trim();if(!t||!roomId)return;
   const {error}=await sb.from('arcanum_room_events').insert({room_id:roomId,player_id:currentUserId,event_type:'chat',payload:{username:username(),text:t}});
-  if(error)say('Falha ao enviar mensagem: '+error.message);else{$('arcRoomChatInput').value='';appendChat('Você',t);}
+  if(error)say('Falha ao enviar mensagem: '+error.message);else{$('arcRoomChatInput').value='';}
  };
  $('arcRoomChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('arcRoomChatSend').click();});
  $('arcCopyRoom').onclick=async()=>{if(!room?.code)return say('Crie ou entre numa sala primeiro.');try{await navigator.clipboard.writeText(room.code);say('Código copiado: '+room.code);}catch(e){say('Código da sala: '+room.code);}};
