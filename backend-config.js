@@ -1,7 +1,7 @@
 // ARCANUM — configuração pública do Supabase
-// Preencha com Project URL e anon/public key do seu projeto Supabase.
+// A chave anon/public será adicionada após confirmação no painel Supabase.
 // Nunca coloque service_role key neste arquivo.
 window.ARCanumBackend = {
-  supabaseUrl: "COLE_AQUI_A_URL_DO_PROJETO",
+  supabaseUrl: "https://wvkdtlsqzvgazogxvmoc.supabase.co",
   supabaseAnonKey: "COLE_AQUI_A_CHAVE_ANON_PUBLIC"
 };
