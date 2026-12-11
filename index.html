@@ -95,11 +95,13 @@ function updateHome(){
  el('playerName').textContent=playerName();el('playerAvatar').textContent=avatarChoices[avatarIndex%avatarChoices.length];el('playerRank').textContent=rankName(w);
  el('winsCount').textContent=w;el('lossCount').textContent=l;el('cardsCount').textContent=66;el('winRate').textContent=total?Math.round(w/total*100)+'%':'0%';
  el('nameInput').value=playerName()==='Duelista'?'':playerName();
- const metrics=profileMetrics(chosen);const sorted=[...metrics].sort((a,b)=>b.v-a.v);el('combatBars').innerHTML=metrics.map(m=>'<div class="barline"><span>'+m.name+'</span><div class="bartrack"><div class="barfill" style="width:'+Math.min(100,m.v)+'%"></div></div><b>'+m.v+'</b></div>').join('');
- el('combatSummary').textContent='Maior aptidão: '+sorted[0].name+'. Perfil calculado pelo grimório selecionado.';
- el('weaknessText').textContent='Ponto fraco atual: '+[...metrics].sort((a,b)=>a.v-b.v)[0].name+'. Treine essa área e escolha cartas que compensem essa deficiência.';
- const best=source[chosen].slice().sort((a,b)=>(Number(b[3])+Number(b[4]))-(Number(a[3])+Number(a[4])))[0];
- el('bestCard').innerHTML='<b>'+best[0]+'</b><p class="hint">'+best[1]+' · '+best[2]+'</p><div class="hint">⚔ ATQ '+best[3]+' · 🛡 DEF '+best[4]+'</div>';
+ const metrics=profileMetrics();const sorted=[...metrics].sort((a,b)=>b.v-a.v);
+ el('combatBars').innerHTML=metrics.map(m=>'<div class="barline"><span>'+m.name+'</span><div class="bartrack"><div class="barfill" style="width:'+m.bar+'%"></div></div><b>'+m.v+'</b></div>').join('');
+ el('combatSummary').textContent='Maior contribuição: '+(sorted[0].v?sorted[0].name:'Ainda sem dados')+'. Valores acumulados das batalhas concluídas.';
+ const weakest=[...metrics].filter(x=>x.name!=='Cura'||x.v>0).sort((a,b)=>a.v-b.v)[0];
+ el('weaknessText').textContent=weakest&&weakest.v?'Área menos desenvolvida: '+weakest.name+'.':'Ainda faltam duelos para identificar seus pontos fracos.';
+ const impact=savedCombat().impact||{};const bestName=Object.entries(impact).sort((a,b)=>b[1]-a[1])[0]?.[0];const best=bestName?Object.values(source).flat().find(c=>c[0]===bestName):null;
+ el('bestCard').innerHTML=best?'<b>'+best[0]+'</b><p class="hint">'+best[1]+' · '+best[2]+'</p><div class="hint">Contribuição acumulada: '+impact[bestName]+'</div>':'Ainda não há uma carta destaque. Ela será definida pelo impacto real nas batalhas.';
 }
 function showPage(id){['home','setup','game','collection'].forEach(x=>el(x).classList.toggle('hidden',x!==id));if(id==='home')updateHome();if(id==='collection')renderCollection();}
 function renderCollection(){el('collectionContent').innerHTML=Object.keys(source).map(name=>'<div class="panel"><h3>'+name+' · 22 cartas</h3><div class="collection-grid">'+Array.from({length:22},(_,i)=>{let c=source[name][i%6];return '<div class="collection-card"><b>'+c[0]+'</b><small>'+c[1]+' · ATQ '+c[3]+' · DEF '+c[4]+'</small></div>'}).join('')+'</div></div>').join('');}
