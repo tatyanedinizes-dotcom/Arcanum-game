@@ -6,6 +6,12 @@ alter table public.profiles add column if not exists tier text not null default 
  check (tier in ('BRONZE','PRATA','OURO','CRISTAL','DIAMANTE'));
 update public.profiles set rank_points=coalesce(rank_points,0),tier=coalesce(tier,'BRONZE');
 
+-- O navegador só pode criar/editar nome e avatar; estatísticas competitivas são servidor-only.
+revoke insert, update on public.profiles from authenticated;
+grant select on public.profiles to authenticated, anon;
+grant insert (id, username, avatar_url) on public.profiles to authenticated;
+grant update (username, avatar_url) on public.profiles to authenticated;
+
 create extension if not exists pgcrypto;
 create table if not exists public.arcanum_rooms (
  id uuid primary key default gen_random_uuid(),
