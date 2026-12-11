@@ -1019,15 +1019,17 @@ function refreshOnlineUI(){
 }
 async function syncOnlineProfile(){
  if(!onlineUser||!arcanumSupabase)return;
- const {data:existing}=await arcanumSupabase.from('profiles').select('wins,losses,avatar_url').eq('id',onlineUser.id).maybeSingle();
- const wins=Math.max(Number(localStorage.getItem('arcanum_wins')||0),Number(existing?.wins||0));
- const losses=Math.max(Number(localStorage.getItem('arcanum_losses')||0),Number(existing?.losses||0));
- localStorage.setItem('arcanum_wins',String(wins));localStorage.setItem('arcanum_losses',String(losses));
+ const {data:existing,error:readError}=await arcanumSupabase.from('profiles').select('wins,losses,avatar_url').eq('id',onlineUser.id).maybeSingle();
+ if(readError){onlineMessage('Falha ao consultar perfil: '+readError.message,'bad');return;}
+ const wins=Number(existing?.wins||0),losses=Number(existing?.losses||0);
+ localStorage.setItem('arcanum_wins',String(Math.max(Number(localStorage.getItem('arcanum_wins')||0),wins)));
+ localStorage.setItem('arcanum_losses',String(Math.max(Number(localStorage.getItem('arcanum_losses')||0),losses)));
  const avatarUrl=localStorage.getItem('arcanum_avatar_url')||existing?.avatar_url||null;
  if(avatarUrl)localStorage.setItem('arcanum_avatar_url',avatarUrl);
- const payload={id:onlineUser.id,username:playerName(),avatar_url:avatarUrl,wins,losses,rank_points:wins*100,tier:tierFromWins(wins),updated_at:new Date().toISOString()};
+ // O navegador só grava identidade visual. Vitórias, derrotas e pontos não são confiados ao cliente.
+ const payload={id:onlineUser.id,username:playerName(),avatar_url:avatarUrl};
  const {error}=await arcanumSupabase.from('profiles').upsert(payload,{onConflict:'id'});
- if(error)onlineMessage('Falha ao sincronizar perfil: '+error.message,'bad');else{onlineMessage('Perfil sincronizado com o ranking global.','good');renderRanking();}
+ if(error)onlineMessage('Falha ao sincronizar perfil: '+error.message,'bad');else{onlineMessage('Perfil conectado. Estatísticas competitivas são protegidas no servidor.','good');renderRanking();}
 }
 async function loadOnlineRanking(){
  if(!arcanumSupabase)return false;
