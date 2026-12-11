@@ -42,7 +42,7 @@ function addCombat(key,value=1,cardName=''){
  if(cardName){battleStats.impact[cardName]=(battleStats.impact[cardName]||0)+value;}
 }
 function saveCombat(){const old=savedCombat();const next={attack:(old.attack||0)+battleStats.attack,skill:(old.skill||0)+battleStats.skill,healing:(old.healing||0)+battleStats.healing,defense:(old.defense||0)+battleStats.defense,impact:{...(old.impact||{})}};Object.entries(battleStats.impact).forEach(([n,v])=>next.impact[n]=(next.impact[n]||0)+v);localStorage.setItem('arcanum_combat_stats',JSON.stringify(next));}
-\nlet chosen='Arcanos Maiores',deck=[],enemyDeck=[],hand=[],enemyHand=[],pf=[null,null,null],cf=[null,null,null],selected=-1,plp=8000,clp=8000,turn=1,drew=false,ended=false;
+let chosen='Arcanos Maiores',deck=[],enemyDeck=[],hand=[],enemyHand=[],pf=[null,null,null],cf=[null,null,null],selected=-1,plp=8000,clp=8000,turn=1,drew=false,ended=false;
 const el=id=>document.getElementById(id);
 function makeDeck(name){return Array.from({length:22},(_,i)=>{let x=source[name][i%6];return {name:x[0],type:x[1],desc:x[2],atk:+x[3],def:+x[4],down:false,attacked:false}}).sort(()=>Math.random()-.5)}
 function say(t){el('log').innerHTML+='<div>› '+t+'</div>';el('log').scrollTop=el('log').scrollHeight}
