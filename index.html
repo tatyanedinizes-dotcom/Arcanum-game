@@ -200,6 +200,17 @@
 
 /* Layering das artes nos combatentes da arena */
 .fighter .portrait-frame{z-index:0}.fighter>*:not(.portrait-frame){position:relative;z-index:2}.fighter .silhouette{z-index:1;opacity:.22}
+
+/* ARCANUM ART DIRECTION — portraiture adulta, molduras e relíquias */
+.portrait-frame{position:relative;overflow:hidden;border:1px solid rgba(214,181,119,.62);border-radius:12px;background:radial-gradient(ellipse at 50% 25%,#3a2a3c,#09080e 72%);box-shadow:inset 0 0 24px #000b,0 8px 24px #0008}
+.portrait-frame:after{content:"";position:absolute;inset:5px;border:1px solid rgba(225,196,139,.28);border-radius:8px;pointer-events:none}
+.portrait-frame .portrait{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;filter:saturate(.94) contrast(1.08)}
+.card-art-frame{background:linear-gradient(145deg,#211927,#09080e);border-radius:14px;overflow:hidden}
+.card-art-frame .portrait-frame{height:100%;min-height:180px;border-radius:10px}
+.card-art-frame .portrait{width:100%;height:100%;object-fit:cover}
+.artifact-art{background:radial-gradient(ellipse at center,#352a36,#09080d 75%);border:1px solid rgba(214,181,119,.45);border-radius:12px;min-height:120px;display:grid;place-items:center;overflow:hidden}
+.artifact-art svg{width:100%;height:130px;filter:drop-shadow(0 4px 12px #000)}
+.artifact-image{width:100%;height:130px;object-fit:contain;background:radial-gradient(ellipse at center,#352a36,#09080d 75%);padding:8px;box-sizing:border-box}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill coin-header" aria-live="polite">◈ <strong id="headerCoinBalance">1.000</strong> MOEDAS</span><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
@@ -489,7 +500,31 @@ const el=id=>document.getElementById(id);
 function makeDeck(name){const rows=source[name],average=rows.reduce((sum,x)=>sum+(+x[3])+(+x[4]),0)/rows.length,target=3300,scale=target/average;return Array.from({length:22},(_,i)=>{let x=rows[i%rows.length];return applyArtifacts({name:x[0],type:x[1],desc:x[2],atk:Math.round(+x[3]*scale),def:Math.round(+x[4]*scale),down:false,attacked:false})}).sort(()=>Math.random()-.5)}
 function say(t){el('log').innerHTML+='<div>› '+t+'</div>';el('log').scrollTop=el('log').scrollHeight}
 function artId(name){return ({'O Mago':'o-mago','A Imperatriz':'imperatriz','A Torre':'torre','A Sacerdotisa':'sacerdotisa','A Força':'forca','A Lua':'lua','Belial':'belial','Astaroth':'astaroth','Lilith':'lilith','Abaddon':'abaddon','Baal':'baal','Mammon':'mammon','Sekhmet':'sekhmet','Ísis':'isis','Hécate':'hecate','Atena':'atena','Kali':'kali','Perséfone':'persefone'})[name]||'o-mago'}
-function portrait(name){const art=window.ARCanumCardArt&&window.ARCanumCardArt[name];if(art)return '<div class="portrait-frame"><img class="portrait" src="'+art+'" alt="'+name+'" loading="lazy"></div>';return '<div class="portrait-frame portrait-fallback" role="img" aria-label="'+name+'">✦</div>';}
+function portrait(name){
+ const art=window.ARCanumCardArt&&window.ARCanumCardArt[name];
+ if(art)return '<div class="portrait-frame"><img class="portrait" src="'+art+'" alt="'+name+'" loading="lazy"></div>';
+ const designs={
+ 'Astaroth':['#a58bd5','#241b3d','♜','Astaroth, príncipe do conhecimento','crown'],
+ 'Asmodeus':['#d58a70','#35151e','♠','Asmodeus, soberano do desejo','horn'],
+ 'Leviatã':['#65b9c9','#102b3c','♜','Leviatã, senhor abissal','sea'],
+ 'Belzebu':['#bd8b52','#2a1c16','✹','Belzebu, senhor das moscas','crown'],
+ 'Aamon':['#c58a63','#301a20','♨','Aamon, marquês infernal','horn'],
+ 'Buer':['#a7ad78','#20291d','✥','Buer, mestre da cura e filosofia','wheel'],
+ 'Sekhmet':['#e6a84d','#422017','☼','Sekhmet, leoa solar','lion'],
+ 'Hécate':['#b39be8','#211b3c','☾','Hécate, senhora das encruzilhadas','moon'],
+ 'Atena':['#c6b078','#252b3a','⚔','Atena, estrategista divina','helm'],
+ 'Kali':['#b85c83','#281323','✦','Kali, força da transformação','crown'],
+ 'Inanna':['#d6a36e','#3a1c28','✧','Inanna, rainha do céu e da guerra','star'],
+ 'Morrigan':['#9b9db9','#171c2b','♜','Morrigan, rainha-fantasma da batalha','raven']
+ };
+ const d=designs[name]||['#b9a16d','#211b2b','✦',name,'crown'], gold=d[0],bg=d[1],sig=d[2],desc=d[3],kind=d[4];
+ const horns=kind==='horn'?'<path d="M66 65Q25 12 48 7Q76 16 79 48M114 65Q155 12 132 7Q104 16 101 48" fill="none" stroke="'+gold+'" stroke-width="8"/>':'';
+ const head=kind==='lion'?'<path d="M90 27Q35 18 34 79Q27 131 90 145Q153 131 146 79Q145 18 90 27Z" fill="'+gold+'" opacity=".35"/><path d="M58 67Q90 47 122 67L116 104Q90 135 64 104Z" fill="#d9a36b"/>':'<path d="M90 35Q58 35 56 77Q54 111 90 119Q126 111 124 77Q122 35 90 35Z" fill="#bd8c70"/>';
+ const hair=kind==='lion'?'<path d="M52 56Q38 6 90 12Q142 6 128 56L119 117 105 93 90 110 75 93 61 117Z" fill="'+gold+'" opacity=".9"/>':'<path d="M54 76Q42 19 90 18Q138 19 126 76L120 113 108 93 90 106 72 93 60 113Z" fill="#17131d" stroke="'+gold+'" stroke-width="3"/>';
+ const ornament=kind==='helm'?'<path d="M48 64Q90 1 132 64L122 74H58Z" fill="'+gold+'" stroke="#f4dfae" stroke-width="3"/><path d="M90 15V60" stroke="#f4dfae" stroke-width="4"/>':kind==='raven'?'<path d="M47 54Q19 27 9 44Q31 51 39 82M133 54Q161 27 171 44Q149 51 141 82" fill="#090b14" stroke="'+gold+'" stroke-width="3"/>':kind==='sea'?'<path d="M36 31Q53 5 70 31T104 31T138 31" fill="none" stroke="'+gold+'" stroke-width="7"/>':kind==='moon'?'<path d="M117 13A35 35 0 1 0 145 67A28 28 0 1 1 117 13Z" fill="'+gold+'"/>':kind==='star'?'<path d="M90 4L101 34 133 34 108 53 118 84 90 65 62 84 72 53 47 34 79 34Z" fill="'+gold+'"/>':'<path d="M90 5L101 28 126 28 108 46 114 70 90 57 66 70 72 46 54 28 79 28Z" fill="'+gold+'" opacity=".9"/>';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 220"><defs><radialGradient id="bg"><stop stop-color="'+gold+'" stop-opacity=".35"/><stop offset="1" stop-color="'+bg+'"/></radialGradient><linearGradient id="robe" x2="1" y2="1"><stop stop-color="'+gold+'"/><stop offset=".5" stop-color="'+bg+'"/><stop offset="1" stop-color="#090910"/></linearGradient></defs><rect width="180" height="220" fill="url(#bg)"/><path d="M12 210Q20 137 60 126L90 119 120 126Q160 137 168 210Z" fill="url(#robe)" stroke="'+gold+'" stroke-width="3"/><path d="M70 125L90 157 110 125" fill="none" stroke="'+gold+'" stroke-width="4"/>'+horns+hair+head+'<path d="M72 80L84 82M96 82L108 80" stroke="#21151a" stroke-width="4" stroke-linecap="round"/><path d="M82 101Q90 106 98 101" fill="none" stroke="#542d32" stroke-width="3"/><path d="M68 69Q90 59 112 69" fill="none" stroke="'+gold+'" stroke-width="3"/>'+ornament+'<circle cx="90" cy="145" r="10" fill="'+gold+'" stroke="#fff0ca" stroke-width="2"/><text x="90" y="188" text-anchor="middle" fill="#f7e8c7" font-size="12" font-family="serif">'+sig+'</text><path d="M8 8H172V212H8Z" fill="none" stroke="'+gold+'" stroke-width="2" opacity=".7"/></svg>';
+ return '<div class="portrait-frame"><img class="portrait" src="data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg)+'" alt="'+desc+'" loading="lazy"></div>';
+}
 function rarity(type,name){return name==='Lilith'||name==='Sekhmet'||name==='A Imperatriz'||name==='Hécate'?'LENDÁRIA':type==='Demônio'?'ÉPICA':type==='Deusa'?'RARA':'ARCANA'}
 function card(c,down){return down?'<div class="card card-back"><div class="card-back-sigil">✦</div><b>ARCANUM</b><small>Entidade selada</small><em>Identidade oculta</em><span class="card-back-mark">✧</span></div>':'<div class="card '+(c.type==='Demônio'?'demonio':c.type==='Deusa'?'deusa':'arcano')+'"><div class="card-topline"><small>'+c.type+'</small><span>✦ ARCANUM</span></div><div class="card-art-frame">'+portrait(c.name)+'<span class="card-art-corner">✧</span></div><b>'+c.name+'</b><span class="rarity">'+rarity(c.type,c.name)+'</span><small class="card-lore">'+c.desc+'</small><div class="card-power"><small>✧ PODER EXCLUSIVO</small><strong>'+abilityFor(c.name).name+'</strong><small class="power-desc">'+abilityFor(c.name).desc+'</small></div><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
 function fighter(c,index){if(c.down)return '<div class="card"><b>ARCANUM</b><small>Entidade em defesa</small><em>Vire a carta para revelar</em></div>';let sig=c.type==='Deusa'?'☼':c.type==='Demônio'?'♆':'✦',cd=c.abilityCooldown||0;return '<div class="fighter '+(activeFighter===index?'selected-fighter':'')+'" data-player-fighter="'+index+'">'+portrait(c.name)+'<span class="sigil">'+sig+'</span><strong>'+c.name+'</strong><small>'+c.type+' · '+abilityFor(c.name).name+(cd?' · recarga '+cd+'T':' · poder disponível')+statusLabel(c)+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
@@ -639,17 +674,7 @@ function setCoins(v){localStorage.setItem('arcanum_coins',String(Math.max(0,v)))
 function ownedArtifacts(){try{return JSON.parse(localStorage.getItem('arcanum_artifacts')||'[]')}catch(e){return []}}
 let marketFilter='all';
 function artifactPortrait(a){
- const artifactImages={
-  arcana_astrolabio:'https://collections.whipplemuseum.cam.ac.uk/media/library_images/web/20045_1264a.jpg',
-  arcana_manto:'https://media.tourispo.com/images/ecu/entity/e_sight/ausflugsziel_kaiserliche-schatzkammer-wien_n482-891-1_l.jpg',
-  arcana_torre:'https://upload.wikimedia.org/wikipedia/commons/9/9d/Destruction_of_Leviathan.png',
-  demon_selo:'https://upload.wikimedia.org/wikipedia/commons/9/9e/68-Belial_seal.png',
-  demon_lira:'https://archaeologist.ir/wp-content/uploads/2024/12/urlir3-759x1024.jpg',
-  demon_cofre:'https://cdn.mos.cms.futurecdn.net/epHkQuun5j3p9ouTJZAeY.jpg',
-  goddess_abebe:'https://cdn11.bigcommerce.com/s-682ofa81nw/images/stencil/1280x1280/products/1741/1346/original__90262.1680998498.jpg?c=1',
-  goddess_menat:'https://images.metmuseum.org/CRDImages/eg/original/DT234778.jpg',
-  goddess_sekhmet:'https://media.britishmuseum.org/media/Repository/Documents/2021_12/8_14/5569cb04_147e_4286_9d7e_adf800e76e6c/mid_YCA57729F.jpg'
- };;
+ const artifactImages={};;
  if(artifactImages[a.id])return '<img class="artifact-image" src="'+artifactImages[a.id]+'" alt="'+a.name+'" loading="lazy">';
 
  const demon=a.deck==='Demônios',goddess=a.deck==='Deusas';
