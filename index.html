@@ -71,7 +71,7 @@ function useAbility(side,index){
  const ab=abilityFor(actor.name),player=side==='player';actor.abilityUsed=true;
  const label=player?'Você':'O Oráculo';
  if(ab.kind==='heal'||ab.kind==='rebirth'){
-  if(player){const gain=Math.min(ab.value,8000-plp);plp+=gain;battleStats.healing+=gain;addCombat('healing',gain,actor.name);say(label+' usou '+ab.name+': recuperou '+gain+' LP.');}
+  if(player){const gain=Math.min(ab.value,8000-plp);plp+=gain;addCombat('healing',gain,actor.name);say(label+' usou '+ab.name+': recuperou '+gain+' LP.');}
   else{const gain=Math.min(ab.value,8000-clp);clp+=gain;say(label+' usou '+ab.name+': recuperou '+gain+' LP.');}
  }
  if(ab.kind==='damage'){if(player){clp-=ab.value;addCombat('attack',ab.value,actor.name);say(label+' usou '+ab.name+': '+ab.value+' de dano direto!');}else{plp-=ab.value;say(label+' usou '+ab.name+': '+ab.value+' de dano direto!');}}
@@ -83,7 +83,7 @@ function useAbility(side,index){
   else say(label+' ativou '+ab.name+', mas não havia alvo revelado.');
  }
  if(ab.kind==='draw'||ab.kind==='rebirth'){const pile=player?deck:enemyDeck,grip=player?hand:enemyHand;if(pile.length){grip.push(pile.pop());say(label+' comprou uma carta extra com '+ab.name+'.');}else say('O grimório está vazio; a compra extra não aconteceu.');}
- if(player){battleStats.skill+=1;addCombat('skill',1,actor.name);}
+ if(player){addCombat('skill',1,actor.name);}
  finish();render();return true;
 }
 
