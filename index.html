@@ -264,6 +264,14 @@
 .evolution-notice{margin:6px auto;padding:7px 10px;border:1px solid #c7a55f;border-radius:9px;color:#ffe4a8;text-align:center;background:#392716aa;font-size:11px;animation:calloutIn .35s ease-out}
 .stage-unit .relic-equipped{min-height:36px}
 @media(max-width:600px){.evolution-line{font-size:9px}.relic-equipped{font-size:9px;max-width:150px}.relic-equipped svg{width:27px}}
+
+/* Arcanos invertidos: leitura visual e aura de energia contrária */
+.card-reversed{border-color:#b78bd8!important;box-shadow:0 0 0 1px #b78bd855,inset 0 0 22px #633d8055!important}
+.card-reversed .card-art-frame .portrait-frame,.reversed-portrait .portrait-frame{transform:rotate(180deg);transform-origin:center}
+.reversed-mark{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid #bd8ee0;border-radius:20px;background:#281a38;color:#efd8ff;font-size:9px;font-weight:800;letter-spacing:.08em}
+.card-reversed .power-desc{color:#e2b9f1!important}
+.reversed-stage{filter:hue-rotate(35deg) drop-shadow(0 0 20px #bd75ef)!important}
+.reversed-warning{color:#edc8ff!important;text-shadow:0 0 10px #9d5cc9}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill coin-header" aria-live="polite">◈ <strong id="headerCoinBalance">1.000</strong> MOEDAS</span><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
@@ -471,9 +479,11 @@ function statusDescription(st){
  if(st.effect==='mark')parts.push('marca o alvo: ataques contra ele recebem +250 de força');
  return 'Efeito adicional — '+st.name+': '+n+' alvo(s), '+parts.join(', ')+' por '+t+' turno(s).';
 }
-function abilityFor(name){
+function abilityFor(name,reversed=false){
  const ab=abilities[name]||{name:'Instinto de Sobrevivência',desc:'Recebe +250 DEF.',kind:'def',value:250};
- return ab.status?{...ab,desc:ab.desc+' '+statusDescription(ab.status)}:ab;
+ const full=ab.status?{...ab,desc:ab.desc+' '+statusDescription(ab.status)}:{...ab};
+ if(!reversed)return full;
+ return {...full,name:'Inversão: '+full.name,desc:'ARCANO INVERTIDO — efeito contrário: '+full.desc,kind:'reversed',originalKind:full.kind};
 }
 function abilityCooldown(ab){
  const cfg=ab.status;
@@ -492,14 +502,54 @@ function tickAbilityCooldowns(side){
  const field=side==='player'?pf:cf;
  field.forEach(c=>{if(!c||!c.abilityCooldown)return;if((c.cooldownSetTurn??-1)<turn){c.abilityCooldown=Math.max(0,c.abilityCooldown-1);c.cooldownSetTurn=turn;if(c.abilityCooldown===0)say(c.name+' recuperou sua habilidade especial.');}});
 }
+
+function useReversedAbility(side,actor,original){
+ const player=side==='player',opponent=player?cf:pf,label=player?'Você':'O Oráculo',v=Math.max(100,Math.round((original.value||300)*.65));
+ const harmLP=n=>{if(player)plp=Math.max(1,plp-n);else clp=Math.max(1,clp-n)};
+ const boostOpp=(field,n)=>opponent.filter(c=>c&&!c.down).forEach(c=>c[field]+=n);
+ const weakenSelf=(field,n)=>{actor[field]=Math.max(100,actor[field]-n)};
+ switch(original.kind){
+  case 'atk':case 'risk':case 'coinRisk':weakenSelf('atk',v);say('☾ '+actor.name+' está INVERTIDO: o poder virou fraqueza e perdeu '+v+' ATQ.');break;
+  case 'def':weakenSelf('def',v);say('☾ '+actor.name+' está INVERTIDO: sua proteção se rompeu e perdeu '+v+' DEF.');break;
+  case 'buffBoth':weakenSelf('atk',v);weakenSelf('def',v);say('☾ '+actor.name+' está INVERTIDO: perdeu '+v+' ATQ e DEF.');break;
+  case 'damage':case 'damageDraw':case 'damageWeaken':case 'collapse':case 'wave':
+   harmLP(v);say('☾ '+actor.name+' está INVERTIDO: '+v+' de dano voltou contra seu próprio lado.');
+   if(original.kind==='collapse')boostOpp('def',Math.floor(v/2));
+   if(original.kind==='wave'||original.kind==='damageWeaken')boostOpp('atk',Math.floor(v/2));
+   break;
+  case 'heal':case 'healDraw':case 'healShield':case 'empress':case 'rebirth':
+   harmLP(Math.floor(v*.75));say('☾ '+actor.name+' está INVERTIDO: a restauração falhou e causou '+Math.floor(v*.75)+' de dano ao próprio lado.');
+   if(original.kind==='healShield'||original.kind==='empress')pf.filter(Boolean).forEach(c=>{if(player)c.def=Math.max(100,c.def-v);}); 
+   break;
+  case 'drain':
+   harmLP(v);if(player)clp=Math.min(8000,clp+Math.floor(v/2));else plp=Math.min(8000,plp+Math.floor(v/2));
+   say('☾ '+actor.name+' está INVERTIDO: a drenagem se voltou contra si e fortaleceu o adversário.');break;
+  case 'weaken':case 'weakenArmor':case 'sound':
+   if(original.kind==='weakenArmor'){boostOpp('atk',Math.floor(v/2));boostOpp('def',Math.floor(v/3));}
+   else boostOpp('atk',v);
+   say('☾ '+actor.name+' está INVERTIDO: em vez de enfraquecer, fortaleceu o adversário.');break;
+  case 'drawBoost':
+   weakenSelf('atk',v);const grip=player?hand:enemyHand;if(grip.length){const lost=grip.pop();say('O poder invertido descartou '+lost.name+'.');}
+   say('☾ '+actor.name+' está INVERTIDO: perdeu '+v+' ATQ e uma carta.');break;
+  case 'draw':
+   harmLP(Math.floor(v/2));say('☾ '+actor.name+' está INVERTIDO: a compra falhou e drenou energia vital.');break;
+  default:
+   weakenSelf('atk',v);weakenSelf('def',Math.floor(v/2));say('☾ '+actor.name+' está INVERTIDO: seus atributos foram reduzidos.');
+ }
+ if(original.status){const cfg=original.status;const targets=opponent.filter(c=>c&&!c.down).slice(0,cfg.targets||1);targets.forEach(c=>{if(cfg.atk)c.atk+=Math.floor(cfg.atk*.6);if(cfg.def)c.def+=Math.floor(cfg.def*.6);c.statuses=(c.statuses||[]).filter(st=>st.turns>0);});if(targets.length)say('O efeito '+cfg.name+' também foi invertido: os alvos receberam força em vez de penalidades.');}
+ grantEntityXP(actor,25,'poder invertido');if(player)addCombat('skill',1,actor.name);
+ combatMotion(player?'stagePlayer':'stageEnemy',player?'stageEnemy':'stagePlayer',actor.name,'Poder invertido','skill');
+}
+
 function useAbility(side,index){
  if(ended)return false;
  const own=side==='player'?pf:cf,opponent=side==='player'?cf:pf,actor=own[index];
  if(!actor||actor.down||(actor.abilityCooldown||0)>0)return false;
- const ab=abilityFor(actor.name),player=side==='player';
+ const original=abilities[actor.name]||{name:'Instinto de Sobrevivência',desc:'Recebe +250 DEF.',kind:'def',value:250};const player=side==='player';const ab=abilityFor(actor.name,!!actor.reversed);
  if(isSilenced(actor)){say(actor.name+' está sob silêncio e não pode ativar habilidades.');return false;}
  if(ab.kind==='coinRisk'&&player&&Number(localStorage.getItem('arcanum_coins')||1000)<300){say('Moedas insuficientes para o pacto de Mammon.');return false;}
- actor.abilityCooldown=abilityCooldown(ab);actor.cooldownSetTurn=turn;
+ actor.abilityCooldown=abilityCooldown(original);actor.cooldownSetTurn=turn;
+ if(actor.reversed){useReversedAbility(side,actor,original);finish();render();return true;}
  const label=player?'Você':'O Oráculo';
  const drawExtra=()=>{const pile=player?deck:enemyDeck,grip=player?hand:enemyHand;if(pile.length){grip.push(pile.pop());say(label+' comprou uma carta.');}};
  if(ab.kind==='drawBoost'){actor.atk+=ab.value;drawExtra();say(label+' usou '+ab.name+': ATQ +'+ab.value+'.');}
@@ -550,7 +600,7 @@ function renderTeamPicks(){const list=source[chosen]||[];if(!selectedTeam.length
 
 let chosen='Arcanos Maiores',deck=[],enemyDeck=[],hand=[],enemyHand=[],pf=[null,null,null],cf=[null,null,null],selected=-1,plp=8000,clp=8000,turn=1,drew=false,ended=false;
 const el=id=>document.getElementById(id);
-function makeDeck(name){const rows=source[name],average=rows.reduce((sum,x)=>sum+(+x[3])+(+x[4]),0)/rows.length,target=3300,scale=target/average;return Array.from({length:22},(_,i)=>{let x=rows[i%rows.length];return applyArtifacts({name:x[0],type:x[1],desc:x[2],atk:Math.round(+x[3]*scale),def:Math.round(+x[4]*scale),down:false,attacked:false})}).sort(()=>Math.random()-.5)}
+function makeDeck(name){const rows=source[name],average=rows.reduce((sum,x)=>sum+(+x[3])+(+x[4]),0)/rows.length,target=3300,scale=target/average;return Array.from({length:22},(_,i)=>{let x=rows[i%rows.length];const reversed=name==='Arcanos Maiores'&&Math.random()<.25;return applyArtifacts({name:x[0],type:x[1],desc:x[2],atk:Math.round(+x[3]*scale),def:Math.round(+x[4]*scale),down:false,attacked:false,reversed})}).sort(()=>Math.random()-.5)}
 function say(t){el('log').innerHTML+='<div>› '+t+'</div>';el('log').scrollTop=el('log').scrollHeight;const plain=String(t).replace(/<[^>]*>/g,'').slice(0,100);const kind=/defendeu|defesa|bloque|repelid/i.test(plain)?'guard':/artefato|instrumento|relíquia|lira|abebé|manto|astrolábio|selo/i.test(plain)?'relic':/atac|golpe|dano|destruiu|rompeu/i.test(plain)?'hit':'';pushCombatFeed(plain,kind)}
 function artId(name){return ({'O Mago':'o-mago','A Imperatriz':'imperatriz','A Torre':'torre','A Sacerdotisa':'sacerdotisa','A Força':'forca','A Lua':'lua','Belial':'belial','Astaroth':'astaroth','Lilith':'lilith','Abaddon':'abaddon','Baal':'baal','Mammon':'mammon','Sekhmet':'sekhmet','Ísis':'isis','Hécate':'hecate','Atena':'atena','Kali':'kali','Perséfone':'persefone'})[name]||'o-mago'}
 function portrait(name){
@@ -579,8 +629,8 @@ function portrait(name){
  return '<div class="portrait-frame"><img class="portrait" src="data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg)+'" alt="'+desc+'" loading="lazy"></div>';
 }
 function rarity(type,name){return name==='Lilith'||name==='Sekhmet'||name==='A Imperatriz'||name==='Hécate'?'LENDÁRIA':type==='Demônio'?'ÉPICA':type==='Deusa'?'RARA':'ARCANA'}
-function card(c,down){return down?'<div class="card card-back"><div class="card-back-sigil">✦</div><b>ARCANUM</b><small>Entidade selada</small><em>Identidade oculta</em><span class="card-back-mark">✧</span></div>':'<div class="card '+(c.type==='Demônio'?'demonio':c.type==='Deusa'?'deusa':'arcano')+'"><div class="card-topline"><small>'+c.type+'</small><span>✦ ARCANUM</span></div><div class="card-art-frame">'+portrait(c.name)+'<span class="card-art-corner">✧</span></div><b>'+c.name+'</b><span class="rarity">'+rarity(c.type,c.name)+'</span><small class="card-lore">'+c.desc+'</small><div class="card-power"><small>✧ PODER EXCLUSIVO</small><strong>'+abilityFor(c.name).name+'</strong><small class="power-desc">'+abilityFor(c.name).desc+'</small></div><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
-function fighter(c,index){if(c.down)return '<div class="card"><b>ARCANUM</b><small>Entidade em defesa</small><em>Vire a carta para revelar</em></div>';let sig=c.type==='Deusa'?'☼':c.type==='Demônio'?'♆':'✦',cd=c.abilityCooldown||0;return '<div class="fighter '+(activeFighter===index?'selected-fighter':'')+'" data-player-fighter="'+index+'">'+portrait(c.name)+'<span class="sigil">'+sig+'</span><strong>'+c.name+'</strong><small>'+c.type+' · '+abilityFor(c.name).name+(cd?' · recarga '+cd+'T':' · poder disponível')+statusLabel(c)+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
+function card(c,down){if(down)return '<div class="card card-back"><div class="card-back-sigil">✦</div><b>ARCANUM</b><small>Entidade selada</small><em>Identidade oculta</em><span class="card-back-mark">✧</span></div>';const ab=abilityFor(c.name,!!c.reversed);return '<div class="card '+(c.type==='Demônio'?'demonio':c.type==='Deusa'?'deusa':'arcano')+(c.reversed?' card-reversed':'')+'"><div class="card-topline"><small>'+c.type+'</small><span>✦ ARCANUM</span></div><div class="card-art-frame">'+portrait(c.name)+'<span class="card-art-corner">✧</span></div><b>'+c.name+'</b>'+(c.reversed?'<span class="reversed-mark">↧ ARCANO INVERTIDO</span>':'')+'<span class="rarity">'+rarity(c.type,c.name)+'</span><small class="card-lore">'+c.desc+'</small><div class="card-power"><small>✧ PODER EXCLUSIVO</small><strong>'+ab.name+'</strong><small class="power-desc">'+ab.desc+'</small></div><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
+function fighter(c,index){if(c.down)return '<div class="card"><b>ARCANUM</b><small>Entidade em defesa</small><em>Vire a carta para revelar</em></div>';let sig=c.type==='Deusa'?'☼':c.type==='Demônio'?'♆':'✦',cd=c.abilityCooldown||0;return '<div class="fighter '+(activeFighter===index?'selected-fighter':'')+'" data-player-fighter="'+index+'">'+portrait(c.name)+'<span class="sigil">'+sig+'</span><strong>'+c.name+'</strong><small>'+c.type+' · '+abilityFor(c.name,!!c.reversed).name+(cd?' · recarga '+cd+'T':' · poder disponível')+statusLabel(c)+'</small><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
 function statusLabel(c){
  const live=(c.statuses||[]).filter(x=>x.turns>0);
  const icons={inebriate:'◉',charm:'♡',stun:'ϟ',bind:'⛓',freeze:'❄',sleep:'☾',root:'♧',confuse:'〰',blind:'◌',slow:'⌛',fear:'!',silence:'⊘',poison:'☠',burn:'♨',expose:'⚔',curse:'✧',mark:'◎',weaken:'↓'};
@@ -611,9 +661,9 @@ function combatMotion(attackerId,targetId,attackerName,moveName,kind='attack'){
 function paintArenaStage(){
  const unit=(c,side,life)=>{
   if(!c)return '<div class="stage-empty">Nenhuma entidade invocada</div><b>'+(side==='enemy'?'ORÁCULO':'DUELISTA')+'</b><small>'+life+' LP</small>';
-  const power=abilityFor(c.name),portraitSvg=portrait(c.name);
+  const power=abilityFor(c.name,!!c.reversed),portraitSvg=c.reversed?'<div class="reversed-portrait">'+portrait(c.name)+'</div>':portrait(c.name);
   const effects=(c.statuses||[]).filter(st=>st.turns>0).map(st=>st.name+' · '+st.turns+'T').join(' / ');
-  return '<div class="holo-projection"><div class="holo-rings"></div><div class="holo-art">'+portraitSvg+'</div><span class="holo-tag">PROJEÇÃO ARCANA</span></div><b>'+c.name+'</b><small class="holo-title">'+power.name+'</small><small class="holo-lore">'+c.desc+'</small>'+evolutionMarkup(c)+equippedRelicMarkup(c)+'<small>⚔ '+c.atk+' ATQ · 🛡 '+c.def+' DEF</small><small>'+ (effects||'Entidade materializada') +'</small><div class="stage-vitals"><i style="width:'+Math.max(4,Math.min(100,(c.def/Math.max(1,c.def+c.atk))*100))+'%"></i></div>';
+  return '<div class="holo-projection '+(c.reversed?'reversed-stage':'')+'"><div class="holo-rings"></div><div class="holo-art">'+portraitSvg+'</div><span class="holo-tag">'+(c.reversed?'↧ ARCANO INVERTIDO':'PROJEÇÃO ARCANA')+'</span></div><b>'+c.name+'</b>'+(c.reversed?'<small class="reversed-warning">☾ PODERES INVERTIDOS</small>':'')+'<small class="holo-title">'+power.name+'</small><small class="holo-lore">'+c.desc+'</small>'+evolutionMarkup(c)+equippedRelicMarkup(c)+'<small>⚔ '+c.atk+' ATQ · 🛡 '+c.def+' DEF</small><small>'+ (effects||'Entidade materializada') +'</small><div class="stage-vitals"><i style="width:'+Math.max(4,Math.min(100,(c.def/Math.max(1,c.def+c.atk))*100))+'%"></i></div>';
  };
  const enemy=cf.find(c=>c&&!c.down)||cf.find(Boolean),player=(activeFighter>=0&&pf[activeFighter])?pf[activeFighter]:pf.find(c=>c&&!c.down)||pf.find(Boolean);
  el('stageEnemy').innerHTML=unit(enemy,'enemy',clp);
@@ -624,7 +674,7 @@ function paintArenaStage(){
  else if(enemy)status.innerHTML='O Oráculo revelou <strong>'+enemy.name+'</strong> · '+abilityFor(enemy.name).desc;
  else status.textContent='O coliseu aguarda a primeira invocação. Escolha uma carta e entre na batalha.';
 }
-function render(){paintArenaStage();el('deckName').textContent=chosen;el('turn').textContent=turn;el('plp').textContent=plp+' LP';el('clp').textContent=clp+' LP';el('pfield').innerHTML=pf.map((x,i)=>'<div class="slot">'+(x?fighter(x,i):'<small class="hint">Zona livre</small>')+'</div>').join('');el('pfield').querySelectorAll('[data-player-fighter]').forEach(b=>b.onclick=()=>{activeFighter=Number(b.dataset.playerFighter);el('hint').textContent=pf[activeFighter].name+' — '+abilityFor(pf[activeFighter].name).desc;render()});el('cfield').innerHTML=cf.map(x=>'<div class="slot">'+(x?fighter(x):'<small class="hint">Zona livre</small>')+'</div>').join('');el('hand').innerHTML=hand.map((x,i)=>'<button class="'+(i===selected?'sel':'')+'" data-i="'+i+'">'+card(x,false)+'</button>').join('');el('hand').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;el('hint').textContent=hand[selected].name+' — '+hand[selected].desc;render()});el('draw').disabled=drew||ended||!deck.length;el('summon').disabled=selected<0||ended||playerSummonedThisTurn||!pf.includes(null);el('set').disabled=selected<0||ended||playerSummonedThisTurn||!pf.includes(null);el('attack').disabled=ended||!pf.some(x=>x&&!x.down&&!x.attacked&&!isControlled(x));el('skillBtn').disabled=ended||activeFighter<0||!pf[activeFighter]||pf[activeFighter].down||(pf[activeFighter].abilityCooldown||0)>0||isSilenced(pf[activeFighter]);if(activeFighter>=0&&pf[activeFighter]){const cd=pf[activeFighter].abilityCooldown||0;el('skillBtn').textContent=cd?'✧ Poder em recarga ('+cd+' turnos)':'✧ Usar habilidade';}else el('skillBtn').textContent='✧ Usar habilidade';const relicFighter=activeFighter>=0?pf[activeFighter]:null;el('artifactBtn').disabled=ended||!relicFighter||!relicFighter.artifact||relicFighter.artifactUsed;el('artifactBtn').textContent=relicFighter&&relicFighter.artifactUsed?'◈ Artefato utilizado':'◈ Ativar artefato';renderOpponentIntel();}
+function render(){paintArenaStage();el('deckName').textContent=chosen;el('turn').textContent=turn;el('plp').textContent=plp+' LP';el('clp').textContent=clp+' LP';el('pfield').innerHTML=pf.map((x,i)=>'<div class="slot">'+(x?fighter(x,i):'<small class="hint">Zona livre</small>')+'</div>').join('');el('pfield').querySelectorAll('[data-player-fighter]').forEach(b=>b.onclick=()=>{activeFighter=Number(b.dataset.playerFighter);el('hint').textContent=pf[activeFighter].name+' — '+abilityFor(pf[activeFighter].name,!!pf[activeFighter].reversed).desc;render()});el('cfield').innerHTML=cf.map(x=>'<div class="slot">'+(x?fighter(x):'<small class="hint">Zona livre</small>')+'</div>').join('');el('hand').innerHTML=hand.map((x,i)=>'<button class="'+(i===selected?'sel':'')+'" data-i="'+i+'">'+card(x,false)+'</button>').join('');el('hand').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;el('hint').textContent=hand[selected].name+' — '+hand[selected].desc;render()});el('draw').disabled=drew||ended||!deck.length;el('summon').disabled=selected<0||ended||playerSummonedThisTurn||!pf.includes(null);el('set').disabled=selected<0||ended||playerSummonedThisTurn||!pf.includes(null);el('attack').disabled=ended||!pf.some(x=>x&&!x.down&&!x.attacked&&!isControlled(x));el('skillBtn').disabled=ended||activeFighter<0||!pf[activeFighter]||pf[activeFighter].down||(pf[activeFighter].abilityCooldown||0)>0||isSilenced(pf[activeFighter]);if(activeFighter>=0&&pf[activeFighter]){const cd=pf[activeFighter].abilityCooldown||0;el('skillBtn').textContent=cd?'✧ Poder em recarga ('+cd+' turnos)':'✧ Usar habilidade';}else el('skillBtn').textContent='✧ Usar habilidade';const relicFighter=activeFighter>=0?pf[activeFighter]:null;el('artifactBtn').disabled=ended||!relicFighter||!relicFighter.artifact||relicFighter.artifactUsed;el('artifactBtn').textContent=relicFighter&&relicFighter.artifactUsed?'◈ Artefato utilizado':'◈ Ativar artefato';renderOpponentIntel();}
 function finish(){if(plp<=0||clp<=0){if(ended)return;if(Date.now()-matchStartedAt<MIN_MATCH_MS){el('matchClockStatus').textContent='Uma condição decisiva ocorreu, mas a partida permanece aberta até completar 5 minutos.';return;}ended=true;lastResult=clp<=0?'win':'loss';saveCombat();if(lastResult==='win'){pf.filter(Boolean).forEach(c=>{const e=evolutionOf(c.name);e.wins++;saveEvolution(c.name,e);grantEntityXP(c,100,'vitória na arena')})}let w=Number(localStorage.getItem('arcanum_wins')||0),l=Number(localStorage.getItem('arcanum_losses')||0);if(clp<=0){w++;localStorage.setItem('arcanum_wins',w);const payout=Math.floor((window.arcanumCurrentBet||500)*2*.95);setCoins(coins()+payout);say('Vitória! Você venceu e recebeu '+payout+' moedas do pote (taxa de 5%).');}else{l++;localStorage.setItem('arcanum_losses',l);say('Você perdeu o duelo e a aposta foi perdida.');}setCoins(coins());updateHome();if(onlineUser)syncOnlineProfile();el('matchResultTitle').textContent=lastResult==='win'?'Vitória na arena!':'Derrota na arena';el('matchResultText').textContent='Duração total: '+formatMatchTime(Date.now()-matchStartedAt)+'.';el('matchResult').classList.remove('hidden');}}
 function start(){if(selectedTeam.length!==3){alert('Escolha exatamente 3 entidades para sua equipe.');return;}const wager=Math.floor(Number(el('betAmount').value));if(!Number.isFinite(wager)||wager<500||wager>coins()){alert('A aposta mínima é 500 moedas e não pode ultrapassar seu saldo.');return;}localStorage.setItem('arcanum_coins',String(coins()-wager));window.arcanumCurrentBet=wager;setCoins(coins());activeFighter=-1;opponentPowerPrevious=null;opponentPowerDelta=0;opponentIntelOpen=false;matchStartedAt=Date.now();playerSummonedThisTurn=false;if(matchClockHandle)clearInterval(matchClockHandle);matchClockHandle=setInterval(updateMatchClock,1000);battleStats={attack:0,skill:0,healing:0,defense:0,impact:{}};combatFeedItems=[];const feed=el('combatFeed');if(feed)feed.innerHTML='';deck=makeDeck(chosen);const opening=selectedTeam.map(n=>{const i=deck.findIndex(c=>c.name===n);return i>=0?deck.splice(i,1)[0]:null}).filter(Boolean);opponentDeckName=Object.keys(source).filter(x=>x!==chosen)[Math.floor(Math.random()*2)];enemyDeck=makeDeck(opponentDeckName);hand=[...opening,...deck.splice(0,Math.max(0,5-opening.length))];enemyHand=enemyDeck.splice(0,5);pf=[null,null,null];cf=[null,null,null];selected=-1;plp=clp=8000;turn=1;drew=false;ended=false;el('setup').classList.add('hidden');el('game').classList.remove('hidden');el('log').innerHTML='';el('matchResult').classList.add('hidden');el('matchClock').textContent='00:00:00';say('Duelo iniciado. Duração mínima de teste: '+Math.ceil(MIN_MATCH_MS/60000)+' minutos.');updateOpponentInfo();updateMatchClock();render()}
 el('decks').innerHTML=Object.keys(source).map((n,i)=>{let tier=currentTier(Number(localStorage.getItem('arcanum_wins')||0));let symbols=['☼','♆','✧'];let copy=['Destino, arquétipos e transformação. Controle o campo e mude o curso do duelo.','Poder bruto, maldições e pressão ofensiva. Vença impondo medo e ritmo.','Magia, proteção e restauração. Resista, controle e vire o combate.'];return '<button class="deck rank-'+tier+' '+(n===chosen?'sel':'')+'" data-name="'+n+'"><div class="deck-art">'+symbols[i]+'</div><div class="deck-copy"><strong>'+n+'</strong><span class="deck-desc">'+copy[i]+'</span><div class="deck-meta"><span class="badge">22 cartas</span><span class="badge">'+['CONTROLE','ATAQUE','SUPORTE'][i]+'</span></div><span class="deck-crest">✦ SELO '+tierLabel(tier)+' · GRIMÓRIO '+tierLabel(tier)+'</span></div></button>'}).join('');
