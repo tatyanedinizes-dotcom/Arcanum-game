@@ -1,4 +1,4 @@
-name: ARCANUM browser smoke test
+name: ARCANUM modular browser validation
 
 on:
   push:
