@@ -185,30 +185,30 @@ jobs:
               }
 
               // Module 3: tap and drag the summoned card between attack and defense zones; all seats must see the same position.
-              await clients[0].page.locator('#hBoard .hseat:first-child [data-position="defense"]').waitFor({ state: 'visible', timeout: 15000 });
-              await clients[0].page.locator('#hBoard .hseat:first-child [data-position="defense"]').tap();
+              await clients[0].page.locator('#hBoard .hseat:first-of-type [data-position="defense"]').waitFor({ state: 'visible', timeout: 15000 });
+              await clients[0].page.locator('#hBoard .hseat:first-of-type [data-position="defense"]').tap();
               for (let n = 0; n < 4; n++) {
                 await clients[n].page.waitForFunction(() => window.ArcanumOnline?.room?.game_state?.players?.[0]?.position === 'defense', { timeout: 15000 });
               }
               const defenseBoard = await clients[0].page.evaluate(() => ({
                 button: document.getElementById('hPosition')?.textContent,
-                cardInDefense: !!document.querySelector('#hBoard .hseat:first-child .hzone:nth-child(2) .hboard-card.defense')
+                cardInDefense: !!document.querySelector('#hBoard .hseat:first-of-type .hzone:nth-child(2) .hboard-card.defense')
               }));
               if (!defenseBoard.cardInDefense || !/defesa/i.test(defenseBoard.button || '')) fail('Módulo 3: toque não moveu a carta para defesa', defenseBoard);
 
-              await clients[0].page.locator('#hBoard .hseat:first-child [data-position="attack"]').tap();
+              await clients[0].page.locator('#hBoard .hseat:first-of-type [data-position="attack"]').tap();
               for (let n = 0; n < 4; n++) {
                 await clients[n].page.waitForFunction(() => window.ArcanumOnline?.room?.game_state?.players?.[0]?.position === 'attack', { timeout: 15000 });
               }
-              await clients[0].page.locator('#hBoard .hseat:first-child .hboard-card.attack').dragTo(clients[0].page.locator('#hBoard .hseat:first-child [data-position="defense"]'));
+              await clients[0].page.locator('#hBoard .hseat:first-of-type .hboard-card.attack').dragTo(clients[0].page.locator('#hBoard .hseat:first-of-type [data-position="defense"]'));
               for (let n = 0; n < 4; n++) {
                 await clients[n].page.waitForFunction(() => window.ArcanumOnline?.room?.game_state?.players?.[0]?.position === 'defense', { timeout: 15000 });
               }
-              await clients[0].page.locator('#hBoard .hseat:first-child [data-position="attack"]').tap();
+              await clients[0].page.locator('#hBoard .hseat:first-of-type [data-position="attack"]').tap();
               for (let n = 0; n < 4; n++) {
                 await clients[n].page.waitForFunction(() => window.ArcanumOnline?.room?.game_state?.players?.[0]?.position === 'attack', { timeout: 15000 });
               }
-              const attackBoard = await clients[0].page.evaluate(() => !!document.querySelector('#hBoard .hseat:first-child .hzone:first-child .hboard-card.attack'));
+              const attackBoard = await clients[0].page.evaluate(() => !!document.querySelector('#hBoard .hseat:first-of-type .hzone:first-child .hboard-card.attack'));
               if (!attackBoard) fail('Módulo 3: toque/arrasto não moveu a carta de volta para ataque', attackBoard);
               console.log('MÓDULO 3 PASSOU: toque e arrasto moveram a carta entre ataque e defesa, sincronizada nos quatro clientes.');
 
