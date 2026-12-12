@@ -799,9 +799,16 @@ function renderFriendCards(){
  };
 }
 function initFriendLoadout(){
- // A escalação é por partida: não bloqueia a escolha do próximo jogo com cartas antigas.
- friendSelected=[];
- try{localStorage.removeItem('arcanum_friend_selection');}catch(e){}
+ // Reabrir a preparação não pode apagar a equipe já escolhida.
+ // A escalação é restaurada localmente e continua editável até o jogador alterá-la.
+ try{
+  const saved=JSON.parse(localStorage.getItem('arcanum_friend_selection')||'[]');
+  if(Array.isArray(saved)){
+   const valid=new Set();
+   Object.keys(source).forEach(deckName=>(source[deckName]||[]).forEach(c=>valid.add(friendCardKey(deckName,c[0]))));
+   friendSelected=saved.map(c=>friendCardKey(c.deck,c.name)).filter(key=>valid.has(key)).slice(0,3);
+  }
+ }catch(e){friendSelected=[];}
  const search=el('friendCatalogSearch');if(search){search.value=friendSearch;search.oninput=()=>{friendSearch=search.value.trim();renderFriendCards();};}
  document.querySelectorAll('[data-friend-deck]').forEach(b=>b.onclick=()=>{
   friendDeckFilter=b.dataset.friendDeck;
