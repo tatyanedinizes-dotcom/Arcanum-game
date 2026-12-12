@@ -682,6 +682,7 @@ function saveFriendSelection(){
  el('friendTeamCounter').textContent=friendSelected.length+' de 3 selecionadas';
  el('friendArenaBtn').disabled=!ready;
  el('friendArenaHint').textContent=ready?'Equipe pronta! Entre na sala 2×2 e convide mais três jogadores.':'Selecione '+(3-friendSelected.length)+' entidade(s) para continuar.';
+ window.dispatchEvent(new Event('arcanum-loadout-updated'));
 }
 function renderFriendCards(){
  const decks=friendDeckFilter==='all'?Object.keys(source):[friendDeckFilter];
@@ -1394,6 +1395,7 @@ initOnline();
   const {error}=await client().from('arcanum_room_events').insert({room_id:roomId,player_id:currentUser.id,event_type:'presence',payload:{kind:'loadout',username:$('nameInput')?.value||'Duelista',cards}});
   if(error)status('Sala aberta, mas não foi possível enviar sua escalação: '+error.message);else status('Escalação enviada! Código '+roomCode+' pronto para compartilhar.');
  }
+ window.addEventListener('arcanum-loadout-updated',()=>{if(roomId&&currentUser&&(window.arcanumFriendSelection||[]).length===3)publishLoadout();});
  $('arcOnlineCreate').onclick=async()=>{
   const user=await auth();if(!user)return;const sb=client();
   $('arcOnlineCreate').disabled=true;
