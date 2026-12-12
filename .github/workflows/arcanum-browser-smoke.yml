@@ -266,7 +266,7 @@ jobs:
                 };
               });
               if (!arenaVisibility.cardVisible) fail('Módulo 7 UI: carta do campo não está visível após sincronização', arenaVisibility);
-              // Verify the actual new arena UI: tap an individual entity, move only that entity, and tap the destination lane.
+              // Verify touch selection updates the card in place (without replacing/detaching it), then moves only that entity.
               await clients[0].page.locator('#arcOnlineBattle .arc-duel-player.is-you [data-mp-entity="0"]').tap();
               await clients[0].page.locator('#arcOnlineBattle .arc-duel-player.is-you [data-mp-position="defense"]').tap();
               for (let n = 0; n < 4; n++) {
