@@ -35,7 +35,8 @@ jobs:
               const reason = req.failure()?.errorText || '';
               const optionalImage = req.resourceType() === 'image' && /ERR_NAME_NOT_RESOLVED|ERR_CONNECTION|ERR_TIMED_OUT/.test(reason);
               const supabaseCdnFallback = req.resourceType() === 'script' && req.url().includes('cdn.jsdelivr.net/npm/@supabase/supabase-js');
-              if (optionalImage || supabaseCdnFallback) {
+              const optionalThreeFallback = req.url().includes('cdn.jsdelivr.net/npm/three@') && req.url().includes('/build/three.module.js');
+              if (optionalImage || supabaseCdnFallback || optionalThreeFallback) {
                 optionalExternalFailures.push(req.url());
                 console.log('RECURSO EXTERNO COM FALLBACK: ' + req.url() + ' ' + reason);
               } else {
