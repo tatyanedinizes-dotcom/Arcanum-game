@@ -1343,9 +1343,23 @@ initOnline();
  const client=()=>window.arcanumSupabase||null;
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function auth(){
-  const sb=client();if(!sb){status('A conexão Supabase não carregou. Atualize a página.');return null;}
-  const {data,error}=await sb.auth.getUser();if(error||!data.user){status('Entre na sua conta ARCANUM antes de criar ou entrar numa sala.');return null;}
-  currentUser=data.user;return data.user;
+  const sb=client();
+  if(!sb){status('ERRO DE CONEXÃO: o Supabase não foi inicializado. Recarregue o Arcanum.');return null;}
+  try{
+   const {data,error}=await sb.auth.getSession();
+   if(error)throw error;
+   const user=data?.session?.user;
+   if(!user){
+    status('LOGIN NECESSÁRIO: entre na sua conta no painel Conta ARCANUM acima e depois toque novamente em Criar sala 2×2.');
+    $('onlineEmail')?.closest('.panel')?.scrollIntoView({behavior:'smooth',block:'center'});
+    $('onlineEmail')?.focus({preventScroll:true});
+    return null;
+   }
+   currentUser=user;return user;
+  }catch(e){
+   status('ERRO AO VERIFICAR LOGIN: '+(e?.message||String(e))+' · Tente sair e entrar novamente na conta.');
+   return null;
+  }
  }
  function showLobby(v){$('arcOnlineLobby').classList.toggle('hidden',!v);}
  window.ArcanumOnline={
@@ -1410,9 +1424,10 @@ initOnline();
    const sb=client();if(!sb)throw new Error('Supabase não foi inicializado. Recarregue a página.');
    status('Conta conectada. Criando sua sala…');
    const {data,error}=await sb.rpc('arcanum_create_room',{p_display_name:$('nameInput')?.value||'Duelista'});
-   if(error)throw error;
-   if(!data||(Array.isArray(data)&&!data.length))throw new Error('O servidor não devolveu os dados da sala.');
-   await openRoom(data);status('Sala criada! Código: '+roomCode+'. Convide seus três amigos.');
+   if(error)throw new Error('O servidor recusou a criação ('+(error.code||'sem código')+'): '+error.message+(error.hint?' · '+error.hint:'')+(error.details?' · '+error.details:''));
+   const row=Array.isArray(data)?data[0]:data;
+   if(!row?.room_id||!row?.room_code)throw new Error('A função arcanum_create_room respondeu sem room_id/room_code. Verifique se setup-complete.sql foi executado no projeto Supabase correto.');
+   await openRoom(row);status('SALA CRIADA! Código: '+roomCode+'. Convide seus três amigos.');
   }catch(e){console.error('ARCANUM create room:',e);status('ERRO AO CRIAR SALA: '+(e?.message||String(e)));}
   finally{button.disabled=false;}
  };
