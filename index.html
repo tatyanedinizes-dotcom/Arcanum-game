@@ -1397,9 +1397,11 @@ initOnline();
     if(p.active)throw new Error('Sua entidade já está invocada.');
     const card=p.deck[Number(payload.cardIndex)];if(!card)throw new Error('Carta inválida.');
     p.active={...card};battleLog(gs,p.name+' invocou '+card.name+' ('+card.atk+' ATQ / '+card.def+' DEF).');
-   }else if(type==='set_position'){\n    if(!p.active)throw new Error('Invoque uma entidade primeiro.');
+   }else if(type==='set_position'){
+    if(!p.active)throw new Error('Invoque uma entidade primeiro.');
     if(payload.position!=='attack'&&payload.position!=='defense')throw new Error('Posição inválida.');
-    p.position=payload.position;battleLog(gs,p.active.name+' mudou para '+(p.position==='attack'?'posição de ataque':'posição de defesa')+'.');\n   }else if(type==='guard'){
+    p.position=payload.position;battleLog(gs,p.active.name+' mudou para '+(p.position==='attack'?'posição de ataque':'posição de defesa')+'.');
+   }else if(type==='guard'){
     p.guard=true;const ally=seat===1?2:seat===2?1:seat===3?4:3;gs.players[ally-1].guard=true;battleLog(gs,p.name+' ergueu uma proteção para si e para sua dupla.');
    }else if(type==='attack'||type==='skill'){
     if(!p.active)throw new Error('Invoque uma entidade antes de atacar.');
