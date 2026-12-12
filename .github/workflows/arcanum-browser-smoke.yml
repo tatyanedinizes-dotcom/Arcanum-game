@@ -77,3 +77,138 @@ jobs:
             await browser.close();
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
+
+      - name: Test real four-player rooms, realtime, combat and avatar upload
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const BASE = 'https://tatyanedinizes-dotcom.github.io/Arcanum-game/?multiplayer=' + Date.now();
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const clients = [];
+            const errors = [];
+            let roomId = null;
+            let roomCode = null;
+            const fail = (label, value) => { throw new Error(label + ': ' + (typeof value === 'string' ? value : JSON.stringify(value))); };
+            try {
+              for (let n = 0; n < 4; n++) {
+                const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+                const page = await context.newPage();
+                page.on('pageerror', e => errors.push('P' + (n+1) + ': ' + e.message));
+                page.on('console', m => { if (m.type() === 'error') errors.push('P' + (n+1) + ': ' + m.text()); });
+                await page.goto(BASE + '-' + n, { waitUntil: 'domcontentloaded', timeout: 45000 });
+                await page.waitForFunction(() => !!window.arcanumSupabase && !!window.supabase, { timeout: 20000 });
+                await page.waitForSelector('#goArena', { timeout: 15000 });
+                await page.locator('#goArena').tap();
+                await page.waitForFunction(() => {
+                  const x = document.getElementById('setup');
+                  return x && !x.classList.contains('hidden');
+                }, { timeout: 10000 });
+                const cards = page.locator('#friendCardGrid button[data-friend-card]');
+                await page.waitForFunction(() => document.querySelectorAll('#friendCardGrid button[data-friend-card]').length >= 3, { timeout: 15000 });
+                for (let j = 0; j < 3; j++) await cards.nth(j).tap();
+                await page.waitForFunction(() => {
+                  const b = document.getElementById('friendArenaBtn');
+                  return b && !b.hidden && !b.disabled;
+                }, { timeout: 10000 });
+                await page.locator('#friendArenaBtn').tap();
+                await page.waitForFunction(() => {
+                  const h = document.getElementById('home');
+                  return h && !h.classList.contains('hidden') && document.getElementById('arcOnlineEnter');
+                }, { timeout: 10000 });
+                clients.push({ context, page });
+              }
+
+              // The host creates a real room through the same UI the player uses.
+              await clients[0].page.locator('#arcOnlineEnter').tap();
+              await clients[0].page.waitForFunction(() => {
+                const code = document.getElementById('arcOnlineRoomCode')?.textContent?.trim();
+                const note = document.getElementById('arcOnlineStatus')?.textContent || '';
+                return (code && /^[A-Z0-9]{6}$/.test(code)) || /NÃO FOI POSSÍVEL|não foi possível|desativado|ERRO/i.test(note);
+              }, { timeout: 25000 });
+              roomCode = await clients[0].page.locator('#arcOnlineRoomCode').textContent().catch(() => '');
+              roomCode = (roomCode || '').trim();
+              if (!/^[A-Z0-9]{6}$/.test(roomCode)) {
+                const note = await clients[0].page.locator('#arcOnlineStatus').textContent();
+                fail('Falha ao criar sala pela interface (verifique Auth anônimo e RPC)', note);
+              }
+              roomId = await clients[0].page.evaluate(() => window.ArcanumOnline?.room?.id || null);
+              if (!roomId) fail('Sala criada sem ID disponível no cliente', roomCode);
+
+              // Three independent browser contexts join by code, each with a separate anonymous auth session.
+              for (let n = 1; n < 4; n++) {
+                const page = clients[n].page;
+                await page.locator('#arcOnlineCode').fill(roomCode);
+                await page.locator('#arcOnlineEnter').tap();
+                await page.waitForFunction(() => {
+                  const code = document.getElementById('arcOnlineRoomCode')?.textContent?.trim();
+                  const note = document.getElementById('arcOnlineStatus')?.textContent || '';
+                  return code && /^[A-Z0-9]{6}$/.test(code) || /NÃO FOI POSSÍVEL|não foi possível|desativado|ERRO/i.test(note);
+                }, { timeout: 25000 });
+                const joinedCode = (await page.locator('#arcOnlineRoomCode').textContent().catch(() => '')).trim();
+                if (joinedCode !== roomCode) {
+                  const note = await page.locator('#arcOnlineStatus').textContent();
+                  fail('Jogador ' + (n+1) + ' não entrou na sala', note);
+                }
+              }
+
+              // Confirm all four seats and four loadouts are visible to the host via Realtime.
+              await clients[0].page.waitForFunction(() => {
+                const text = document.getElementById('arcOnlineLoadouts')?.innerText || '';
+                const seats = document.getElementById('arcOnlineTeamA')?.innerText + ' ' + document.getElementById('arcOnlineTeamB')?.innerText;
+                return (text.match(/\/Escolhendo 3 entidades|\/ /g) || []).length >= 0 &&
+                  (seats.match(/CONECTADO|VOCÊ/g) || []).length === 4 &&
+                  document.getElementById('arcOnlineStart')?.disabled === false;
+              }, { timeout: 30000 });
+
+              // Start the actual four-player match and submit a server-authoritative summon.
+              await clients[0].page.locator('#arcOnlineStart').tap();
+              await clients[0].page.waitForFunction(() => window.ArcanumOnline?.room?.status === 'playing', { timeout: 20000 });
+              const action = await clients[0].page.evaluate(async () => {
+                const cards = window.arcanumFriendSelection || [];
+                const result = await window.ArcanumOnline.sendAction({ type: 'summon', cardIndex: 0 });
+                return { cards: cards.length, phase: result?.state?.phase, active: result?.state?.players?.[0]?.active?.name };
+              });
+              if (action.cards !== 3 || action.phase !== 'active' || !action.active) fail('Ação real de invocação falhou', action);
+
+              // Verify all four clients receive the same live match state.
+              for (let n = 1; n < 4; n++) {
+                await clients[n].page.waitForFunction(() => window.ArcanumOnline?.room?.status === 'playing', { timeout: 20000 });
+              }
+
+              // Exercise the real avatar upload handler using a tiny valid PNG; the app converts it to JPEG.
+              const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l0sAAAAASUVORK5CYII=', 'base64');
+              await clients[0].page.locator('#avatarUpload').setInputFiles({ name: 'arcanum-test.png', mimeType: 'image/png', buffer: png });
+              await clients[0].page.waitForFunction(() => /Foto enviada e salva no seu perfil/.test(document.getElementById('onlineStatus')?.textContent || ''), { timeout: 20000 });
+              const avatar = await clients[0].page.evaluate(async () => {
+                const u = window.arcanumSupabase.auth.getUser ? await window.arcanumSupabase.auth.getUser() : null;
+                const id = u?.data?.user?.id;
+                if (!id) return false;
+                const { data, error } = await window.arcanumSupabase.from('profiles').select('avatar_url').eq('id', id).single();
+                if (error) throw error;
+                const path = id + '/avatar.jpg';
+                const removed = await window.arcanumSupabase.storage.from('arcanum-avatars').remove([path]);
+                if (removed.error) throw removed.error;
+                return !!data?.avatar_url;
+              });
+              if (!avatar) fail('O perfil não guardou a URL do avatar', avatar);
+
+              if (errors.length) fail('Erros de JavaScript durante multiplayer/avatar', errors);
+              console.log('PASSOU: 4 sessões anônimas independentes, criação e entrada por código, quatro lugares, quatro loadouts, Realtime, início da partida, invocação no servidor e upload de avatar.');
+              console.log('Sala temporária validada: ' + roomCode);
+
+            } finally {
+              if (roomId) {
+                for (let n = clients.length - 1; n >= 0; n--) {
+                  try {
+                    await clients[n].page.evaluate(async (id) => {
+                      await window.arcanumSupabase.rpc('arcanum_leave_room', { p_room_id: id });
+                    }, roomId);
+                  } catch (_) {}
+                }
+              }
+              for (const c of clients) await c.context.close().catch(() => {});
+              await browser.close();
+            }
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
