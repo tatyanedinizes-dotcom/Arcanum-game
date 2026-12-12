@@ -1231,7 +1231,8 @@ function initOnline(){
 function refreshOnlineUI(){
  const guest=!!onlineUser?.is_anonymous;
  el('onlineLogout').classList.toggle('hidden',!onlineUser);
- el('onlineLogin').classList.toggle('hidden',!!onlineUser);
+ el('onlineLogin').classList.toggle('hidden',!!onlineUser&&!guest);
+ el('onlineLogin').textContent=guest?'ENTRAR COM MINHA CONTA':'Entrar';
  // O botão continua disponível depois da confirmação do e-mail para concluir a definição da senha.
  el('onlineSignup').classList.remove('hidden');
  el('onlineSignup').textContent=guest?'SALVAR MEU PERFIL':onlineUser?'DEFINIR / ALTERAR SENHA':'CRIAR CONTA';
