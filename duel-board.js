@@ -77,6 +77,19 @@ body{background:radial-gradient(ellipse at 50% -18%,#38243d 0,#17101e 44%,#09070
 #arcDuelFeed{border:1px solid #8d744c!important;border-radius:8px!important;background:linear-gradient(110deg,#17101f,#0b0a10)!important;color:#e8edf5!important;padding:11px!important;margin:10px 0!important;min-height:70px!important;box-shadow:inset 0 0 20px #0008!important}
 #arcDuelFeed strong{color:#f5d99e!important;font:700 12px Georgia!important;letter-spacing:.1em!important}
 #arcDuelFeed p{margin:5px 0 0!important;font-size:12px!important;line-height:1.4!important}
+
+/* Mão e controles como área fixa de decisão do duelista */
+#hand{display:flex!important;flex-wrap:nowrap!important;gap:9px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:8px 4px 12px!important;scroll-snap-type:x proximity!important;-webkit-overflow-scrolling:touch!important}
+#hand>button{flex:0 0 142px!important;min-width:142px!important;max-width:142px!important;padding:5px!important;border:1px solid #8e7048!important;border-radius:7px!important;background:linear-gradient(155deg,#30233a,#120e18)!important;scroll-snap-align:start!important;white-space:normal!important}
+#hand>button.sel{outline:2px solid #e4c27e!important;box-shadow:0 0 18px #d8b46b66!important;transform:translateY(-4px)!important}
+#hand .card{min-height:208px!important;width:100%!important;border-radius:4px!important}
+.panel:has(#hand){border-color:#806347!important;background:linear-gradient(145deg,#21182b,#100c16)!important}
+.panel:has(#hand)>.actions{display:flex!important;gap:7px!important;flex-wrap:wrap!important}
+.panel:has(#hand)>.actions button{border-radius:6px!important;border-color:#806347!important;background:linear-gradient(145deg,#30233d,#17111f)!important;font-size:12px!important}
+.panel:has(#hand)>.actions button.danger{border-color:#a04d5d!important;background:linear-gradient(145deg,#512532,#25121b)!important}
+.panel:has(#hand)>.actions button.primary{border-color:#c49b58!important;background:linear-gradient(145deg,#6e5030,#302017)!important}
+@media(max-width:600px){#hand>button{flex-basis:128px!important;min-width:128px!important;max-width:128px!important}#hand .card{min-height:190px!important}}
+
 .duel-mat .mat-slot.arc-summon{animation:arcSummon .65s ease-out!important}
 .duel-mat .mat-slot.arc-hit{animation:arcHit .65s ease-out!important}
 @keyframes arcSummon{0%{transform:translateY(-28px) scale(.75);filter:brightness(2)}65%{transform:translateY(4px) scale(1.05);filter:brightness(1.5)}100%{transform:none;filter:none}}
