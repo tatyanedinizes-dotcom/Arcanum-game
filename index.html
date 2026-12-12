@@ -340,6 +340,18 @@
 @media(max-width:600px){#arcOnlineBattle{padding:10px}#arcOnlineBattle>h3{font-size:23px}#arcOnlineBattle .arc-online-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#arcOnlineBattle .arc-online-loadout{min-height:160px;padding:10px 5px}#arcOnlineBattle .arc-online-loadout:before{width:62px;height:62px;font-size:32px}#arcOnlineBattle .arc-online-loadout b{font-size:14px}#arcOnlineBattle .arc-online-loadout small{font-size:10px}#arcOnlineBattle .arc-online-actions button{flex:1 1 100%}}
 </style><style id="arc-single-entry-flow">
 #arcOnlineChooseCards,#arcOnlineCreate,#arcOnlineJoin,#friendArenaBtn{display:none!important}
+.arc-room-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.arc-room-tools button{font-size:11px;padding:8px 10px}
+.arc-room-hologram{position:relative;overflow:hidden;text-align:center;padding:24px 12px;border:1px solid #6be4f3;border-radius:18px;background:radial-gradient(ellipse at 50% 30%,#174b60 0,#11182a 48%,#090d18 100%);box-shadow:inset 0 0 40px #4bdcf022,0 0 25px #49d8ed22}
+.arc-room-holo-ring{width:92px;height:92px;margin:0 auto 14px;display:grid;place-items:center;border:2px solid #a9f6ff;border-radius:50%;font:58px Georgia;color:#e8ffff;text-shadow:0 0 20px #7ceeff;box-shadow:0 0 15px #65eaff, inset 0 0 25px #64eaff55;animation:arcPortalPulse 2.5s ease-in-out infinite}
+.arc-room-kicker{font-size:10px;letter-spacing:3px;color:#9befff}
+.arc-room-hologram h2{font:clamp(23px,6vw,34px) Georgia;color:#f5d99e;letter-spacing:3px;margin:8px 0}
+.arc-room-hologram p{max-width:440px;margin:0 auto 16px;color:#c5dbe7;font-size:13px}
+.arc-room-holo-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.arc-room-holo-slots span{padding:13px 5px;border:1px solid #538b9b;border-radius:10px;background:#10293a;color:#c5f7ff;font-size:11px}
+.arc-room-waiting{display:block;color:#f5d99e;letter-spacing:2px;font-size:12px}
+@keyframes arcPortalPulse{50%{transform:scale(1.06);box-shadow:0 0 28px #65eaff,inset 0 0 35px #64eaff77}}
+@media(max-width:520px){.arc-room-tools{justify-content:stretch}.arc-room-tools button{flex:1}.arc-room-hologram{padding:18px 8px}}
 #arcOnlineArena .arc-online-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
 #arcOnlineCode{min-width:0;width:100%;text-transform:uppercase}
 #arcOnlineEnter{min-width:160px;white-space:normal}
@@ -357,7 +369,7 @@
  </div>
  <div class="arc-online-note" id="arcOnlineStatus">Escolha 3 entidades. Você será trazida automaticamente para cá. Sem código, o botão cria uma sala; com código, entra na sala do amigo.</div>
  <div id="arcOnlineLobby" class="hidden">
-  <div class="arc-online-codebar"><div><small>CÓDIGO PARA CONVIDAR</small><strong id="arcOnlineRoomCode">------</strong></div><button id="arcOnlineCopy">Copiar convite</button></div>
+  <div class="arc-online-codebar"><div><small>CÓDIGO PARA CONVIDAR</small><strong id="arcOnlineRoomCode">------</strong></div><div class="arc-room-tools"><button id="arcOnlineCopy">Copiar convite</button><button type="button" id="arcOnlineEditLoadout">✦ Trocar entidades</button></div></div>
   <div class="arc-online-teams">
    <div class="arc-online-team"><h3>✦ DUPLA A</h3><div id="arcOnlineTeamA"></div></div>
    <div class="arc-online-team"><h3>✧ DUPLA B</h3><div id="arcOnlineTeamB"></div></div>
@@ -738,7 +750,9 @@ function renderFriendCards(){
  el('friendCardGrid').querySelectorAll('.team-pick').forEach(card=>card.onclick=e=>{if(e.target.closest('button'))return;card.querySelector('[data-friend-card]')?.click();});
 }
 function initFriendLoadout(){
- try{const saved=JSON.parse(localStorage.getItem('arcanum_friend_selection')||'[]');friendSelected=saved.map(x=>friendCardKey(x.deck||'Arcanos Maiores',x.name)).slice(0,3);}catch(e){friendSelected=[];}
+ // A escalação é por partida: não bloqueia a escolha do próximo jogo com cartas antigas.
+ friendSelected=[];
+ try{localStorage.removeItem('arcanum_friend_selection');}catch(e){}
  const search=el('friendCatalogSearch');if(search){search.value=friendSearch;search.oninput=()=>{friendSearch=search.value.trim();renderFriendCards();};}
  document.querySelectorAll('[data-friend-deck]').forEach(b=>b.onclick=()=>{
   friendDeckFilter=b.dataset.friendDeck;
@@ -1449,8 +1463,13 @@ initOnline();
    $('arcOnlineLoadouts').innerHTML=players.map(p=>{const cards=loadouts[p.player_id]||[];return '<div class="arc-online-loadout"><b>'+safe(p.display_name)+'</b><small>'+ (cards.length===3?cards.map(c=>safe(c.name)+' · '+safe(c.deck)).join(' / '):'Escolhendo 3 entidades…')+'</small></div>';}).join('');
    const chats=events.filter(e=>e.event_type==='chat');$('arcOnlineChatLog').innerHTML=chats.map(e=>'<p><b>'+safe(e.payload?.username||'Duelista')+':</b> '+safe(e.payload?.text||'')+'</p>').join('')||'<p>✦ O chat da sala começa aqui.</p>';
    $('arcOnlineChatLog').scrollTop=$('arcOnlineChatLog').scrollHeight;
-   const battle=$('arcOnlineBattle');battle.classList.toggle('hidden',room.status!=='playing');
-   if(room.status==='playing'){await initializeBattle(room,players,events);renderBattle(liveGameState||room.game_state);}
+   const battle=$('arcOnlineBattle');battle.classList.remove('hidden');
+   if(room.status==='playing'){
+    await initializeBattle(room,players,events);
+    renderBattle(liveGameState||room.game_state);
+   }else{
+    battle.innerHTML='<div class="arc-room-hologram"><div class="arc-room-holo-ring">✦</div><span class="arc-room-kicker">SINAL DA ARENA ESTABELECIDO</span><h2>PORTAL ARCANUM</h2><p>A sala está aberta. Reúna os quatro duelistas para materializar o combate holográfico.</p><div class="arc-room-holo-slots">'+[1,2,3,4].map(n=>'<span>'+(players.find(p=>Number(p.seat)===n)?'✦ '+safe(players.find(p=>Number(p.seat)===n).display_name):'＋ POSIÇÃO '+n)+'</span>').join('')+'</div><strong class="arc-room-waiting">'+players.length+' / 4 DUELISTAS CONECTADOS</strong></div>';
+   }
   }catch(e){status('Falha ao atualizar sala: '+(e.message||e));}
   finally{refreshing=false;if(refreshPending){refreshPending=false;queueMicrotask(()=>renderRoom());}}
  }
@@ -1465,7 +1484,7 @@ initOnline();
  async function openRoom(result){
   const row=Array.isArray(result)?result[0]:result;
   roomId=row.room_id;roomCode=row.room_code||row.code;showLobby(true);$('arcOnlineCode').value=roomCode;updateEnterButton();
-  await watch();await renderRoom();await publishLoadout();setTimeout(()=>document.getElementById('arcOnlineLobby')?.scrollIntoView({behavior:'smooth',block:'start'}),180);
+  await watch();await renderRoom();await publishLoadout();setTimeout(()=>document.getElementById('arcOnlineBattle')?.scrollIntoView({behavior:'smooth',block:'start'}),220);
  }
  async function publishLoadout(){
   const cards=window.arcanumFriendSelection||[];if(!roomId||cards.length!==3||!currentUser)return;
@@ -1506,6 +1525,11 @@ initOnline();
  $('arcOnlineLeave').onclick=async()=>{
   if(!roomId)return;try{const {error}=await client().rpc('arcanum_leave_room',{p_room_id:roomId});if(error)throw error;if(sub)await client().removeChannel(sub);sub=null;roomId=null;roomCode=null;showLobby(false);status('Você saiu da sala.');}
   catch(e){status('Não foi possível sair: '+e.message);}
+ };
+ $('arcOnlineEditLoadout').onclick=()=>{
+  friendSelected=[];try{localStorage.removeItem('arcanum_friend_selection');}catch(e){}
+  saveFriendSelection();showLobby(false);showPage('setup');
+  setTimeout(()=>{el('friendLoadout')?.scrollIntoView({behavior:'smooth',block:'start'});el('friendCatalogSearch')?.focus({preventScroll:true});},180);
  };
  $('arcOnlineCopy').onclick=async()=>{if(!roomCode)return;const invite=location.origin+location.pathname+'?room='+encodeURIComponent(roomCode);try{if(navigator.share){await navigator.share({title:'Convite para a Arena ARCANUM',text:'Entre na minha sala 2×2. Código: '+roomCode,url:invite});status('Convite compartilhado!');}else{await navigator.clipboard.writeText(invite);status('Link do convite copiado! Código: '+roomCode);}}catch(e){try{await navigator.clipboard.writeText(roomCode);status('Código '+roomCode+' copiado.');}catch(_){status('Código da sala: '+roomCode+' · Link: '+invite);}}};
  $('arcOnlineSend').onclick=async()=>{
