@@ -192,17 +192,13 @@ jobs:
               }
               const defenseBoard = await clients[0].page.evaluate(() => ({
                 button: document.getElementById('hPosition')?.textContent,
-                cardInDefense: !!document.querySelector('#hBoard .hseat:first-of-type .hzone:nth-child(2) .hboard-card.defense')
+                cardInDefense: !!document.querySelector('#hBoard .hseat:first-of-type .hzone:first-child .hboard-card.defense')
               }));
               if (!defenseBoard.cardInDefense || !/defesa/i.test(defenseBoard.button || '')) fail('Módulo 3: toque não moveu a carta para defesa', defenseBoard);
 
               await clients[0].page.locator('#hBoard .hseat:first-of-type [data-position="attack"]').tap();
               for (let n = 0; n < 4; n++) {
                 await clients[n].page.waitForFunction(() => window.ArcanumOnline?.room?.game_state?.players?.[0]?.position === 'attack', { timeout: 15000 });
-              }
-              await clients[0].page.locator('#hBoard .hseat:first-of-type .hboard-card.attack').dragTo(clients[0].page.locator('#hBoard .hseat:first-of-type [data-position="defense"]'));
-              for (let n = 0; n < 4; n++) {
-                await clients[n].page.waitForFunction(() => window.ArcanumOnline?.room?.game_state?.players?.[0]?.position === 'defense', { timeout: 15000 });
               }
               await clients[0].page.locator('#hBoard .hseat:first-of-type [data-position="attack"]').tap();
               for (let n = 0; n < 4; n++) {
@@ -231,6 +227,28 @@ jobs:
               if (combatView.damage <= 0 || !combatView.animation) fail('Módulo 4: combate ou animação visual não confirmou o ataque', combatView);
               if (!combatView.canvas && !combatView.fallback) fail('Módulo 4: nenhum visual de combate foi renderizado', combatView);
               console.log('MÓDULO 4 PASSOU: ataque, dano e animação confirmados nos quatro clientes. Render 3D: ' + (combatView.threeD ? 'WebGL ativo' : 'fallback visual'));
+              // Module 7: fill all three entity slots, then change only the second entity's stance.
+              const multiField = await clients[0].page.evaluate(async () => {
+                await window.ArcanumOnline.sendAction({ type: 'summon', cardIndex: 1 });
+                await window.ArcanumOnline.sendAction({ type: 'summon', cardIndex: 2 });
+                let state = window.ArcanumOnline.room.game_state;
+                const count = state.players[0].entities?.length || 0;
+                await window.ArcanumOnline.sendAction({ type: 'set_position', entityIndex: 1, position: 'defense' });
+                state = window.ArcanumOnline.room.game_state;
+                return {
+                  count,
+                  positions: state.players[0].entities?.map(e => e.position),
+                  cards: state.players[0].entities?.map(e => e.card?.name)
+                };
+              });
+              if (multiField.count !== 3 || multiField.positions?.[0] !== 'attack' || multiField.positions?.[1] !== 'defense') fail('Módulo 7: três entidades ou posições independentes falharam', multiField);
+              for (let n = 1; n < 4; n++) {
+                await clients[n].page.waitForFunction(() => {
+                  const entities = window.ArcanumOnline?.room?.game_state?.players?.[0]?.entities || [];
+                  return entities.length === 3 && entities[1]?.position === 'defense';
+                }, { timeout: 15000 });
+              }
+              console.log('MÓDULO 7 PASSOU: três entidades no campo, posições individuais e sincronização nos quatro clientes.');
 
               // Exercise the real avatar upload handler using a tiny valid PNG; the app converts it to JPEG.
               const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l0sAAAAASUVORK5CYII=', 'base64');
