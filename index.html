@@ -1258,7 +1258,79 @@ initOnline();
  const ids=['arcOnlineCreate','arcOnlineJoin','arcOnlineStart','arcOnlineLeave','arcOnlineCopy','arcOnlineSend'];
  if(ids.some(id=>!$(id))) return;
  let roomId=null,roomCode=null,hostId=null,sub=null,currentUser=null,refreshing=false;
+
  let roomPlayers=[],mySeat=null,liveGameState=null,liveRoomStatus='waiting',onGameState=null,onAction=null;
+ let processedActionIds=new Set(),processingAction=false;
+ const esc=s=>safe(s);
+ function battleLog(gs,msg){gs.log=Array.isArray(gs.log)?gs.log:[];gs.log.push(msg);gs.log=gs.log.slice(-18);}
+ function teamOf(seat){return seat<=2?0:1;}
+ function nextLivingSeat(gs,from){
+  for(let n=1;n<=4;n++){const s=((from-1+n)%4)+1;if((gs.hp||[])[s-1]>0)return s;}
+  return from;
+ }
+ function renderBattle(gs){
+  const box=$('arcOnlineBattle');if(!box)return;
+  if(!gs||gs.phase==='choosing'){box.innerHTML='<h3>⚔ Preparando a arena</h3><p>O anfitrião está distribuindo as três entidades escolhidas por cada duelista.</p>';return;}
+  const ps=gs.players||[];
+  const seats=ps.map((p,i)=>'<div class="arc-online-loadout"><b>Posição '+(i+1)+' · '+esc(p.name)+'</b><small>'+esc(p.active?.name||'Aguardando invocação')+'</small><small>♥ '+Math.max(0,gs.hp[i]||0)+' PV '+(p.guard?' · 🛡 Protegido':'')+'</small></div>').join('');
+  const me=mySeat===null?null:ps[mySeat],myTurn=!!me&&gs.turnSeat===mySeat+1&&gs.winner===null;
+  const hand=me?(me.deck||[]).map((c,i)=>'<button type="button" data-mp-summon="'+i+'" '+(me.active||!myTurn?'disabled':'')+'>Invocar '+esc(c.name)+'</button>').join(''):'';
+  const targets=ps.map((p,i)=>i+1).filter(s=>teamOf(s)!==teamOf((mySeat||0)+1)&&(gs.hp[s-1]||0)>0).map(s=>'<option value="'+s+'">Posição '+s+' · '+esc(ps[s-1].name)+'</option>').join('');
+  box.innerHTML='<h3>⚔ ARCANUM · COMBATE 2×2</h3><p><b>Rodada '+gs.round+'</b> · Vez da posição '+gs.turnSeat+(myTurn?' — SUA VEZ':'')+'</p><div class="arc-online-teams">'+seats+'</div>'+
+   (gs.winner!==null?'<h2>🏆 Vitória da Dupla '+(gs.winner===0?'A':'B')+'</h2>':'<div class="arc-online-actions"><select id="mpTarget">'+targets+'</select>'+hand+
+   '<button type="button" data-mp-action="attack" '+(!myTurn||!me?.active?'disabled':'')+'>⚔ Atacar</button><button type="button" data-mp-action="skill" '+(!myTurn||!me?.active||me.skillUsed?'disabled':'')+'>✧ Poder especial</button><button type="button" data-mp-action="guard" '+(!myTurn?'disabled':'')+'>🛡 Defender / proteger dupla</button><button type="button" data-mp-action="end" '+(!myTurn?'disabled':'')+'>Passar turno</button></div>')+
+   '<h4>Registro da batalha</h4><div class="arc-online-chatlog">'+(gs.log||[]).slice(-12).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>';
+  box.querySelectorAll('[data-mp-summon]').forEach(b=>b.onclick=()=>sendBattleAction({type:'summon',cardIndex:Number(b.dataset.mpSummon)}));
+  box.querySelectorAll('[data-mp-action]').forEach(b=>b.onclick=()=>sendBattleAction({type:b.dataset.mpAction,targetSeat:Number($('mpTarget')?.value||0)}));
+ }
+ async function sendBattleAction(action){
+  if(!roomId||mySeat===null)return;
+  const {error}=await client().from('arcanum_room_events').insert({room_id:roomId,player_id:currentUser.id,event_type:'game_action',payload:action});
+  if(error)status('Ação não enviada: '+error.message);
+ }
+ async function initializeBattle(room,players,events){
+  if(room.host_id!==currentUser?.id||room.status!=='playing'||room.game_state?.players)return;
+  const loadouts={};(events||[]).filter(e=>e.event_type==='presence'&&e.payload?.kind==='loadout').forEach(e=>loadouts[e.player_id]=e.payload.cards||[]);
+  if(players.length!==4||players.some(p=>(loadouts[p.player_id]||[]).length!==3))return;
+  const gs={phase:'active',round:1,turnSeat:1,hp:[3000,3000,3000,3000],players:players.map(p=>({id:p.player_id,name:p.display_name,deck:loadouts[p.player_id].map(c=>({name:c.name,deck:c.deck,atk:Number(c.atk)||1000,def:Number(c.def)||1000,description:c.description||''})),active:null,guard:false,skillUsed:false})),winner:null,log:['As quatro entidades chegaram à arena. A Dupla A começa.']};
+  try{await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type:'battle_initialized'}});liveGameState=gs;}
+  catch(e){status('Não foi possível preparar o combate: '+e.message);}
+ }
+ async function processBattleAction(payload,playerId,eventId){
+  if(!roomId||currentUser?.id!==hostId||processingAction||processedActionIds.has(eventId))return;
+  processingAction=true;processedActionIds.add(eventId);
+  try{
+   const {data:roomRow,error:readErr}=await client().from('arcanum_rooms').select('game_state,status').eq('id',roomId).single();
+   if(readErr)throw readErr;const gs=roomRow.game_state;if(roomRow.status!=='playing'||!gs?.players||gs.winner!==null)return;
+   const seat=roomPlayers.findIndex(p=>p.player_id===playerId)+1;if(seat<1||seat!==gs.turnSeat)return;
+   const p=gs.players[seat-1],type=payload?.type;
+   if(type==='summon'){
+    if(p.active)throw new Error('Sua entidade já está invocada.');
+    const card=p.deck[Number(payload.cardIndex)];if(!card)throw new Error('Carta inválida.');
+    p.active={...card};battleLog(gs,p.name+' invocou '+card.name+' ('+card.atk+' ATQ / '+card.def+' DEF).');
+   }else if(type==='guard){
+    p.guard=true;const ally=seat===1?2:seat===2?1:seat===3?4:3;gs.players[ally-1].guard=true;battleLog(gs,p.name+' ergueu uma proteção para si e para sua dupla.');
+   }else if(type==='attack'||type==='skill'){
+    if(!p.active)throw new Error('Invoque uma entidade antes de atacar.');
+    if(type==='skill'&&p.skillUsed)throw new Error('O poder especial desta entidade já foi usado.');
+    const targetSeat=Number(payload.targetSeat),target=gs.players[targetSeat-1];
+    if(!target||teamOf(targetSeat)===teamOf(seat)||gs.hp[targetSeat-1]<=0)throw new Error('Escolha um adversário válido.');
+    const power=Math.max(100,Math.round(p.active.atk*(type==='skill'?1.5:1)));
+    if(type==='skill')p.skillUsed=true;
+    const damage=target.guard?Math.ceil(power*.5):power;target.guard=false;gs.hp[targetSeat-1]=Math.max(0,gs.hp[targetSeat-1]-damage);
+    battleLog(gs,p.active.name+(type==='skill'?' despertou seu poder especial':' atacou')+' '+target.name+' e causou '+damage+' de dano.');
+    if(gs.hp[targetSeat-1]===0){battleLog(gs,target.name+' foi derrotado.');}
+   }else if(type!=='end'){throw new Error('Ação de batalha desconhecida.');}
+   const teamA=gs.hp[0]+gs.hp[1],teamB=gs.hp[2]+gs.hp[3];
+   if(teamA<=0||teamB<=0){gs.winner=teamA>0?0:1;gs.phase='finished';battleLog(gs,'A Dupla '+(gs.winner===0?'A':'B')+' venceu a batalha!');}
+   else{gs.turnSeat=nextLivingSeat(gs,seat);if(gs.turnSeat<=seat)gs.round++;}
+   const {error}=await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type,seat}});
+   if(error)throw error;liveGameState=gs;renderBattle(gs);
+  }catch(e){status('Ação recusada: '+e.message);}
+  finally{processingAction=false;}
+ }
+ onAction=(payload,playerId,eventId)=>{processBattleAction(payload,playerId,eventId);};
+
  const status=t=>{$('arcOnlineStatus').textContent=t;};
  const client=()=>window.arcanumSupabase||null;
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1300,7 +1372,7 @@ initOnline();
    const chats=events.filter(e=>e.event_type==='chat');$('arcOnlineChatLog').innerHTML=chats.map(e=>'<p><b>'+safe(e.payload?.username||'Duelista')+':</b> '+safe(e.payload?.text||'')+'</p>').join('')||'<p>✦ O chat da sala começa aqui.</p>';
    $('arcOnlineChatLog').scrollTop=$('arcOnlineChatLog').scrollHeight;
    const battle=$('arcOnlineBattle');battle.classList.toggle('hidden',room.status!=='playing');
-   if(room.status==='playing'){const gs=room.game_state||{};battle.innerHTML='<h3>⚔ ARENA EM COMBATE</h3><p>Dupla A contra Dupla B · 3.000 pontos de vida iniciais por duelista.</p><p><b>Fase:</b> '+safe(gs.phase||'preparação')+' · <b>Rodada:</b> '+safe(gs.round||1)+'</p><p>Use a Arena Holográfica abaixo para invocar sua entidade e executar ataques, defesa e poder especial. As ações são sincronizadas pelo anfitrião.</p>';}
+   if(room.status==='playing'){await initializeBattle(room,players,events);renderBattle(liveGameState||room.game_state);}
   }catch(e){status('Falha ao atualizar sala: '+(e.message||e));}
   finally{refreshing=false;}
  }
@@ -1309,7 +1381,7 @@ initOnline();
   sub=sb.channel('arc-online-lobby-'+roomId)
    .on('postgres_changes',{event:'*',schema:'public',table:'arcanum_rooms',filter:'id=eq.'+roomId},renderRoom)
    .on('postgres_changes',{event:'*',schema:'public',table:'arcanum_room_players',filter:'room_id=eq.'+roomId},renderRoom)
-   .on('postgres_changes',{event:'INSERT',schema:'public',table:'arcanum_room_events',filter:'room_id=eq.'+roomId},payload=>{if(payload.new?.event_type==='game_action'&&onAction)onAction(payload.new.payload,payload.new.player_id);renderRoom();})
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'arcanum_room_events',filter:'room_id=eq.'+roomId},payload=>{if(payload.new?.event_type==='game_action'&&onAction)onAction(payload.new.payload,payload.new.player_id,payload.new.id);renderRoom();})
    .subscribe(s=>{if(s==='SUBSCRIBED')renderRoom();else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')status('Sala criada; reconectando ao sinal em tempo real…');});
  }
  async function openRoom(result){
