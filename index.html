@@ -386,9 +386,12 @@
 #arcOnlineBattle>h3{text-align:center;color:#f2d89b;font:clamp(22px,4vw,32px) Georgia;letter-spacing:1px}
 .arc-duel-score{display:flex;justify-content:space-between;align-items:center;color:#f3d89e;font-weight:800;padding:8px 12px;border-block:1px solid #4a7888}
 .arc-duel-score b{color:#7ee7f4}
-.arc-duel-board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.arc-duel-player{min-width:0;border:1px solid #4a8a9a;border-radius:13px;padding:9px;background:linear-gradient(145deg,#123246,#101522 75%);box-shadow:inset 0 0 18px #42cfe411}
-.arc-duel-player:nth-child(n+3){border-color:#9c6caa;background:linear-gradient(145deg,#38223f,#151321 75%)}
+.arc-duel-board{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;padding:14px;border:2px solid #b18b54;border-radius:18px;background:radial-gradient(ellipse at 50% 50%,#245c64 0%,#123b49 42%,#071721 100%);box-shadow:inset 0 0 35px #4bd8e522,0 12px 35px #0008;overflow:hidden}
+.arc-duel-board:before{content:"";position:absolute;inset:50% 12px auto;height:2px;background:linear-gradient(90deg,transparent,#e4c47d,#8be5ef,#e4c47d,transparent);box-shadow:0 0 14px #9cebf0;pointer-events:none}
+.arc-duel-board:after{content:"ARCANUM · CAMPO DE CONFRONTO";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:3px 9px;border:1px solid #8cc9ce66;border-radius:99px;background:#071721;color:#b9e8e8;font:700 8px Georgia;letter-spacing:.16em;white-space:nowrap;pointer-events:none;z-index:2}
+.arc-duel-player{position:relative;z-index:1;min-width:0;border:1px solid #4a8a9a;border-radius:13px;padding:9px;background:linear-gradient(145deg,#123246ee,#101522f2 75%);box-shadow:inset 0 0 18px #42cfe411,0 5px 16px #0007}
+.arc-duel-player:nth-child(n+3){border-color:#9c6caa;background:linear-gradient(145deg,#38223fee,#151321f2 75%)}
+.arc-duel-player.is-you{outline:2px solid #e4c47d;box-shadow:0 0 18px #e4c47d44,inset 0 0 18px #42cfe411}
 .arc-duel-player.is-you{outline:2px solid #e4c47d}
 .arc-duel-player header{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:12px;color:#f4d99e;margin-bottom:8px}
 .arc-duel-player header span{color:#9fe6ee}
@@ -414,7 +417,7 @@
 .arc-duel-hand-card small,.arc-duel-hand-card span{font-size:10px;color:#d8c8e0}
 .arc-duel-hand-card em{font-size:10px;color:#91e7ef;font-style:normal}
 @media(max-width:600px){.arc-duel-board{grid-template-columns:1fr 1fr;gap:6px}.arc-duel-player{padding:6px}.arc-duel-zone{min-height:125px;padding:3px}.arc-duel-zone>label{font-size:8px}.arc-duel-card b{font-size:11px}.arc-duel-empty{min-height:85px}.arc-duel-hand-card{min-width:112px}}
-</style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill coin-header" aria-live="polite">◈ <strong id="headerCoinBalance">1.000</strong> MOEDAS</span><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
+</style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill coin-header" aria-live="polite">◈ <strong id="headerCoinBalance">10.000</strong> MOEDAS</span><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
  <div class="home-hero"><div class="avatar-shell" id="avatarShell"><div class="avatar" id="playerAvatar">✦</div><span class="avatar-ornament" id="avatarOrnament">✧</span></div><div><div class="hint">PERFIL DO DUELISTA</div><h1 class="profile-name" id="playerName">Duelista</h1><p class="hint" id="playerRank">BRONZE · NÍVEL V</p><p class="hint" id="ornamentStatus">Moldura inicial · Grimório Bronze</p><p class="hint">Sua jornada, suas conquistas e sua entidade mais poderosa.</p><div class="actions"><input id="nameInput" maxlength="20" placeholder="Nome do jogador" style="max-width:190px"><button id="saveProfile">Salvar perfil</button><button id="changeAvatar">Avatar simbólico</button><label class="upload-avatar" for="avatarUpload">Enviar minha foto</label><input id="avatarUpload" type="file" accept="image/*" hidden></div></div></div>
@@ -773,13 +776,13 @@ const MIN_MATCH_MS=5*60*1000;
 function formatMatchTime(ms){const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')}
 function updateMatchClock(){if(!matchStartedAt)return;const elapsed=Date.now()-matchStartedAt;el('matchClock').textContent=formatMatchTime(elapsed);const ready=elapsed>=MIN_MATCH_MS;el('matchClockStatus').textContent=ready?'Tempo mínimo cumprido. A batalha continua até uma condição de vitória.':'A partida de teste pode terminar após '+Math.ceil(MIN_MATCH_MS/60000)+' minutos.';if(ready&&(plp<=0||clp<=0)&&!ended)finish();if(ended&&matchClockHandle){clearInterval(matchClockHandle);matchClockHandle=null}}
 function renderTeamPicks(){const list=source[chosen]||[];if(!selectedTeam.length)selectedTeam=list.slice(0,3).map(c=>c[0]);el('teamPicks').innerHTML=list.map(c=>'<div class="team-pick '+(selectedTeam.includes(c[0])?'active':'')+'">'+portrait(c[0])+'<b>'+c[0]+'</b><small>ATQ '+c[3]+' · DEF '+c[4]+'</small><button type="button" data-team="'+c[0]+'">'+(selectedTeam.includes(c[0])?'✓ Na equipe':'Adicionar')+'</button></div>').join('');el('teamCounter').textContent=selectedTeam.length+' de 3 escolhidas';const ready=selectedTeam.length===3;el('start').disabled=!ready;el('entryReady').textContent=ready?'Equipe pronta para o combate':'Escolha mais '+(3-selectedTeam.length)+' entidade(s)';el('entrySummary').textContent=selectedTeam.length+' de 3 selecionadas · '+chosen;el('teamPicks').querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const n=b.dataset.team;if(selectedTeam.includes(n))selectedTeam=selectedTeam.filter(x=>x!==n);else if(selectedTeam.length<3)selectedTeam.push(n);renderTeamPicks()})}
-let friendDeckFilter='all',friendSelected=[],friendSearch='';
+let friendDeckFilter='all',friendSelected=[],friendSearch='',friendSelectionTouched=false;
 function friendCardKey(deckName,name){return deckName+'::'+name;}
 function saveFriendSelection(){
  const byKey={};Object.keys(source).forEach(deckName=>(source[deckName]||[]).forEach(c=>byKey[friendCardKey(deckName,c[0])]={name:c[0],deck:deckName,type:c[1],description:c[2],atk:Number(c[3]),def:Number(c[4])}));
  window.arcanumFriendSelection=friendSelected.map(key=>byKey[key]).filter(Boolean);
  try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(window.arcanumFriendSelection));}catch(e){}
- if(typeof onlineUser!=='undefined'&&onlineUser&&typeof arcanumSupabase!=='undefined'&&arcanumSupabase){
+ if((friendSelectionTouched||window.arcanumFriendSelection.length>0)&&typeof onlineUser!=='undefined'&&onlineUser&&typeof arcanumSupabase!=='undefined'&&arcanumSupabase){
   arcanumSupabase.from('profiles').upsert({id:onlineUser.id,username:playerName(),avatar_url:localStorage.getItem('arcanum_avatar_url')||null,selected_entities:window.arcanumFriendSelection},{onConflict:'id'}).then(({error})=>{if(error)onlineMessage('Escalação guardada neste aparelho; sincronização online falhou: '+error.message,'bad');});
  }
  const ready=friendSelected.length===3;
@@ -798,12 +801,14 @@ function renderFriendCards(){
  grid.querySelectorAll('button[data-friend-card]').forEach(button=>button.addEventListener('click',event=>{
   event.preventDefault();
   const key=button.dataset.friendCard;
+  friendSelectionTouched=true;
   if(friendSelected.includes(key))friendSelected=friendSelected.filter(x=>x!==key);
   else if(friendSelected.length<3)friendSelected.push(key);
   renderFriendCards();saveFriendSelection();
  }));
 }
 function initFriendLoadout(){
+ friendSelectionTouched=false;
  // Reabrir a preparação não pode apagar a equipe já escolhida.
  // A escalação é restaurada localmente e continua editável até o jogador alterá-la.
  try{
@@ -1189,9 +1194,13 @@ function initOnline(){
  arcanumSupabase.auth.onAuthStateChange((_event,session)=>{onlineUser=session?.user||null;refreshOnlineUI();if(onlineUser)setTimeout(syncOnlineProfile,0);});
 }
 function refreshOnlineUI(){
- el('onlineLogout').classList.toggle('hidden',!onlineUser);el('onlineLogin').classList.toggle('hidden',!!onlineUser);el('onlineSignup').classList.toggle('hidden',!!onlineUser);
- el('onlineAccountLabel').textContent=onlineUser?'Conectado: '+(onlineUser.email||'conta ARCANUM'):'Visitante · dados apenas neste navegador';
- if(onlineUser)onlineMessage('Conta conectada. Sincronizando perfil e ranking.','good');
+ const guest=!!onlineUser?.is_anonymous;
+ el('onlineLogout').classList.toggle('hidden',!onlineUser);
+ el('onlineLogin').classList.toggle('hidden',!!onlineUser);
+ el('onlineSignup').classList.toggle('hidden',!!onlineUser&&!guest);
+ el('onlineSignup').textContent=guest?'SALVAR MEU PERFIL':'CRIAR CONTA';
+ el('onlineAccountLabel').textContent=guest?'Visitante conectado · salve com e-mail e senha para levar seu perfil a outros aparelhos':onlineUser?'Conta permanente: '+(onlineUser.email||'conectada'):'Visitante · dados locais até conectar uma conta';
+ if(onlineUser)onlineMessage(guest?'Visitante conectado. Seu progresso pode ser convertido em conta permanente sem perder o ID.':'Conta conectada. Sincronizando perfil e ranking.','good');
 }
 async function syncOnlineProfile(){
  if(!onlineUser||!arcanumSupabase)return;
