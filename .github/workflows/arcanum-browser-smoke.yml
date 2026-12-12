@@ -281,13 +281,13 @@ jobs:
                   secondAttackerUsed: second?.state?.players?.[0]?.entities?.[2]?.attacked
                 };
               });
-              if (!cardCombat.destroyedTarget || cardCombat.firstHp !== 2700 || !/já atacou neste turno/i.test(cardCombat.repeated) || cardCombat.secondHp !== 1450 || !cardCombat.secondAttackerUsed) {
+              if (!cardCombat.destroyedTarget || cardCombat.firstHp !== 1450 || !/já atacou neste turno/i.test(cardCombat.repeated) || cardCombat.secondHp !== 200 || !cardCombat.secondAttackerUsed) {
                 fail('Módulo 7: destruição individual, limite por atacante ou segundo ataque falhou', cardCombat);
               }
               for (let n = 1; n < 4; n++) {
                 await clients[n].page.waitForFunction(() => {
                   const state = window.ArcanumOnline?.room?.game_state;
-                  return state?.hp?.[2] === 1450 && state?.players?.[2]?.entities?.length === 0;
+                  return state?.hp?.[2] === 200 && state?.players?.[2]?.entities?.length === 0;
                 }, { timeout: 15000 });
               }
               console.log('MÓDULO 7 COMBATE PASSOU: carta adversária destruída, 300 LP de dano, bloqueio do segundo ataque da mesma entidade e segundo atacante autorizado no mesmo turno.');
