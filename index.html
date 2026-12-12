@@ -702,10 +702,25 @@ function initFriendLoadout(){
   renderFriendCards();
  });
  renderFriendCards();saveFriendSelection();
- el('friendArenaBtn').onclick=()=>{
+ el('friendArenaBtn').onclick=async()=>{
   if(friendSelected.length!==3)return;
-  saveFriendSelection();showPage('home');
-  setTimeout(()=>{const target=el('arcOnlineArena');if(target){target.scrollIntoView({behavior:'smooth',block:'start'});const create=el('arcOnlineCreate');if(create)create.focus({preventScroll:true});}},120);
+  saveFriendSelection();
+  const sb=window.arcanumSupabase;
+  if(sb){
+   try{
+    const {data}=await sb.auth.getUser();
+    if(data?.user){showPage('home');const create=el('arcOnlineCreate');if(create){create.click();return;}}
+   }catch(e){}
+  }
+  showPage('home');
+  setTimeout(()=>{
+   const account=el('onlineEmail');
+   const target=account?.closest('.panel')||el('arcOnlineArena');
+   if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
+   if(account)account.focus({preventScroll:true});
+   const hint=el('onlineStatus');
+   if(hint)hint.textContent='Entre na sua conta ARCANUM para abrir sua sala 2×2. Depois, convide três amigos com o código.';
+  },120);
  };
 }
 
