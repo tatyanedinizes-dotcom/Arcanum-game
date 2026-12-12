@@ -254,6 +254,9 @@ function renderStage(gs,ps,hp,seat){
 }
 function renderBoard(ps,seat,hp,myTurn){
  const board=$('hBoard');if(!board)return;
+ const signature=JSON.stringify({players:ps.map(p=>({name:p?.name,display_name:p?.display_name,active:p?.active,position:p?.position,guard:p?.guard})),hp,seat,myTurn});
+ if(board.dataset.signature===signature)return;
+ board.dataset.signature=signature;
  board.innerHTML='<div class="hboard-hint">Toque na zona desejada ou arraste sua carta entre ATAQUE e DEFESA durante seu turno.</div>'+[0,1,2,3].map(i=>{
   const p=ps[i]||{},card=p.active,pos=p.position||'attack',name=p.name||p.display_name||('Duelista '+(i+1)),life=Math.max(0,Number(hp[i])||0);
   const canMove=i===seat&&myTurn&&!!card;
