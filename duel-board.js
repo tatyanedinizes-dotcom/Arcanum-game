@@ -146,4 +146,37 @@ if(log)new MutationObserver(()=>{
  // Mantém a fala da partida objetiva, sem substituir regras ou resultados do motor.
  if(/dano|atac|golpe|destr|defendeu|invoc|poder|habilidade|turno/i.test(short))announce('AÇÃO RESOLVIDA',short);
 }).observe(log,{childList:true});
+
+/* CORREÇÃO DE SELEÇÃO: não restaurar automaticamente as três primeiras cartas.
+   Antes, ao esvaziar a equipe, renderTeamPicks() preenchia novamente as três
+   primeiras e impedia montar uma equipe diferente do zero. */
+const arcOriginalTeamPicks = renderTeamPicks;
+renderTeamPicks = function(){
+ const list = source[chosen] || [];
+ const host = el('teamPicks');
+ if(!host) return;
+ host.innerHTML = list.map(c =>
+  '<div class="team-pick '+(selectedTeam.includes(c[0])?'active':'')+'">'+
+  portrait(c[0])+'<b>'+escapeHtml(c[0])+'</b>'+
+  '<small>ATQ '+c[3]+' · DEF '+c[4]+'</small>'+
+  '<button type="button" data-team="'+escapeHtml(c[0])+'">'+
+  (selectedTeam.includes(c[0])?'✓ Na equipe':'Adicionar')+'</button></div>'
+ ).join('');
+ host.querySelectorAll('button[data-team]').forEach(button=>{
+  button.addEventListener('click',event=>{
+   event.preventDefault();
+   const name=button.dataset.team;
+   if(selectedTeam.includes(name)) selectedTeam=selectedTeam.filter(x=>x!==name);
+   else if(selectedTeam.length<3) selectedTeam.push(name);
+   renderTeamPicks();
+  });
+ });
+ const count=selectedTeam.length;
+ const ready=count===3;
+ const counter=el('teamCounter'); if(counter) counter.textContent=count+' de 3 escolhidas';
+ const startButton=el('start'); if(startButton) startButton.disabled=!ready;
+ const entryReady=el('entryReady'); if(entryReady) entryReady.textContent=ready?'Equipe pronta para o combate':'Escolha mais '+(3-count)+' entidade(s)';
+ const summary=el('entrySummary'); if(summary) summary.textContent=count+' de 3 selecionadas · '+chosen;
+};
+
 })();
