@@ -134,9 +134,9 @@ const root=document.createElement('section');root.id='arcHolo';root.innerHTML=`
 <div class="hcontrols"><select id="hCard"><option value="0">Entidade 1</option><option value="1">Entidade 2</option><option value="2">Entidade 3</option></select><button class="primary" id="hSummon">✧ Invocar</button><select id="hEntity"><option value="0">Atacante 1</option></select><button id="hPosition" type="button" hidden>🛡 Posição: ataque</button><select id="hTarget"></select><button id="hAttack">⚔ Atacar</button><button id="hPower">✦ Poder especial</button><button id="hGuard">🛡 Proteger dupla</button><button id="hAiTurn">✦ IA tática: jogar meu turno</button><button id="hEnd">Encerrar turno</button></div>
 <div class="hlog" id="hLog">✦ O registro da batalha aparecerá aqui.</div>`;
 const lobby=document.getElementById('arcOnlineLobby');if(lobby)lobby.insertAdjacentElement('afterend',root);else document.body.appendChild(root);
-const $=id=>document.getElementById(id),api=()=>window.ArcanumOnline;let state=null,lastRoomId=null;
+const $=id=>document.getElementById(id),api=()=>window.ArcanumOnline;let state=null,lastRoomId=null,aiRunning=false,aiAttemptKey='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function unit(p,i,hp,me){const life=Math.max(0,Number(hp[i])||3000),active=p?.active,picks=(p?.deck||[]).map(c=>c.name).join(' · '),name=active?.name||(p?.name||p?.display_name||'Aguardando duelista'),detail=active?'ENTIDADE MANIFESTADA · ATQ '+active.atk+' / DEF '+active.def:(p?picks||'Escalação pendente':'Lugar livre');return '<div class="hunit '+(me?'hyou':'')+'"><div class="hsigil">'+(active?'✧':'◇')+'</div><b>'+esc(name)+'</b><small>'+esc(detail)+'</small><div class="hhp"><i style="width:'+Math.min(100,life/30)+'%"></i></div><small>♥ '+life+' PV '+(p?.guard?' · ESCUDO ATIVO':'')+'</small></div>';}
+function unit(p,i,hp,me){const rawLife=hp?.[i],life=Math.max(0,rawLife===undefined?3000:(Number.isFinite(Number(rawLife))?Number(rawLife):3000)),active=p?.active,picks=(p?.deck||[]).map(c=>c.name).join(' · '),name=active?.name||(p?.name||p?.display_name||'Aguardando duelista'),detail=active?'ENTIDADE MANIFESTADA · ATQ '+active.atk+' / DEF '+active.def:(p?picks||'Escalação pendente':'Lugar livre');return '<div class="hunit '+(me?'hyou':'')+'"><div class="hsigil">'+(active?'✧':'◇')+'</div><b>'+esc(name)+'</b><small>'+esc(detail)+'</small><div class="hhp"><i style="width:'+Math.min(100,life/30)+'%"></i></div><small>♥ '+life+' PV '+(p?.guard?' · ESCUDO ATIVO':'')+'</small></div>';}
 function entityStyle(name,deck){
  const s=(name+' '+deck).toLowerCase();
  if(/fogo|chama|inferno|brasa|sek(h)?met|vulc|drag[aã]o/.test(s))return 'flame';
@@ -276,8 +276,11 @@ function render(){
  $('hTeamB').innerHTML=[2,3].map(i=>unit(slots[i],i,hp,seat===i)).join('');
  renderStage(gs,ps,hp,seat);
  const myTurn=!waiting&&seat!==null&&gs.turnSeat===seat+1&&gs.winner===null;
- $('hTurn').textContent=waiting?'Aguardando as quatro escalações e o início do duelo':gs.winner!==null?'🏆 Vitória da Dupla '+(gs.winner===0?'A':'B'):'RODADA '+(gs.round||1)+' · VEZ DA POSIÇÃO '+gs.turnSeat+(myTurn?' · SUA VEZ':'');
- $('hStatus').textContent=waiting?'Sala '+room.code+' · '+players.length+'/4 duelistas conectados.':(myTurn?'Sua vez! Escolha uma ação holográfica.':'Combate em andamento · Sala '+room.code);
+ const oracleMatch=gs.mode==='solo_ai';
+ $('hAiTurn').hidden=oracleMatch;
+ $('hEnd').textContent=oracleMatch?'Encerrar turno · vez do Oráculo':'Encerrar turno';
+ $('hTurn').textContent=waiting?'Aguardando as quatro escalações e o início do duelo':gs.winner!==null?(oracleMatch?(gs.winner===0?'🏆 VOCÊ DERROTOU O ORÁCULO':'☠ O ORÁCULO VENCEU'):'🏆 Vitória da Dupla '+(gs.winner===0?'A':'B')):'RODADA '+(gs.round||1)+' · '+(oracleMatch?(gs.turnSeat===1?'SUA VEZ':'VEZ DO ORÁCULO'):'VEZ DA POSIÇÃO '+gs.turnSeat)+(myTurn&&!oracleMatch?' · SUA VEZ':'');
+ $('hStatus').textContent=waiting?'Sala '+room.code+' · '+players.length+'/4 duelistas conectados.':(myTurn?'Sua vez! Escolha uma ação holográfica.':oracleMatch&&gs.turnSeat===3?'O Oráculo está analisando o campo…':'Combate em andamento · Sala '+room.code);
  renderBoard(ps,seat,hp,myTurn);
  const previousCard=$('hCard').value,previousEntity=$('hEntity').value,previousTarget=$('hTarget').value;
  const me=ps[seat]||null,deck=me?.deck||[],entities=Array.isArray(me?.entities)?me.entities:(me?.active?[{card:me.active,position:me.position||'attack'}]:[]);
@@ -297,7 +300,7 @@ function render(){
  $('hEntity').disabled=!myTurn||!entities.length;
  $('hAttack').disabled=!myTurn||!selected||selected.position!=='attack'||!!selected.attacked||!targets.length;
  $('hPower').disabled=!myTurn||!selected||selected.position!=='attack'||!!selected.skillUsed||!!selected.attacked||!targets.length;
- $('hGuard').disabled=!myTurn;$('hAiTurn').disabled=!myTurn;$('hEnd').disabled=!myTurn;
+ $('hGuard').disabled=!myTurn;$('hAiTurn').disabled=!myTurn||oracleMatch;$('hEnd').disabled=!myTurn;
  $('hCard').disabled=!myTurn||entities.length>=3||!available.length;$('hTarget').disabled=!myTurn||!targets.length;
  $('hLog').innerHTML=(gs.log||[]).slice(-12).map(x=>'<p>✦ '+esc(x)+'</p>').join('')||'✦ A batalha ainda não começou.';
 }
@@ -336,6 +339,18 @@ $('hAiTurn').onclick=async()=>{
  finally{btn.textContent='✦ IA tática: jogar meu turno';btn.disabled=!(state||gs)?.turnSeat||((state||gs).turnSeat!==a.seat+1)||(state||gs).winner!==null;}
 };
 $('hEnd').onclick=()=>send({type:'end'}).catch(e=>$('hStatus').textContent=e.message);
-function bind(){const a=api();if(!a)return false;a.onGameState(gs=>{if(gs){state=gs;render();}});if(a.room){if(a.room.id!==lastRoomId){lastRoomId=a.room.id;state=a.room.game_state||null;}render();}return true;}
+async function maybeRunOracle(){
+ const a=api(),gs=state||a?.room?.game_state;
+ if(!a?.room||a.seat!==0||gs?.mode!=='solo_ai'||gs.turnSeat!==3||gs.winner!==null){aiAttemptKey='';return;}
+ const key=a.room.id+':'+(gs.round||1)+':'+gs.turnSeat;
+ if(aiRunning||aiAttemptKey===key)return;
+ aiRunning=true;aiAttemptKey=key;$('hStatus').textContent='O Oráculo está escolhendo sua jogada…';
+ try{
+  const result=await a.takeAiTurn();
+  if(result?.state){state=result.state;render();}
+ }catch(e){$('hStatus').textContent='O Oráculo não conseguiu concluir a jogada: '+(e.message||e)+'. Recarregue a arena para tentar novamente.';}
+ finally{aiRunning=false;}
+}
+function bind(){const a=api();if(!a)return false;a.onGameState(gs=>{if(gs){state=gs;render();if(gs.mode==='solo_ai'&&gs.turnSeat===3&&gs.winner===null)maybeRunOracle();}});if(a.room){if(a.room.id!==lastRoomId){lastRoomId=a.room.id;state=a.room.game_state||null;}render();if(state?.mode==='solo_ai'&&state.turnSeat===3&&state.winner===null)maybeRunOracle();}return true;}
 const poll=setInterval(bind,700);window.addEventListener('beforeunload',()=>clearInterval(poll));
 })();

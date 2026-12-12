@@ -426,6 +426,7 @@
  <div class="arc-online-controls">
   <input id="arcOnlineCode" maxlength="6" placeholder="CÓDIGO DO AMIGO (opcional)" autocomplete="off" aria-label="Código da sala">
   <button type="button" class="primary" id="arcOnlineEnter">⚔ CRIAR MINHA SALA</button>
+  <button type="button" id="arcOnlineAI">♛ DESAFIAR O ORÁCULO (IA)</button>
  </div>
  <div class="arc-online-note" id="arcOnlineStatus">Escolha 3 entidades. Você será trazida automaticamente para cá. Sem código, o botão cria uma sala; com código, entra na sala do amigo.</div>
  <div id="arcOnlineLobby" class="hidden">
@@ -1409,7 +1410,7 @@ initOnline();
 })();
 </script>
 <script src="progression.js"></script>
-<script src="hologram-arena.js?v=16"></script>
+<script src="hologram-arena.js?v=17"></script>
 <script src="solo-3d-arena.js?v=1"></script>\n<script src="duel-board.js?v=4"></script>
 <style>
 .arc-online-arena{border:1px solid #b99458;background:linear-gradient(145deg,#17111f,#0e0b14);box-shadow:0 12px 35px #0006}
@@ -1554,6 +1555,7 @@ initOnline();
   get players(){return roomPlayers;},get seat(){return mySeat;},
   onGameState(fn){onGameState=fn;if(liveGameState)fn(liveGameState);},
   async sendAction(action){if(!roomId||!currentUser)throw new Error('Entre em uma sala primeiro.');const {data,error}=await client().rpc('arcanum_submit_action',{p_room_id:roomId,p_action:action});if(error)throw error;liveGameState=data?.state||liveGameState;if(liveGameState&&onGameState)onGameState(liveGameState);return data;}
+  ,async takeAiTurn(){if(!roomId||!currentUser)throw new Error('Entre em uma sala primeiro.');const {data,error}=await client().rpc('arcanum_ai_take_turn',{p_room_id:roomId});if(error)throw error;liveGameState=data?.state||liveGameState;if(liveGameState&&onGameState)onGameState(liveGameState);return data;}
  };
  async function renderRoom(){
   const sb=client();if(!sb||!roomId)return;if(refreshing){refreshPending=true;return;}refreshing=true;
@@ -1566,16 +1568,16 @@ initOnline();
    if(rr.error)throw rr.error;if(pp.error)throw pp.error;if(ee.error)throw ee.error;
    const room=rr.data,players=pp.data||[];roomPlayers=players;mySeat=players.find(p=>p.player_id===currentUser?.id)?Number(players.find(p=>p.player_id===currentUser?.id).seat)-1:null;roomCode=room.code;hostId=room.host_id;liveGameState=room.game_state||null;liveRoomStatus=room.status;if(room.status==='playing'&&onGameState)onGameState(liveGameState);
    $('arcOnlineRoomCode').textContent=roomCode;
-   const slot=(seat)=>{const p=players.find(x=>x.seat===seat);return '<div class="arc-seat '+(p?'':'empty')+'"><span>'+(p?'♟ '+safe(p.display_name):'＋ Aguardando jogador '+seat)+'</span><small>'+(p?(p.player_id===currentUser?.id?'VOCÊ':'CONECTADO'):'LIVRE')+'</small></div>';};
+   const slot=(seat)=>{const p=players.find(x=>x.seat===seat);if(liveGameState?.mode==='solo_ai'&&seat===3)return '<div class="arc-seat"><span>♛ Oráculo do ARCANUM</span><small>ADVERSÁRIO CONTROLADO PELA IA</small></div>';if(liveGameState?.mode==='solo_ai'&&(seat===2||seat===4))return '<div class="arc-seat empty"><span>—</span><small>FORA DO DUELO INDIVIDUAL</small></div>';return '<div class="arc-seat '+(p?'':'empty')+'"><span>'+(p?'♟ '+safe(p.display_name):'＋ Aguardando jogador '+seat)+'</span><small>'+(p?(p.player_id===currentUser?.id?'VOCÊ':'CONECTADO'):'LIVRE')+'</small></div>';};
    $('arcOnlineTeamA').innerHTML=slot(1)+slot(2);
    $('arcOnlineTeamB').innerHTML=slot(3)+slot(4);
    const events=(ee.data||[]).slice().reverse();
    const loadouts={};events.filter(e=>e.event_type==='presence'&&e.payload?.kind==='loadout').forEach(e=>{loadouts[e.player_id]=e.payload.cards||[];});
    const allReady=players.length===4&&players.every(p=>(loadouts[p.player_id]||[]).length===3);
-   $('arcOnlineStart').disabled=!(allReady&&hostId===currentUser?.id&&room.status==='waiting');
-   $('arcOnlineStart').textContent=room.status==='playing'?'⚔ Partida iniciada':allReady?'⚔ Iniciar duelo 2×2':players.length<4?'⚔ Aguardando jogadores ('+players.length+'/4)':'⚔ Aguardando as 4 escalações';
-   status(room.status==='playing'?'Arena aberta! As quatro posições estão conectadas.':allReady?'As quatro equipes estão prontas. O anfitrião pode iniciar.':'Compartilhe o código e aguarde os quatro jogadores escolherem suas entidades.');
-   $('arcOnlineLoadouts').innerHTML=players.map(p=>{const cards=loadouts[p.player_id]||[];return '<div class="arc-online-loadout"><b>'+safe(p.display_name)+'</b><small>'+ (cards.length===3?cards.map(c=>safe(c.name)+' · '+safe(c.deck)).join(' / '):'Escolhendo 3 entidades…')+'</small></div>';}).join('');
+   $('arcOnlineStart').disabled=liveGameState?.mode==='solo_ai'||!(allReady&&hostId===currentUser?.id&&room.status==='waiting');
+   $('arcOnlineStart').textContent=liveGameState?.mode==='solo_ai'?'♛ Duelo individual ativo':room.status==='playing'?'⚔ Partida iniciada':allReady?'⚔ Iniciar duelo 2×2':players.length<4?'⚔ Aguardando jogadores ('+players.length+'/4)':'⚔ Aguardando as 4 escalações';
+   status(liveGameState?.mode==='solo_ai'?'Duelo individual ativo: você contra o Oráculo do ARCANUM.':room.status==='playing'?'Arena aberta! As quatro posições estão conectadas.':allReady?'As quatro equipes estão prontas. O anfitrião pode iniciar.':'Compartilhe o código e aguarde os quatro jogadores escolherem suas entidades.');
+   $('arcOnlineLoadouts').innerHTML=players.map(p=>{const cards=loadouts[p.player_id]||[];return '<div class="arc-online-loadout"><b>'+safe(p.display_name)+'</b><small>'+ (cards.length===3?cards.map(c=>safe(c.name)+' · '+safe(c.deck)).join(' / '):'Escolhendo 3 entidades…')+'</small></div>';}).join('')+(liveGameState?.mode==='solo_ai'?'<div class="arc-online-loadout"><b>♛ Oráculo do ARCANUM · IA</b><small>Guardião do Vazio / Serpente do Eclipse / Oráculo Carmesim</small></div>':'');
    const chats=events.filter(e=>e.event_type==='chat');$('arcOnlineChatLog').innerHTML=chats.map(e=>'<p><b>'+safe(e.payload?.username||'Duelista')+':</b> '+safe(e.payload?.text||'')+'</p>').join('')||'<p>✦ O chat da sala começa aqui.</p>';
    $('arcOnlineChatLog').scrollTop=$('arcOnlineChatLog').scrollHeight;
    const battle=$('arcOnlineBattle');battle.classList.remove('hidden');
@@ -1631,6 +1633,19 @@ initOnline();
   finally{button.disabled=false;}
  }
  $('arcOnlineEnter').onclick=enterOnlineRoom;
+ $('arcOnlineAI').onclick=async()=>{
+  const button=$('arcOnlineAI'),cards=window.arcanumFriendSelection||[];
+  if(cards.length!==3){status('Escolha suas três entidades antes de desafiar o Oráculo.');return;}
+  button.disabled=true;button.textContent='♛ ABRINDO PORTAL…';
+  try{
+   const user=await auth();if(!user)return;
+   const {data,error}=await client().rpc('arcanum_create_ai_match',{p_display_name:$('nameInput')?.value||'Duelista',p_cards:cards});
+   if(error)throw error;
+   await openRoom(data);
+   status('PORTAL ABERTO! Você enfrenta o Oráculo do ARCANUM. Quando encerrar seu turno, ele jogará automaticamente.');
+  }catch(e){console.error('ARCANUM AI match:',e);status('NÃO FOI POSSÍVEL INICIAR O DUELO CONTRA A IA: '+(e?.message||String(e)));}
+  finally{button.disabled=false;button.textContent='♛ DESAFIAR O ORÁCULO (IA)';}
+ };
  function updateEnterButton(){const code=$('arcOnlineCode').value.trim();$('arcOnlineEnter').textContent=code?'⚔ ENTRAR NA SALA':'⚔ CRIAR MINHA SALA';}
  $('arcOnlineCode').addEventListener('input',updateEnterButton);
  $('arcOnlineStart').onclick=async()=>{
