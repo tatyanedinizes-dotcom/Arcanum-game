@@ -259,8 +259,11 @@ jobs:
                 await window.ArcanumOnline.sendAction({ type: 'end' });
               });
               await clients[3].page.waitForFunction(() => window.ArcanumOnline?.room?.game_state?.turnSeat === 4, { timeout: 15000 });
-              await clients[3].page.evaluate(async () => window.ArcanumOnline.sendAction({ type: 'end' }));
-              await clients[0].page.waitForFunction(() => window.ArcanumOnline?.room?.game_state?.turnSeat === 1, { timeout: 15000 });
+              const roundStartSeat = await clients[3].page.evaluate(async () => {
+                const result = await window.ArcanumOnline.sendAction({ type: 'end' });
+                return result?.state?.turnSeat;
+              });
+              if (roundStartSeat !== 1) fail('O turno não retornou à primeira posição após a rodada', roundStartSeat);
               const cardCombat = await clients[0].page.evaluate(async () => {
                 const first = await window.ArcanumOnline.sendAction({ type: 'attack', entityIndex: 1, targetSeat: 3, targetEntityIndex: 0 });
                 let repeated;
