@@ -694,6 +694,7 @@ function renderFriendCards(){
   else if(friendSelected.length<3)friendSelected.push(name);
   renderFriendCards();saveFriendSelection();
  });
+ el('friendCardGrid').querySelectorAll('.team-pick').forEach(card=>card.onclick=e=>{if(e.target.closest('button'))return;card.querySelector('[data-friend-card]')?.click();});
 }
 function initFriendLoadout(){
  try{const saved=JSON.parse(localStorage.getItem('arcanum_friend_selection')||'[]');friendSelected=saved.map(x=>x.name).filter(Boolean).slice(0,3);}catch(e){friendSelected=[];}
