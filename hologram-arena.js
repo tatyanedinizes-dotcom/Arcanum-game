@@ -131,7 +131,7 @@ const root=document.createElement('section');root.id='arcHolo';root.innerHTML=`
 <div class="battle-stage" id="hStage"><div class="spell"></div><div class="fighters" id="hVisualA"></div><div class="clash">⚡</div><div class="fighters" id="hVisualB"></div></div>
 <div class="hboard" id="hBoard" aria-label="Campo de cartas dos quatro duelistas"></div>
 <div class="hteams"><div class="hteam"><h3>✦ DUPLA A</h3><div class="hunits" id="hTeamA"></div></div><div class="hteam"><h3>✧ DUPLA B</h3><div class="hunits" id="hTeamB"></div></div></div>
-<div class="hcontrols"><select id="hCard"><option value="0">Entidade 1</option><option value="1">Entidade 2</option><option value="2">Entidade 3</option></select><button class="primary" id="hSummon">✧ Invocar</button><select id="hEntity"><option value="0">Atacante 1</option></select><select id="hTarget"></select><button id="hAttack">⚔ Atacar</button><button id="hPower">✦ Poder especial</button><button id="hGuard">🛡 Proteger dupla</button><button id="hAiTurn">✦ IA tática: jogar meu turno</button><button id="hEnd">Encerrar turno</button></div>
+<div class="hcontrols"><select id="hCard"><option value="0">Entidade 1</option><option value="1">Entidade 2</option><option value="2">Entidade 3</option></select><button class="primary" id="hSummon">✧ Invocar</button><select id="hEntity"><option value="0">Atacante 1</option></select><button id="hPosition" type="button" hidden>🛡 Posição: ataque</button><select id="hTarget"></select><button id="hAttack">⚔ Atacar</button><button id="hPower">✦ Poder especial</button><button id="hGuard">🛡 Proteger dupla</button><button id="hAiTurn">✦ IA tática: jogar meu turno</button><button id="hEnd">Encerrar turno</button></div>
 <div class="hlog" id="hLog">✦ O registro da batalha aparecerá aqui.</div>`;
 const lobby=document.getElementById('arcOnlineLobby');if(lobby)lobby.insertAdjacentElement('afterend',root);else document.body.appendChild(root);
 const $=id=>document.getElementById(id),api=()=>window.ArcanumOnline;let state=null,lastRoomId=null;
@@ -279,17 +279,18 @@ function render(){
  $('hTurn').textContent=waiting?'Aguardando as quatro escalações e o início do duelo':gs.winner!==null?'🏆 Vitória da Dupla '+(gs.winner===0?'A':'B'):'RODADA '+(gs.round||1)+' · VEZ DA POSIÇÃO '+gs.turnSeat+(myTurn?' · SUA VEZ':'');
  $('hStatus').textContent=waiting?'Sala '+room.code+' · '+players.length+'/4 duelistas conectados.':(myTurn?'Sua vez! Escolha uma ação holográfica.':'Combate em andamento · Sala '+room.code);
  renderBoard(ps,seat,hp,myTurn);
+ const previousCard=$('hCard').value,previousEntity=$('hEntity').value,previousTarget=$('hTarget').value;
  const me=ps[seat]||null,deck=me?.deck||[],entities=Array.isArray(me?.entities)?me.entities:(me?.active?[{card:me.active,position:me.position||'attack'}]:[]);
  const used=entities.map(e=>Number(e.cardIndex)).filter(Number.isInteger),available=deck.map((c,i)=>({c,i})).filter(x=>!used.includes(x.i));
- $('hCard').innerHTML=available.map(x=>'<option value="'+x.i+'">'+esc(x.c.name)+' · '+esc(x.c.deck)+'</option>').join('')||'<option value="">Todas invocadas</option>';
- $('hEntity').innerHTML=entities.map((e,i)=>'<option value="'+i+'">'+esc(e.card?.name||'Entidade '+(i+1))+' · '+(e.position==='defense'?'DEF':'ATQ')+'</option>').join('')||'<option value="0">Nenhum atacante</option>';
+ $('hCard').innerHTML=available.map(x=>'<option value="'+x.i+'">'+esc(x.c.name)+' · '+esc(x.c.deck)+'</option>').join('')||'<option value="">Todas invocadas</option>';if(available.some(x=>String(x.i)===previousCard))$('hCard').value=previousCard;
+ $('hEntity').innerHTML=entities.map((e,i)=>'<option value="'+i+'">'+esc(e.card?.name||'Entidade '+(i+1))+' · '+(e.position==='defense'?'DEF':'ATQ')+'</option>').join('')||'<option value="0">Nenhum atacante</option>';if(entities[Number(previousEntity)])$('hEntity').value=previousEntity;
  const foes=seat!==null&&seat<2?[2,3]:[0,1],targets=[];
  foes.filter(i=>Number(hp[i]||0)>0).forEach(i=>{
   const enemy=ps[i]||{},enemyEntities=Array.isArray(enemy.entities)?enemy.entities:(enemy.active?[{card:enemy.active}]:[]);
   if(enemyEntities.length)enemyEntities.forEach((e,j)=>targets.push({value:(i+1)+':'+j,label:'Posição '+(i+1)+' · '+(e.card?.name||'Entidade '+(j+1))+' · '+(e.position==='defense'?'DEF':'ATQ')}));
   else targets.push({value:(i+1)+':0',label:'Posição '+(i+1)+' · ataque direto'});
  });
- $('hTarget').innerHTML=targets.map(t=>'<option value="'+t.value+'">'+esc(t.label)+'</option>').join('')||'<option value="">Sem alvo disponível</option>';
+ $('hTarget').innerHTML=targets.map(t=>'<option value="'+t.value+'">'+esc(t.label)+'</option>').join('')||'<option value="">Sem alvo disponível</option>';if(targets.some(t=>t.value===previousTarget))$('hTarget').value=previousTarget;
  const selected=entities[Number($('hEntity').value)||0],hasAttack=entities.some(e=>e.position==='attack'&&!e.attacked);
  $('hPosition').textContent='🛡 Posição: '+(entities[0]?.position==='defense'?'defesa':'ataque');$('hPosition').disabled=true;$('hPosition').hidden=true;
  $('hSummon').disabled=!myTurn||entities.length>=3||!available.length;
