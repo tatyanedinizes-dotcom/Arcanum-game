@@ -104,6 +104,7 @@ const css=`
 @media(max-width:600px){#arcHolo{padding:11px}#arcHolo .hteams{grid-template-columns:1fr}#arcHolo .hunit{min-height:130px}}
 `;
 const st=document.createElement('style');st.textContent=css+"#arcHolo .battle-stage.fx-attack.from-left .fighter.caster .avatar{animation:lungeRight .62s cubic-bezier(.2,.8,.2,1) 1!important}\n#arcHolo .battle-stage.fx-attack.from-right .fighter.caster .avatar{animation:lungeLeft .62s cubic-bezier(.2,.8,.2,1) 1!important}\n#arcHolo .battle-stage.fx-attack.from-left .fighter.target .avatar{animation:hitRight .48s ease-out .48s 1!important}\n#arcHolo .battle-stage.fx-attack.from-right .fighter.target .avatar{animation:hitLeft .48s ease-out .48s 1!important}\n#arcHolo .battle-stage.fx-skill.from-left .fighter.caster .avatar{animation:spellCastRight .85s ease-out 1!important}\n#arcHolo .battle-stage.fx-skill.from-right .fighter.caster .avatar{animation:spellCastLeft .85s ease-out 1!important}\n#arcHolo .battle-stage .projectile{position:absolute;z-index:5;top:48%;width:18px;height:18px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 15%,#a7f5ff 30%,#28bfff 58%,transparent 72%);filter:drop-shadow(0 0 10px #7ceeff);opacity:0}\n#arcHolo .battle-stage.from-left .projectile{left:28%;animation:boltRight .65s ease-in forwards}\n#arcHolo .battle-stage.from-right .projectile{right:28%;animation:boltLeft .65s ease-in forwards}\n#arcHolo .battle-stage.fx-skill .projectile{width:34px;height:34px;top:43%;background:radial-gradient(circle,#fff8ce 0 12%,#ffc65c 25%,#d05cff 55%,transparent 72%);filter:drop-shadow(0 0 18px #ffbd5c)}\n#arcHolo .battle-stage .hit-flash{position:absolute;z-index:4;inset:0;pointer-events:none;background:radial-gradient(circle at 75% 50%,#fff 0 1%,#ffdb8b99 2% 5%,transparent 22%);opacity:0}\n#arcHolo .battle-stage.from-right .hit-flash{background:radial-gradient(circle at 25% 50%,#fff 0 1%,#ffdb8b99 2% 5%,transparent 22%)}\n#arcHolo .battle-stage.fx-attack .hit-flash,#arcHolo .battle-stage.fx-skill .hit-flash{animation:flashHit .55s ease-out .55s 1}\n#arcHolo .battle-stage .clash{min-width:40px}\n@keyframes boltRight{0%{opacity:0;transform:translate(0,0) scale(.5)}12%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(270%,0) scale(1.7)}}\n@keyframes boltLeft{0%{opacity:0;transform:translate(0,0) scale(.5)}12%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(-270%,0) scale(1.7)}}\n@keyframes hitRight{0%,100%{transform:translateX(0)}40%{transform:translateX(25px) rotate(10deg) scale(.9)}}\n@keyframes hitLeft{0%,100%{transform:translateX(0)}40%{transform:translateX(-25px) rotate(-10deg) scale(.9)}}\n@keyframes spellCastRight{0%,100%{transform:translateX(0) scale(1)}40%{transform:translateX(12px) scale(1.2)}}\n@keyframes spellCastLeft{0%,100%{transform:translateX(0) scale(1)}40%{transform:translateX(-12px) scale(1.2)}}\n";document.head.appendChild(st);
+const style3d=document.createElement('style');style3d.textContent=`#arcHolo .battle-stage{min-height:360px!important;isolation:isolate}#arcHolo .arcanum-3d-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}#arcHolo .battle-stage.three-ready .fighter .avatar{display:none}#arcHolo .battle-stage.three-ready .fighters{z-index:2;align-items:flex-end;pointer-events:none}#arcHolo .battle-stage.three-ready .fighter{width:49%;padding-top:245px;background:linear-gradient(0deg,#071322dd,transparent);border-radius:8px}#arcHolo .battle-stage.three-ready .fighter b{font-size:13px;text-shadow:0 2px 6px #000}#arcHolo .battle-stage.three-ready .clash{z-index:3;align-self:center;text-shadow:0 0 20px #fff,0 0 35px #53dfff}@media(max-width:600px){#arcHolo .battle-stage{min-height:300px!important;padding:8px 2px!important;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)!important}#arcHolo .battle-stage.three-ready .fighter{padding-top:205px}#arcHolo .battle-stage.three-ready .fighter b{font-size:10px}#arcHolo .battle-stage.three-ready .fighter small{font-size:8px}}`;document.head.appendChild(style3d);
 const root=document.createElement('section');root.id='arcHolo';root.innerHTML=`
 <h2>✦ PROJEÇÃO HOLOGRÁFICA · ARCANUM</h2><div class="hsub">Arena online 2×2 · quatro duelistas · duas alianças</div>
 <div class="hstatus" id="hStatus">Entre em uma sala para materializar os combatentes.</div><div class="hturn" id="hTurn">Aguardando a abertura do portal</div><div class="action-banner" id="hActionBanner"><strong>CAMPO DE BATALHA</strong><small>As ações confirmadas aparecerão aqui para todos os duelistas.</small></div>
@@ -135,8 +136,83 @@ function characterArt(p,i){
  const wings=wing?'<g class="wings" fill="'+deep+'" stroke="'+accent+'" stroke-width="2"><path d="M42 67 Q4 27 5 66 Q8 101 45 110 L54 91Z"/><path d="M78 67 Q116 27 115 66 Q112 101 75 110 L66 91Z"/></g>':'';
  return '<svg viewBox="0 0 120 170" role="img" aria-label="'+esc(name)+'"><defs><linearGradient id="body'+i+'" x1="0" x2="1" y1="0" y2="1"><stop stop-color="'+accent+'"/><stop offset="1" stop-color="'+deep+'"/></linearGradient><radialGradient id="glow'+i+'"><stop stop-color="'+accent+'" stop-opacity=".65"/><stop offset="1" stop-color="'+accent+'" stop-opacity="0"/></radialGradient></defs><ellipse class="aura" cx="60" cy="92" rx="56" ry="75" fill="url(#glow'+i+')"/>'+wings+horns+crown+'<g class="cape"><path d="M37 67 Q60 52 83 67 L105 151 Q61 169 15 151Z" fill="'+deep+'" stroke="'+accent+'" stroke-width="2"/><path d="M43 75 L60 145 77 75" fill="none" stroke="'+accent+'" stroke-opacity=".6" stroke-width="3"/></g><path d="M39 59 Q60 46 81 59 L91 113 76 129 44 129 29 113Z" fill="url(#body'+i+')" stroke="#e8d4a9" stroke-width="2"/><path d="M43 40 Q42 20 60 20 Q79 20 78 41 L73 59 Q60 72 47 58Z" fill="'+head+'" stroke="#332334" stroke-width="2"/><path d="M43 38 Q45 14 63 17 Q82 18 79 42 L71 33 Q60 26 48 39Z" fill="#24182b"/><g class="eyes" fill="'+accent+'"><ellipse cx="51" cy="44" rx="4" ry="2.5"/><ellipse cx="69" cy="44" rx="4" ry="2.5"/></g><path d="M51 53 Q60 59 69 53" fill="none" stroke="#542d36" stroke-width="2"/><path d="M38 68 L18 102 28 111 47 84 M82 68 L102 102 92 111 73 84" fill="none" stroke="'+head+'" stroke-width="9" stroke-linecap="round"/><g class="weapon" stroke="'+accent+'" stroke-width="4" stroke-linecap="round"><path d="M95 79 L110 27"/><path d="M103 34 L116 42 108 48"/></g><path d="M48 128 L43 158 M72 128 L78 158" stroke="#21182b" stroke-width="12" stroke-linecap="round"/><path d="M33 160 L50 160 M70 160 L88 160" stroke="'+accent+'" stroke-width="6" stroke-linecap="round"/></svg>';
 }
+
+/* Arena 3D procedural: modelos articulados reais em Three.js, sem sprites SVG. */
+let THREE=null,scene3d=null,camera3d=null,renderer3d=null,actors3d=[],clock3d=0,last3dEvent='',fx3d=null,resize3d=null;
+const palette3d={flame:0xff713b,shadow:0xb18aff,storm:0x9ceeff,nature:0x79e49a,tide:0x4abfff,cosmos:0xffd77b};
+function mat3d(color,metalness=.15,roughness=.48,emissive=0){return new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?0.35:0});}
+function mesh3d(g,m,parent,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o;}
+function makeActor3d(p,index){
+ const c=p?.active||p?.deck?.[0]||{},name=c.name||p?.name||p?.display_name||'Entidade',style=entityStyle(name,c.deck||''),glow=palette3d[style]||0x9ceeff;
+ const group=new THREE.Group(),body=mat3d(style==='shadow'?0x332448:0x51405e,.35),cloth=mat3d(glow,.35,.34,glow),skin=mat3d(0xc99579),dark=mat3d(0x171323,.25),gold=mat3d(0xe4c477,.75,.25,0x6a4510);
+ const torso=mesh3d(new THREE.CylinderGeometry(.34,.48,.92,12),body,group,0,1.35,0);torso.rotation.z=-.03;
+ mesh3d(new THREE.SphereGeometry(.27,18,14),skin,group,0,2.12,0);
+ mesh3d(new THREE.SphereGeometry(.29,18,14,0,Math.PI*2,0,Math.PI*.56),dark,group,0,2.19,0);
+ mesh3d(new THREE.BoxGeometry(.12,.035,.035),cloth,group,-.105,2.12,.245);
+ mesh3d(new THREE.BoxGeometry(.12,.035,.035),cloth,group,.105,2.12,.245);
+ const cape=mesh3d(new THREE.ConeGeometry(.68,1.42,8,1,true),cloth,group,0,1.12,-.25);cape.rotation.x=Math.PI;
+ const armL=new THREE.Group();armL.position.set(-.42,1.72,0);group.add(armL);
+ mesh3d(new THREE.CylinderGeometry(.12,.105,.62,9),skin,armL,0,-.3,0);
+ mesh3d(new THREE.SphereGeometry(.13,10,8),gold,armL,0,-.64,.02);
+ const armR=new THREE.Group();armR.position.set(.42,1.72,0);group.add(armR);
+ mesh3d(new THREE.CylinderGeometry(.12,.105,.62,9),skin,armR,0,-.3,0);
+ mesh3d(new THREE.SphereGeometry(.13,10,8),gold,armR,0,-.64,.02);
+ const legL=new THREE.Group();legL.position.set(-.2,.92,0);group.add(legL);
+ mesh3d(new THREE.CylinderGeometry(.15,.12,.62,9),dark,legL,0,-.3,0);
+ mesh3d(new THREE.BoxGeometry(.26,.16,.4),gold,legL,0,-.62,.1);
+ const legR=new THREE.Group();legR.position.set(.2,.92,0);group.add(legR);
+ mesh3d(new THREE.CylinderGeometry(.15,.12,.62,9),dark,legR,0,-.3,0);
+ mesh3d(new THREE.BoxGeometry(.26,.16,.4),gold,legR,0,-.62,.1);
+ // Adornos distintos por grimório e nome da entidade.
+ const demon=/dem[oô]nio/i.test(c.deck||p?.deck?.[0]?.deck||''),goddess=/deus/i.test(c.deck||p?.deck?.[0]?.deck||'');
+ if(demon){for(const side of [-1,1]){const horn=mesh3d(new THREE.ConeGeometry(.105,.55,8),gold,group,side*.19,2.52,-.02);horn.rotation.z=side*-.42;}}
+ else if(goddess){const crown=mesh3d(new THREE.TorusGeometry(.3,.045,8,24),gold,group,0,2.43,0);crown.rotation.x=Math.PI/2;for(let k=0;k<5;k++)mesh3d(new THREE.ConeGeometry(.045,.22,6),gold,group,(k-2)*.12,2.59-Math.abs(k-2)*.035,0);}
+ else {mesh3d(new THREE.TorusGeometry(.31,.035,8,24),cloth,group,0,2.38,0).rotation.x=Math.PI/2;}
+ // Asas tridimensionais para demónios e deusas.
+ if(demon||goddess){for(const side of [-1,1]){const wing=mesh3d(new THREE.SphereGeometry(.48,.12===0?8:12,10),cloth,group,side*.58,1.65,-.18);wing.scale.set(.85,1.35,.18);wing.rotation.z=side*-.5;}}
+ const weapon=mesh3d(new THREE.CylinderGeometry(.035,.05,.95,8),gold,group,.68,1.42,.05);weapon.rotation.z=-.2;
+ mesh3d(new THREE.OctahedronGeometry(.16),cloth,group,.78,1.94,.05);
+ const aura=mesh3d(new THREE.TorusGeometry(.72,.018,6,40),cloth,group,0,.08,0);aura.rotation.x=Math.PI/2;
+ group.userData={name,style,glow,armL,armR,legL,legR,cape,weapon,aura,baseX:index<2?-1:1,baseY:0};
+ return group;
+}
+async function init3d(){
+ if(renderer3d)return true;
+ try{
+  THREE=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+  const stage=$('hStage');if(!stage)return false;
+  scene3d=new THREE.Scene();scene3d.fog=new THREE.Fog(0x071322,11,26);
+  camera3d=new THREE.PerspectiveCamera(36,1,.1,80);camera3d.position.set(0,5.1,14.2);camera3d.lookAt(0,1.05,0);
+  renderer3d=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+  renderer3d.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer3d.setSize(stage.clientWidth,stage.clientHeight);
+  renderer3d.outputColorSpace=THREE.SRGBColorSpace;renderer3d.toneMapping=THREE.ACESFilmicToneMapping;renderer3d.toneMappingExposure=1.2;
+  renderer3d.domElement.className='arcanum-3d-canvas';stage.prepend(renderer3d.domElement);stage.classList.add('three-ready');
+  scene3d.add(new THREE.HemisphereLight(0x9edfff,0x24122f,2.1));
+  const key=new THREE.DirectionalLight(0xffdfb0,3.2);key.position.set(-4,8,7);scene3d.add(key);
+  const rim=new THREE.PointLight(0x35cfff,24,18);rim.position.set(0,4,-4);scene3d.add(rim);
+  const floor=mesh3d(new THREE.CylinderGeometry(5.8,5.8,.22,64),mat3d(0x101d31,.65,.3,0x09223b),scene3d,0,-.15,0);
+  for(let r=1;r<=3;r++){const ring=mesh3d(new THREE.TorusGeometry(1.35*r,.018,6,90),mat3d(r===2?0x4bdcff:0x8c65c9,.5,.3,r===2?0x1d7fa0:0x44226d),scene3d,0,-.025+r*.003,0);ring.rotation.x=Math.PI/2;}
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;const pillar=mesh3d(new THREE.CylinderGeometry(.12,.18,2.4,8),mat3d(0x26354d,.55),scene3d,Math.cos(a)*5.05,1.05,Math.sin(a)*3.1);const orb=mesh3d(new THREE.IcosahedronGeometry(.17,1),mat3d(0x66dfff,.4,.2,0x35bfff),scene3d,pillar.position.x,2.35,pillar.position.z);}
+  actors3d=[0,1,2,3].map(i=>{const a=makeActor3d(null,i);scene3d.add(a);return a;});
+  resize3d=()=>{if(!renderer3d)return;const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);camera3d.aspect=w/h;camera3d.updateProjectionMatrix();renderer3d.setSize(w,h,false);};
+  if(window.ResizeObserver){new ResizeObserver(resize3d).observe(stage);}else window.addEventListener('resize',resize3d);
+  const animate=()=>{if(!renderer3d)return;requestAnimationFrame(animate);const t=performance.now()/1000;
+   actors3d.forEach((a,i)=>{const u=a.userData;a.position.y=.045+Math.sin(t*2.1+i)*.07;a.rotation.y=(i<2?.13:-.13)+Math.sin(t*.7+i)*.045;u.armL.rotation.x=Math.sin(t*2+i)*.12;u.armR.rotation.x=Math.sin(t*2.1+i+1)*.12;u.legL.rotation.x=Math.sin(t*2+i)*.08;u.legR.rotation.x=-Math.sin(t*2+i)*.08;u.cape.rotation.z=Math.sin(t*1.6+i)*.08;u.aura.rotation.z=t*.22;});
+   if(fx3d){const f=fx3d,elapsed=t-f.start,actor=actors3d[f.from],target=actors3d[f.to];if(actor){actor.position.x=actor.userData.baseX*(f.from===0?-2.25:f.from===1?-.75:f.from===2?.75:2.25)+(f.dir*(Math.sin(Math.min(1,elapsed/.48)*Math.PI)*.9));actor.userData.armR.rotation.x=-Math.sin(Math.min(1,elapsed/.48)*Math.PI)*1.8;}if(target&&elapsed>.34){target.rotation.z=Math.sin(Math.min(1,(elapsed-.34)/.3)*Math.PI)*.28;}if(elapsed>1.15){fx3d=null;actors3d.forEach((a,i)=>{a.position.x=[-2.25,-.75,.75,2.25][i];a.rotation.z=0;});}}
+   renderer3d.render(scene3d,camera3d);
+  };actors3d.forEach((a,i)=>a.position.x=[-2.25,-.75,.75,2.25][i]);animate();
+  return true;
+ }catch(e){console.warn('ARCANUM 3D indisponível:',e);const status=$('hStatus');if(status)status.textContent='A cena 3D não carregou neste navegador. Verifique a ligação à internet e recarregue.';return false;}
+}
+function render3dActors(ps,hp,action){
+ if(!renderer3d){init3d().then(ok=>{if(ok)render3dActors(ps,hp,action);});return;}
+ actors3d.forEach((actor,i)=>{const p=ps[i],c=p?.active||p?.deck?.[0]||{},name=c.name||p?.name||p?.display_name||'Entidade';const old=actor.userData.name;if(old!==name){const fresh=makeActor3d(p,i);scene3d.remove(actor);actors3d[i]=fresh;scene3d.add(fresh);fresh.position.x=[-2.25,-.75,.75,2.25][i];}actors3d[i].visible=!!p;actors3d[i].userData.aura.material.emissiveIntensity=(hp[i]||0)>0?.5:.05;});
+ if(action?.eventId&&action.eventId!==last3dEvent){last3dEvent=action.eventId;if(action.type==='attack'||action.type==='skill'){const from=Math.max(0,Math.min(3,(Number(action.seat)||1)-1)),to=Math.max(0,Math.min(3,(Number(action.targetSeat)||((from<2)?3:1))-1));fx3d={from,to,dir:from<2?1:-1,start:performance.now()/1000};}}
+}
+
 function renderStage(gs,ps,hp,seat){
  const stage=$('hStage'),action=gs.lastAction||{},last=(gs.log||[]).slice(-1)[0]||'';
+ render3dActors(ps,hp,action);
  const fx=action.type==='skill'?'skill':action.type==='attack'?'attack':action.type==='summon'?'summon':action.type==='guard'?'guard':'';
  const fighter=(p,i)=>{const c=p?.active||p?.deck?.[0],name=c?.name||p?.name||p?.display_name||'Aguardando',style=entityStyle(name,c?.deck||''),classes=(i===seat?'mine ':'')+(action.seat===i+1?'caster ':'')+(action.targetSeat===i+1?'target ':'')+((hp[i]||0)<=0?'down':'');return '<div class="fighter '+classes+' style-'+style+'"><div class="avatar">'+(p?characterArt(p,i):'<svg viewBox="0 0 120 170"><circle cx="60" cy="65" r="32" fill="#24394a" stroke="#73dfff" stroke-dasharray="4 4"/><text x="60" y="75" text-anchor="middle" fill="#b9f4ff" font-size="32">?</text></svg>')+'</div><b>'+esc(name)+'</b><small>'+((hp[i]||0)>0?(p?.active?'⚔ '+(p.active.atk||0)+' ATQ':p?'Aguardando invocação':'Vaga livre'):'DERROTADO')+'</small><div class="title">'+esc(c?.deck||'')+'</div><small>POSIÇÃO '+(i+1)+' · '+Math.max(0,hp[i]||0)+' PV</small></div>';};
  $('hVisualA').innerHTML=[0,1].map(i=>fighter(ps[i],i)).join('');
