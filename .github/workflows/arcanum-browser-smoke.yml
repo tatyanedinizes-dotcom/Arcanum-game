@@ -265,6 +265,7 @@ jobs:
               });
               if (roundStartSeat !== 1) fail('O turno não retornou à primeira posição após a rodada', roundStartSeat);
               const cardCombat = await clients[0].page.evaluate(async () => {
+                await window.ArcanumOnline.sendAction({ type: 'set_position', entityIndex: 1, position: 'attack' });
                 const first = await window.ArcanumOnline.sendAction({ type: 'attack', entityIndex: 1, targetSeat: 3, targetEntityIndex: 0 });
                 let repeated;
                 try {
