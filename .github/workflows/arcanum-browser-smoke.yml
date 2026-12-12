@@ -204,6 +204,26 @@ jobs:
               if (!attackBoard) fail('Módulo 3: carta não voltou à zona de ataque', attackBoard);
               console.log('MÓDULO 3 PASSOU: carta movida entre ataque e defesa e posição sincronizada nos quatro clientes.');
 
+              // Module 4: resolve a real attack and verify HP, combat animation and shared state on all four clients.
+              await clients[0].page.locator('#hAttack').click();
+              for (let n = 0; n < 4; n++) {
+                await clients[n].page.waitForFunction(() => {
+                  const state = window.ArcanumOnline?.room?.game_state;
+                  return state?.lastAction?.type === 'attack' && Number(state?.hp?.[2]) < 3000;
+                }, { timeout: 15000 });
+              }
+              await clients[0].page.waitForFunction(() => document.getElementById('hStage')?.classList.contains('fx-attack'), { timeout: 5000 });
+              const combatView = await clients[0].page.evaluate(() => ({
+                damage: 3000 - Number(window.ArcanumOnline?.room?.game_state?.hp?.[2] || 3000),
+                animation: document.getElementById('hStage')?.classList.contains('fx-attack') || false,
+                threeD: document.getElementById('hStage')?.classList.contains('three-ready') || false,
+                canvas: !!document.querySelector('#hStage canvas.arcanum-3d-canvas'),
+                fallback: !!document.querySelector('#hStage .fighter .avatar svg')
+              }));
+              if (combatView.damage <= 0 || !combatView.animation) fail('Módulo 4: combate ou animação visual não confirmou o ataque', combatView);
+              if (!combatView.canvas && !combatView.fallback) fail('Módulo 4: nenhum visual de combate foi renderizado', combatView);
+              console.log('MÓDULO 4 PASSOU: ataque, dano e animação confirmados nos quatro clientes. Render 3D: ' + (combatView.threeD ? 'WebGL ativo' : 'fallback visual'));
+
               // Exercise the real avatar upload handler using a tiny valid PNG; the app converts it to JPEG.
               const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l0sAAAAASUVORK5CYII=', 'base64');
               await clients[0].page.locator('#avatarUpload').setInputFiles({ name: 'arcanum-test.png', mimeType: 'image/png', buffer: png });
