@@ -1306,14 +1306,17 @@ initOnline();
   try{await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type:'battle_initialized'}});liveGameState=gs;}
   catch(e){status('Não foi possível preparar o combate: '+e.message);}
  }
+ const actionQueue=[];
+ let drainingActions=false;
  async function processBattleAction(payload,playerId,eventId){
-  if(!roomId||currentUser?.id!==hostId||processingAction||processedActionIds.has(eventId))return;
-  processingAction=true;processedActionIds.add(eventId);
+  if(!roomId||currentUser?.id!==hostId||processedActionIds.has(String(eventId)))return;
   try{
    const {data:roomRow,error:readErr}=await client().from('arcanum_rooms').select('game_state,status').eq('id',roomId).single();
    if(readErr)throw readErr;const gs=roomRow.game_state;if(roomRow.status!=='playing'||!gs?.players||gs.winner!==null)return;
-   const seat=roomPlayers.findIndex(p=>p.player_id===playerId)+1;if(seat<1||seat!==gs.turnSeat)return;
-   const p=gs.players[seat-1],type=payload?.type;
+   const seat=roomPlayers.findIndex(p=>p.player_id===playerId)+1;
+   if(seat<1)throw new Error('Duelista não encontrado na sala.');
+   if(seat!==gs.turnSeat){battleLog(gs,'Ação ignorada: não era a vez de '+gs.players[seat-1].name+'.');processedActionIds.add(String(eventId));return;}
+   const p=gs.players[seat-1],type=payload?.type;let targetSeat=null,damage=0;
    if(type==='summon'){
     if(p.active)throw new Error('Sua entidade já está invocada.');
     const card=p.deck[Number(payload.cardIndex)];if(!card)throw new Error('Carta inválida.');
@@ -1323,23 +1326,31 @@ initOnline();
    }else if(type==='attack'||type==='skill'){
     if(!p.active)throw new Error('Invoque uma entidade antes de atacar.');
     if(type==='skill'&&p.skillUsed)throw new Error('O poder especial desta entidade já foi usado.');
-    const targetSeat=Number(payload.targetSeat),target=gs.players[targetSeat-1];
+    targetSeat=Number(payload.targetSeat);const target=gs.players[targetSeat-1];
     if(!target||teamOf(targetSeat)===teamOf(seat)||gs.hp[targetSeat-1]<=0)throw new Error('Escolha um adversário válido.');
     const power=Math.max(100,Math.round(p.active.atk*(type==='skill'?1.5:1)));
     if(type==='skill')p.skillUsed=true;
-    const damage=target.guard?Math.ceil(power*.5):power;target.guard=false;gs.hp[targetSeat-1]=Math.max(0,gs.hp[targetSeat-1]-damage);
+    damage=target.guard?Math.ceil(power*.5):power;target.guard=false;gs.hp[targetSeat-1]=Math.max(0,gs.hp[targetSeat-1]-damage);
     battleLog(gs,p.active.name+(type==='skill'?' despertou seu poder especial':' atacou')+' '+target.name+' e causou '+damage+' de dano.');
-    if(gs.hp[targetSeat-1]===0){battleLog(gs,target.name+' foi derrotado.');}
+    if(gs.hp[targetSeat-1]===0)battleLog(gs,target.name+' foi derrotado.');
    }else if(type!=='end'){throw new Error('Ação de batalha desconhecida.');}
+   gs.lastAction={type,seat,targetSeat,actorName:p.name,entityName:p.active?.name||p.name,damage,at:Date.now(),eventId:String(eventId)};
    const teamA=gs.hp[0]+gs.hp[1],teamB=gs.hp[2]+gs.hp[3];
    if(teamA<=0||teamB<=0){gs.winner=teamA>0?0:1;gs.phase='finished';battleLog(gs,'A Dupla '+(gs.winner===0?'A':'B')+' venceu a batalha!');}
    else{gs.turnSeat=nextLivingSeat(gs,seat);if(gs.turnSeat<=seat)gs.round++;}
-   const {error}=await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type,seat}});
-   if(error)throw error;liveGameState=gs;renderBattle(gs);
-  }catch(e){status('Ação recusada: '+e.message);}
-  finally{processingAction=false;}
+   const {error}=await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type,seat,targetSeat,damage,event_id:String(eventId)}});
+   if(error)throw error;
+   liveGameState=gs;processedActionIds.add(String(eventId));
+   if(processedActionIds.size>500)processedActionIds=new Set([...processedActionIds].slice(-250));
+   renderBattle(gs);if(onGameState)onGameState(gs);
+  }catch(e){status('Ação não processada: '+e.message);}
  }
- onAction=(payload,playerId,eventId)=>{processBattleAction(payload,playerId,eventId);};
+ async function drainActionQueue(){
+  if(drainingActions)return;drainingActions=true;
+  try{while(actionQueue.length){const ev=actionQueue.shift();if(!processedActionIds.has(String(ev.id)))await processBattleAction(ev.payload,ev.player_id,ev.id);}}
+  finally{drainingActions=false;if(actionQueue.length)drainActionQueue();}
+ }
+ onAction=(payload,playerId,eventId)=>{if(currentUser?.id!==hostId||processedActionIds.has(String(eventId))||actionQueue.some(x=>String(x.id)===String(eventId)))return;actionQueue.push({payload,player_id:playerId,id:eventId});drainActionQueue();};
 
  const status=t=>{$('arcOnlineStatus').textContent=t;};
  const client=()=>window.arcanumSupabase||null;
