@@ -334,7 +334,8 @@
    <div class="arc-online-team"><h3>✦ DUPLA A</h3><div id="arcOnlineTeamA"></div></div>
    <div class="arc-online-team"><h3>✧ DUPLA B</h3><div id="arcOnlineTeamB"></div></div>
   </div>
-  <div class="arc-online-actions"><button class="primary" id="arcOnlineStart" disabled>⚔ Iniciar duelo (4 jogadores)</button><button id="arcOnlineLeave">Sair da sala</button></div>
+  <div class="arc-online-loadouts" id="arcOnlineLoadouts"></div>
+  <div class="arc-online-actions"><button class="primary" id="arcOnlineStart" disabled>⚔ Aguardando 4 escalações</button><button id="arcOnlineLeave">Sair da sala</button></div>
   <div id="arcOnlineBattle" class="arc-online-battle hidden"></div>
   <div class="arc-online-chat"><h3>CHAT DA ARENA</h3><div id="arcOnlineChatLog"></div><div class="arc-online-controls"><input id="arcOnlineChatInput" maxlength="250" placeholder="Mensagem para a sala…"><button id="arcOnlineSend">Enviar</button></div></div>
  </div>
@@ -1216,6 +1217,10 @@ initOnline();
 .arc-online-codebar{padding:12px;border:1px dashed #b99458;border-radius:12px;margin:12px 0}.arc-online-codebar small{display:block;color:#bda77e;font-size:10px;letter-spacing:1.5px}.arc-online-codebar strong{font: bold 28px Georgia;letter-spacing:6px;color:#ffe4a8}
 .arc-online-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.arc-online-team{background:#100c18;border:1px solid #544260;border-radius:12px;padding:12px;min-width:0}.arc-online-team h3{margin:0 0 8px;color:#e5c68e;font-size:13px}
 .arc-seat{padding:9px;margin:6px 0;border-radius:8px;background:#21182a;display:flex;justify-content:space-between;gap:8px;font-size:13px}.arc-seat.empty{color:#897b91;border:1px dashed #51445a;background:transparent}.arc-seat small{color:#b9a5c4}
+.arc-online-loadouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.arc-online-loadout{padding:9px;border:1px solid #554260;border-radius:9px;background:#100c18;min-width:0}
+.arc-online-loadout b{display:block;color:#f4d99f;font-size:12px}
+.arc-online-loadout small{display:block;color:#cbbbd5;font-size:11px;overflow-wrap:anywhere;margin-top:4px}
 .arc-online-actions{margin:12px 0}.arc-online-battle{padding:14px;border:1px solid #9a7bc0;border-radius:12px;margin:12px 0;background:#100b18;color:#f4e9ff}
 .arc-online-chat{margin-top:12px;border-top:1px solid #493852;padding-top:10px}.arc-online-chat h3{font-size:13px;color:#e5c68e}.arc-online-chatlog{height:130px}
 #arcOnlineChatLog{height:130px;overflow:auto;background:#09070e;border:1px solid #493852;border-radius:9px;padding:8px;font-size:12px}
@@ -1259,10 +1264,14 @@ initOnline();
    const slot=(seat)=>{const p=players.find(x=>x.seat===seat);return '<div class="arc-seat '+(p?'':'empty')+'"><span>'+(p?'♟ '+safe(p.display_name):'＋ Aguardando jogador '+seat)+'</span><small>'+(p?(p.player_id===currentUser?.id?'VOCÊ':'CONECTADO'):'LIVRE')+'</small></div>';};
    $('arcOnlineTeamA').innerHTML=slot(1)+slot(2);
    $('arcOnlineTeamB').innerHTML=slot(3)+slot(4);
-   $('arcOnlineStart').disabled=!(players.length===4&&hostId===currentUser?.id&&room.status==='waiting');
-   $('arcOnlineStart').textContent=room.status==='playing'?'⚔ Partida iniciada':players.length===4?'⚔ Iniciar duelo':'⚔ Aguardando 4 jogadores ('+players.length+'/4)';
-   status(room.status==='playing'?'Arena aberta! As quatro posições estão conectadas.': 'Sala criada. Compartilhe o código com mais três amigos.');
-   const events=ee.data||[];const chats=events.filter(e=>e.event_type==='chat');$('arcOnlineChatLog').innerHTML=chats.map(e=>'<p><b>'+safe(e.payload?.username||'Duelista')+':</b> '+safe(e.payload?.text||'')+'</p>').join('')||'<p>✦ O chat da sala começa aqui.</p>';
+   const events=ee.data||[];
+   const loadouts={};events.filter(e=>e.event_type==='presence'&&e.payload?.kind==='loadout').forEach(e=>{loadouts[e.player_id]=e.payload.cards||[];});
+   const allReady=players.length===4&&players.every(p=>(loadouts[p.player_id]||[]).length===3);
+   $('arcOnlineStart').disabled=!(allReady&&hostId===currentUser?.id&&room.status==='waiting');
+   $('arcOnlineStart').textContent=room.status==='playing'?'⚔ Partida iniciada':allReady?'⚔ Iniciar duelo 2×2':players.length<4?'⚔ Aguardando jogadores ('+players.length+'/4)':'⚔ Aguardando as 4 escalações';
+   status(room.status==='playing'?'Arena aberta! As quatro posições estão conectadas.':allReady?'As quatro equipes estão prontas. O anfitrião pode iniciar.':'Compartilhe o código e aguarde os quatro jogadores escolherem suas entidades.');
+   $('arcOnlineLoadouts').innerHTML=players.map(p=>{const cards=loadouts[p.player_id]||[];return '<div class="arc-online-loadout"><b>'+safe(p.display_name)+'</b><small>'+ (cards.length===3?cards.map(c=>safe(c.name)+' · '+safe(c.deck)).join(' / '):'Escolhendo 3 entidades…')+'</small></div>';}).join('');
+   const chats=events.filter(e=>e.event_type==='chat');$('arcOnlineChatLog').innerHTML=chats.map(e=>'<p><b>'+safe(e.payload?.username||'Duelista')+':</b> '+safe(e.payload?.text||'')+'</p>').join('')||'<p>✦ O chat da sala começa aqui.</p>';
    $('arcOnlineChatLog').scrollTop=$('arcOnlineChatLog').scrollHeight;
    const battle=$('arcOnlineBattle');battle.classList.toggle('hidden',room.status!=='playing');
    if(room.status==='playing'){const gs=room.game_state||{};battle.innerHTML='<h3>⚔ ARENA EM COMBATE</h3><p>Dupla A contra Dupla B · 3.000 pontos de vida iniciais por duelista.</p><p><b>Fase:</b> '+safe(gs.phase||'preparação')+' · <b>Rodada:</b> '+safe(gs.round||1)+'</p><p>As quatro contas estão reunidas. O motor de ações compartilhadas ainda precisa da integração final com as cartas do duelo.</p>';}
