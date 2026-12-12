@@ -279,7 +279,10 @@ jobs:
                   cardFound: !!card, cardVisible: !!(rect && rect.width && rect.height && style?.display !== 'none' && style?.visibility !== 'hidden'),
                   cardRect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
                   cardDisplay: style?.display, cardVisibility: style?.visibility, cardOpacity: style?.opacity,
-                  boardClass: board?.className, lobbyClass: document.getElementById('arcOnlineLobby')?.className
+                  boardClass: board?.className, lobbyClass: document.getElementById('arcOnlineLobby')?.className,
+                  homeClass: document.getElementById('home')?.className,
+                  arenaClass: document.getElementById('arcOnlineArena')?.className,
+                  ancestors: (() => { const out=[]; for(let n=card;n&&out.length<8;n=n.parentElement){const r=n.getBoundingClientRect(),c=getComputedStyle(n);out.push({tag:n.tagName,id:n.id,className:String(n.className||''),display:c.display,visibility:c.visibility,opacity:c.opacity,rect:{x:r.x,y:r.y,w:r.width,h:r.height}});} return out; })()
                 };
               });
               if (!arenaVisibility.cardVisible) fail('Módulo 7 UI: carta do campo não está visível após sincronização', arenaVisibility);
