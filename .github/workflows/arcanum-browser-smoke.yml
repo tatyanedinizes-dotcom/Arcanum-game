@@ -250,6 +250,31 @@ jobs:
                 }, { timeout: 15000 });
               }
               console.log('MÓDULO 7 PASSOU: três entidades no campo, posições individuais e sincronização nos quatro clientes.');
+              // Verify the actual new arena UI: tap an individual entity, move only that entity, and tap the destination lane.
+              await clients[0].page.locator('#arcOnlineBattle .arc-duel-player.is-you [data-mp-entity="0"]').tap();
+              await clients[0].page.locator('#arcOnlineBattle .arc-duel-player.is-you [data-mp-position="defense"]').tap();
+              for (let n = 0; n < 4; n++) {
+                await clients[n].page.waitForFunction(() => {
+                  const entities = window.ArcanumOnline?.room?.game_state?.players?.[0]?.entities || [];
+                  return entities[0]?.position === 'defense' && entities[1]?.position === 'defense';
+                }, { timeout: 15000 });
+              }
+              await clients[0].page.locator('#arcOnlineBattle .arc-duel-player.is-you [data-mp-entity="0"]').tap();
+              await clients[0].page.locator('#arcOnlineBattle .arc-duel-player.is-you [data-mp-empty-zone="attack"]').first().tap();
+              for (let n = 0; n < 4; n++) {
+                await clients[n].page.waitForFunction(() => {
+                  const entities = window.ArcanumOnline?.room?.game_state?.players?.[0]?.entities || [];
+                  return entities[0]?.position === 'attack' && entities[1]?.position === 'defense';
+                }, { timeout: 15000 });
+              }
+              const arenaUi = await clients[0].page.evaluate(() => ({
+                cards: document.querySelectorAll('#arcOnlineBattle .arc-duel-player.is-you [data-mp-entity]').length,
+                selected: !!document.querySelector('#arcOnlineBattle .arc-duel-player.is-you [data-mp-entity="0"].is-selected'),
+                lanes: document.querySelectorAll('#arcOnlineBattle .arc-duel-player.is-you .arc-duel-zone').length
+              }));
+              if (arenaUi.cards !== 3 || arenaUi.lanes !== 2) fail('Módulo 7 UI: a arena não renderizou três cartas em zonas independentes', arenaUi);
+              console.log('MÓDULO 7 UI PASSOU: toque seleciona carta individual, move entre zonas e sincroniza posições distintas em quatro clientes.');
+
               // Verify turn rotation, individual card destruction, life-point damage and multiple attackers in one turn.
               await clients[0].page.evaluate(async () => window.ArcanumOnline.sendAction({ type: 'end' }));
               await clients[1].page.waitForFunction(() => window.ArcanumOnline?.room?.game_state?.turnSeat === 2, { timeout: 15000 });
