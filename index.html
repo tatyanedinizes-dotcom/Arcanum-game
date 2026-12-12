@@ -1590,7 +1590,7 @@ initOnline();
     const empty=Array.from({length:Math.max(0,3-inLane.length)},(_,slot)=>'<button type="button" class="arc-duel-empty" data-mp-empty-zone="'+position+'" data-seat="'+(i+1)+'" '+(!mine||!myTurn||!selectedEntity?'disabled':'')+'>＋<small>'+(mine?'Mover selecionada':'Zona livre')+'</small></button>').join('');
     return '<div class="arc-duel-zone '+(mine?'is-own-lane':'')+'" data-zone="'+position+'" data-seat="'+(i+1)+'"><label>'+(position==='attack'?'⚔ CAMPO DE ATAQUE':'🛡 CAMPO DE DEFESA')+' · '+inLane.length+'/3</label><div class="arc-duel-lane-cards">'+cards+empty+'</div></div>';
    };
-   return '<section class="arc-duel-player '+(mine?'is-you':'')+'"><header><b>'+(mine?'VOCÊ':esc(p.name))+'</b><span>'+team+' · '+Math.max(0,gs.hp?.[i]||0)+' PV</span></header><div class="arc-duel-zones">'+lane('attack')+lane('defense')+'</div><div class="arc-duel-player-foot">'+entities.length+'/3 entidades no campo · '+(p.guard?'🛡 Proteção ativa':'')+(mine?' · SUA POSIÇÃO':'')+'</div></section>';
+   return '<section class="arc-duel-player '+(mine?'is-you':'')+'" data-player-seat="'+(i+1)+'"><header><b>'+(mine?'VOCÊ':esc(p.name))+'</b><span>'+team+' · '+Math.max(0,gs.hp?.[i]||0)+' PV</span></header><div class="arc-duel-zones">'+lane('attack')+lane('defense')+'</div><div class="arc-duel-player-foot">'+entities.length+'/3 entidades no campo · '+(p.guard?'🛡 Proteção ativa':'')+(mine?' · SUA POSIÇÃO':'')+'</div></section>';
   }).join('');
   const summoned=new Set(myEntities.map(e=>Number(e.cardIndex)));
   const hand=ps[mySeat]?(ps[mySeat].deck||[]).map((c,i)=>{
@@ -1609,11 +1609,12 @@ initOnline();
   const action=gs.lastAction,actionKey=action?.eventId||String(action?.at||'');
   if(actionKey&&window.__arcanumRenderedAction!==actionKey){
    window.__arcanumRenderedAction=actionKey;
-   const actor=box.querySelector('.arc-duel-player:nth-child('+Number(action.seat||0)+')');
-   const target=action.targetSeat?box.querySelector('.arc-duel-player:nth-child('+Number(action.targetSeat)+')'):null;
+   const actor=box.querySelector('.arc-duel-player[data-player-seat="'+Number(action.seat||0)+'"]');
+   const target=action.targetSeat?box.querySelector('.arc-duel-player[data-player-seat="'+Number(action.targetSeat)+'"]'):null;
    const type=action.type||'';
-   if(actor&&['summon','skill','attack'].includes(type)){actor.classList.add(type==='summon'?'arc-summon':type==='skill'?'arc-skill':'arc-lunge');setTimeout(()=>actor.classList.remove('arc-summon','arc-skill','arc-lunge'),1100);}
-   if(target&&(type==='attack'||type==='skill')){target.classList.add('arc-hit');setTimeout(()=>target.classList.remove('arc-hit'),900);}
+   window.__arcLastAnimationDebug={eventId:actionKey,type,seat:action.seat,targetSeat:action.targetSeat,actorFound:!!actor,targetFound:!!target};
+   if(actor&&['summon','skill','attack'].includes(type)){actor.classList.add(type==='summon'?'arc-summon':type==='skill'?'arc-skill':'arc-lunge');setTimeout(()=>actor.classList.remove('arc-summon','arc-skill','arc-lunge'),1500);}
+   if(target&&(type==='attack'||type==='skill')){target.classList.add('arc-hit');setTimeout(()=>target.classList.remove('arc-hit'),1500);}
   }
   box.querySelectorAll('[data-mp-summon]').forEach(btn=>btn.onclick=()=>sendBattleAction({type:'summon',cardIndex:Number(btn.dataset.mpSummon)}));
   const selectEntity=index=>{
