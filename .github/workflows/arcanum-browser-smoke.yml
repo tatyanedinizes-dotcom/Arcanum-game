@@ -1,0 +1,64 @@
+name: ARCANUM browser smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  mobile-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test published ARCANUM interface
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+            const errors = [];
+            page.on('pageerror', e => errors.push('PAGE: ' + e.message));
+            page.on('console', m => { if (m.type() === 'error') errors.push('CONSOLE: ' + m.text()); });
+            let loaded = false;
+            for (let attempt = 0; attempt < 8 && !loaded; attempt++) {
+              try {
+                await page.goto('https://tatyanedinizes-dotcom.github.io/Arcanum-game/?smoke=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 30000 });
+                await page.waitForSelector('#goArena', { timeout: 15000 });
+                loaded = true;
+              } catch (e) {
+                if (attempt === 7) throw e;
+                await page.waitForTimeout(10000);
+              }
+            }
+            await page.waitForTimeout(2500);
+            await page.locator('#goArena').tap();
+            await page.waitForFunction(() => !document.getElementById('setup')?.classList.contains('hidden'), { timeout: 8000 });
+            const cards = page.locator('#friendCardGrid button[data-friend-card]');
+            const count = await cards.count();
+            if (count < 3) throw new Error('Catálogo de entidades não carregou: ' + count);
+            for (let i = 0; i < 3; i++) await cards.nth(i).tap();
+            await page.waitForFunction(() => document.getElementById('friendArenaBtn') && !document.getElementById('friendArenaBtn').hidden, { timeout: 8000 });
+            await page.locator('#friendArenaBtn').tap();
+            await page.waitForFunction(() => {
+              const home = document.getElementById('home');
+              const arena = document.getElementById('arcOnlineArena');
+              return home && !home.classList.contains('hidden') && arena;
+            }, { timeout: 8000 });
+            if (errors.length) throw new Error('Erros de JavaScript: ' + errors.join(' | '));
+            console.log('PASSOU: carregamento, toque em escolher entidades, seleção de 3 cartas e abertura do painel online.');
+            console.log('Entidades no catálogo: ' + count);
+            await browser.close();
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
