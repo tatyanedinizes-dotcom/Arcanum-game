@@ -1259,7 +1259,8 @@ initOnline();
 (()=> {
  const $=id=>document.getElementById(id);
  const ids=['arcOnlineCreate','arcOnlineJoin','arcOnlineStart','arcOnlineLeave','arcOnlineCopy','arcOnlineSend'];
- if(ids.some(id=>!$(id))) return;
+ const missingIds=ids.filter(id=>!$(id));
+ if(missingIds.length){const note=$('arcOnlineStatus');if(note)note.textContent='Falha ao carregar os controles da arena: '+missingIds.join(', ');console.error('ARCANUM: controles ausentes',missingIds);return;}
  let roomId=null,roomCode=null,hostId=null,sub=null,currentUser=null,refreshing=false;
 
  let roomPlayers=[],mySeat=null,liveGameState=null,liveRoomStatus='waiting',onGameState=null,onAction=null;
@@ -1399,11 +1400,17 @@ initOnline();
  }
  window.addEventListener('arcanum-loadout-updated',()=>{if(roomId&&currentUser&&(window.arcanumFriendSelection||[]).length===3)publishLoadout();});
  $('arcOnlineCreate').onclick=async()=>{
-  const user=await auth();if(!user)return;const sb=client();
-  $('arcOnlineCreate').disabled=true;
-  try{const {data,error}=await sb.rpc('arcanum_create_room',{p_display_name:$('nameInput')?.value||'Duelista'});if(error)throw error;await openRoom(data);}
-  catch(e){status('Não foi possível criar a sala: '+e.message);}
-  finally{$('arcOnlineCreate').disabled=false;}
+  const button=$('arcOnlineCreate');button.disabled=true;status('Verificando sua conta e conexão com a Arena…');
+  try{
+   const user=await auth();if(!user)return;
+   const sb=client();if(!sb)throw new Error('Supabase não foi inicializado. Recarregue a página.');
+   status('Conta conectada. Criando sua sala…');
+   const {data,error}=await sb.rpc('arcanum_create_room',{p_display_name:$('nameInput')?.value||'Duelista'});
+   if(error)throw error;
+   if(!data||(Array.isArray(data)&&!data.length))throw new Error('O servidor não devolveu os dados da sala.');
+   await openRoom(data);status('Sala criada! Código: '+roomCode+'. Convide seus três amigos.');
+  }catch(e){console.error('ARCANUM create room:',e);status('ERRO AO CRIAR SALA: '+(e?.message||String(e)));}
+  finally{button.disabled=false;}
  };
  $('arcOnlineJoin').onclick=async()=>{
   const user=await auth();if(!user)return;const code=$('arcOnlineCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){status('Digite um código de sala com 6 caracteres.');return;}
