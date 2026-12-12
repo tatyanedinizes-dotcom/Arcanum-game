@@ -1308,7 +1308,7 @@ initOnline();
     if(p.active)throw new Error('Sua entidade já está invocada.');
     const card=p.deck[Number(payload.cardIndex)];if(!card)throw new Error('Carta inválida.');
     p.active={...card};battleLog(gs,p.name+' invocou '+card.name+' ('+card.atk+' ATQ / '+card.def+' DEF).');
-   }else if(type==='guard){
+   }else if(type==='guard'){
     p.guard=true;const ally=seat===1?2:seat===2?1:seat===3?4:3;gs.players[ally-1].guard=true;battleLog(gs,p.name+' ergueu uma proteção para si e para sua dupla.');
    }else if(type==='attack'||type==='skill'){
     if(!p.active)throw new Error('Invoque uma entidade antes de atacar.');
