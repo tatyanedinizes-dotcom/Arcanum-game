@@ -1358,8 +1358,10 @@ async function syncOnlineProfile(){
  if(avatarUrl)localStorage.setItem('arcanum_avatar_url',avatarUrl);
  if(existing?.avatar_symbol){const savedIndex=avatarChoices.indexOf(existing.avatar_symbol);if(savedIndex>=0){avatarIndex=savedIndex;localStorage.setItem('arcanum_avatar',String(savedIndex));}}
  let localSelection=[];try{localSelection=JSON.parse(localStorage.getItem('arcanum_friend_selection')||'[]');}catch(e){}
- const savedSelection=Array.isArray(existing?.selected_entities)&&existing.selected_entities.length?existing.selected_entities:(Array.isArray(localSelection)?localSelection:[]);
- if(Array.isArray(savedSelection)){
+ // A escolha feita nesta instalação é prioritária. Uma resposta de rede atrasada
+ // nunca pode substituir uma escalação que o jogador acabou de editar.
+ const savedSelection=Array.isArray(localSelection)&&localSelection.length?localSelection:(Array.isArray(existing?.selected_entities)?existing.selected_entities:[]);
+ if(!friendSelectionTouched&&Array.isArray(savedSelection)){
   try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(savedSelection));}catch(e){}
   const valid=new Set();Object.keys(source).forEach(deckName=>(source[deckName]||[]).forEach(c=>valid.add(friendCardKey(deckName,c[0]))));
   friendSelected=savedSelection.map(c=>friendCardKey(c.deck,c.name)).filter(key=>valid.has(key)).slice(0,3);
