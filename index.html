@@ -1613,9 +1613,28 @@ initOnline();
    if(target&&(type==='attack'||type==='skill')){target.classList.add('arc-hit');setTimeout(()=>target.classList.remove('arc-hit'),900);}
   }
   box.querySelectorAll('[data-mp-summon]').forEach(btn=>btn.onclick=()=>sendBattleAction({type:'summon',cardIndex:Number(btn.dataset.mpSummon)}));
+  const selectEntity=index=>{
+   const entity=myEntities[index];if(!myTurn||!entity)return;
+   selectedIndex=index;window.__arcSelectedEntityIndex=index;
+   box.querySelectorAll('[data-mp-entity]').forEach(node=>{
+    const mine=Number(node.dataset.cardSeat)===mySeatNum,active=mine&&Number(node.dataset.mpEntity)===index;
+    node.classList.toggle('is-selected',active);
+    const tag=node.querySelector('.arc-duel-card-type');
+    if(tag){const stance=(entitiesOf(ps[mySeat])[Number(node.dataset.mpEntity)]?.position||'attack');tag.textContent=(stance==='defense'?'🛡 DEFESA':'⚔ ATAQUE')+(active?' · SELECIONADA':'');}
+   });
+   const card=entity.card||entity,name=esc(card.name);
+   const help=box.querySelector('.arc-duel-help');if(help)help.innerHTML='Selecionada: <b>'+name+'</b>. Escolha ataque/defesa ou use um poder.';
+   const stance=entity.position||'attack',canAct=stance==='attack';
+   const moveAttack=box.querySelector('[data-mp-position="attack"]'),moveDefense=box.querySelector('[data-mp-position="defense"]');
+   if(moveAttack)moveAttack.disabled=!myTurn||stance==='attack';
+   if(moveDefense)moveDefense.disabled=!myTurn||stance==='defense';
+   const attack=box.querySelector('[data-mp-action="attack"]'),skill=box.querySelector('[data-mp-action="skill"]');
+   if(attack)attack.disabled=!myTurn||!canAct||!!entity.attacked||!opponents.length;
+   if(skill)skill.disabled=!myTurn||!canAct||!!entity.skillUsed||!opponents.length;
+  };
   box.querySelectorAll('[data-mp-entity]').forEach(card=>{
-   card.addEventListener('click',ev=>{ev.stopPropagation();if(Number(card.dataset.cardSeat)!==mySeatNum)return;window.__arcSelectedEntityIndex=Number(card.dataset.mpEntity);renderBattle(liveGameState||gs);});
-   card.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&Number(card.dataset.cardSeat)===mySeatNum){ev.preventDefault();window.__arcSelectedEntityIndex=Number(card.dataset.mpEntity);renderBattle(liveGameState||gs);}});
+   card.addEventListener('click',ev=>{ev.stopPropagation();if(Number(card.dataset.cardSeat)!==mySeatNum)return;selectEntity(Number(card.dataset.mpEntity));});
+   card.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&Number(card.dataset.cardSeat)===mySeatNum){ev.preventDefault();selectEntity(Number(card.dataset.mpEntity));}});
    if(Number(card.dataset.cardSeat)===mySeatNum)card.addEventListener('dragstart',ev=>{ev.dataTransfer.setData('text/plain','entity:'+card.dataset.mpEntity);});
   });
   box.querySelectorAll('[data-mp-position]').forEach(btn=>btn.onclick=()=>sendBattleAction({type:'set_position',entityIndex:selectedIndex,position:btn.dataset.mpPosition}));
@@ -1639,7 +1658,7 @@ initOnline();
    });
   });
   box.querySelectorAll('[data-mp-empty-zone]').forEach(btn=>btn.onclick=ev=>{
-   ev.stopPropagation();if(myTurn&&selectedEntity)sendBattleAction({type:'set_position',entityIndex:selectedIndex,position:btn.dataset.mpEmptyZone});
+   ev.stopPropagation();if(myTurn&&myEntities[selectedIndex])sendBattleAction({type:'set_position',entityIndex:selectedIndex,position:btn.dataset.mpEmptyZone});
   });
   box.querySelectorAll('[data-mp-summon]').forEach(btn=>btn.addEventListener('dragstart',ev=>ev.dataTransfer.setData('text/plain','summon:'+btn.dataset.mpSummon)));
  }
