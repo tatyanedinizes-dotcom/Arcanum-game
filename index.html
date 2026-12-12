@@ -353,7 +353,17 @@
 @keyframes arcAuraPulse{50%{transform:scale(1.06);filter:brightness(1.25)}}
 @media(max-width:600px){#arcOnlineBattle{padding:10px}#arcOnlineBattle>h3{font-size:23px}#arcOnlineBattle .arc-online-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#arcOnlineBattle .arc-online-loadout{min-height:160px;padding:10px 5px}#arcOnlineBattle .arc-online-loadout:before{width:62px;height:62px;font-size:32px}#arcOnlineBattle .arc-online-loadout b{font-size:14px}#arcOnlineBattle .arc-online-loadout small{font-size:10px}#arcOnlineBattle .arc-online-actions button{flex:1 1 100%}}
 </style><style id="arc-single-entry-flow">
-#arcOnlineChooseCards,#arcOnlineCreate,#arcOnlineJoin,#friendArenaBtn{display:none!important}
+#arcOnlineChooseCards,#arcOnlineCreate,#arcOnlineJoin{display:none!important}
+#friendArenaBtn{display:none;width:100%;margin-top:12px;min-height:50px;font-weight:800;letter-spacing:.06em}
+#friendArenaBtn:not([hidden]){display:block!important}
+.portrait-missing{display:grid;place-items:center;min-height:116px;background:radial-gradient(ellipse at 50% 35%,#33263b,#100c16 72%);border:1px solid #806b4c}
+.portrait-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;padding:10px;text-align:center;color:#e8d2a4}
+.portrait-placeholder span{font:42px Georgia;color:#d9bd82;text-shadow:0 0 18px #d9bd8266}
+.portrait-placeholder b{font:600 13px Georgia;letter-spacing:.06em}
+.portrait-placeholder small{font:9px Georgia;letter-spacing:.16em;color:#a99ab1}
+.friend-card-grid .team-pick{cursor:pointer;touch-action:manipulation}
+.friend-card-grid .team-pick button{position:relative;z-index:2;min-height:38px;touch-action:manipulation}
+
 .arc-room-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .arc-room-tools button{font-size:11px;padding:8px 10px}
 .arc-room-hologram{position:relative;overflow:hidden;text-align:center;padding:24px 12px;border:1px solid #6be4f3;border-radius:18px;background:radial-gradient(ellipse at 50% 30%,#174b60 0,#11182a 48%,#090d18 100%);box-shadow:inset 0 0 40px #4bdcf022,0 0 25px #49d8ed22}
@@ -448,6 +458,7 @@
  <div id="friendCardGrid" class="team-picks friend-card-grid"></div>
  
  <p class="hint" id="friendArenaHint">Selecione 3 entidades para continuar.</p>
+ <button type="button" id="friendArenaBtn" class="primary" hidden>⚔ IR PARA A ARENA</button>
 </div>
 <div class="setup-entry-actions"><div><strong id="entryReady">Equipe pronta para o combate</strong><small id="entrySummary">3 entidades selecionadas · escolha sua aposta e adversário</small></div><button id="start" class="primary setup-enter">⚔ INICIAR TREINO SOLO</button><button id="setupBack">Voltar</button></div></section>
 <section id="game" class="hidden"><div class="panel"><div class="hint">Seu deck: <b id="deckName"></b> · Turno: <b id="turn">1</b> · 8000 pontos de vida iniciais</div><div class="match-clock"><div><small>DURAÇÃO MÍNIMA · 5 MINUTOS</small><br><strong id="matchClock">00:00:00</strong></div><small id="matchClockStatus">A partida não tem hora para acabar.</small></div></div><div id="opponentInfo" class="opponent-card"><div class="opponent-avatar">♜</div><div><h3>Oráculo · IA</h3><div class="opponent-meta"><span>Adversário de treino</span><span>Grimório: —</span><span>Estilo: estratégico</span></div></div><div class="opponent-rank"><b>BRONZE</b>DESAFIO</div></div>
@@ -770,8 +781,8 @@ function saveFriendSelection(){
  try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(window.arcanumFriendSelection));}catch(e){}
  const ready=friendSelected.length===3;
  el('friendTeamCounter').textContent=friendSelected.length+' de 3 selecionadas';
- const friendButton=el('friendArenaBtn');if(friendButton)friendButton.disabled=!ready;
- el('friendArenaHint').textContent=ready?'Equipe pronta! Abrindo a entrada da sala 2×2…':'Selecione '+(3-friendSelected.length)+' entidade(s) para continuar.';
+ const friendButton=el('friendArenaBtn');if(friendButton){friendButton.disabled=!ready;friendButton.hidden=!ready;}
+ el('friendArenaHint').textContent=ready?'As três entidades estão selecionadas. Confira sua equipe e toque em IR PARA A ARENA.':'Selecione mais '+(3-friendSelected.length)+' entidade(s). Você permanecerá nesta tela.';
  window.dispatchEvent(new Event('arcanum-loadout-updated'));
 }
 function renderFriendCards(){
@@ -779,22 +790,13 @@ function renderFriendCards(){
  const cards=decks.flatMap(deckName=>(source[deckName]||[]).map(c=>({c,deckName,key:friendCardKey(deckName,c[0])}))).filter(({c,deckName})=>!friendSearch||[c[0],c[1],c[2],deckName].join(' ').toLocaleLowerCase('pt-BR').includes(friendSearch));
  const count=el('friendCatalogCount');if(count)count.textContent=cards.length+' entidade(s) encontradas · '+Object.keys(source).length+' grimórios cadastrados';
  el('friendCardGrid').innerHTML=cards.map(({c,deckName,key})=>'<div class="team-pick '+(friendSelected.includes(key)?'active':'')+'">'+portrait(c[0])+'<b>'+c[0]+'</b><small>'+deckName+' · ATQ '+c[3]+' · DEF '+c[4]+'</small><button type="button" data-friend-card="'+key.replace(/"/g,'&quot;')+'">'+(friendSelected.includes(key)?'✓ Selecionada':'Escolher')+'</button></div>').join('');
- el('friendCardGrid').querySelectorAll('[data-friend-card]').forEach(b=>b.onclick=()=>{
-  const key=b.dataset.friendCard;
+ el('friendCardGrid').onclick=e=>{
+  const button=e.target.closest('[data-friend-card]');if(!button)return;
+  const key=button.dataset.friendCard;
   if(friendSelected.includes(key))friendSelected=friendSelected.filter(x=>x!==key);
   else if(friendSelected.length<3)friendSelected.push(key);
   renderFriendCards();saveFriendSelection();
-  if(friendSelected.length===3){
-   showPage('home');
-   setTimeout(()=>{
-    const arena=el('arcOnlineArena');
-    if(arena)arena.scrollIntoView({behavior:'smooth',block:'start'});
-    const status=el('arcOnlineStatus');
-    if(status)status.textContent='✦ Suas 3 entidades estão prontas! Sem código, toque em CRIAR MINHA SALA. Para entrar com um amigo, digite o código e use o mesmo botão.';
-   },180);
-  }
- });
- el('friendCardGrid').querySelectorAll('.team-pick').forEach(card=>card.onclick=e=>{if(e.target.closest('button'))return;card.querySelector('[data-friend-card]')?.click();});
+ };
 }
 function initFriendLoadout(){
  // A escalação é por partida: não bloqueia a escolha do próximo jogo com cartas antigas.
@@ -807,6 +809,16 @@ function initFriendLoadout(){
   renderFriendCards();
  });
  renderFriendCards();saveFriendSelection();
+ const arenaButton=el('friendArenaBtn');
+ if(arenaButton)arenaButton.onclick=()=>{
+  if(friendSelected.length!==3)return;
+  showPage('home');
+  setTimeout(()=>{
+   el('arcOnlineArena')?.scrollIntoView({behavior:'smooth',block:'start'});
+   const status=el('arcOnlineStatus');
+   if(status)status.textContent='✦ Equipe pronta. Crie uma sala ou digite o código de um amigo para entrar.';
+  },180);
+ };
 }
 
 let chosen='Arcanos Maiores',deck=[],enemyDeck=[],hand=[],enemyHand=[],pf=[null,null,null,null,null],cf=[null,null,null,null,null],selected=-1,plp=8000,clp=8000,turn=1,drew=false,ended=false;
@@ -816,17 +828,10 @@ function say(t){el('log').innerHTML+='<div>› '+t+'</div>';el('log').scrollTop=
 function artId(name){return ({'O Mago':'o-mago','A Imperatriz':'imperatriz','A Torre':'torre','A Sacerdotisa':'sacerdotisa','A Força':'forca','A Lua':'lua','Belial':'belial','Astaroth':'astaroth','Lilith':'lilith','Abaddon':'abaddon','Baal':'baal','Mammon':'mammon','Sekhmet':'sekhmet','Ísis':'isis','Hécate':'hecate','Atena':'atena','Kali':'kali','Perséfone':'persefone'})[name]||'o-mago'}
 function portrait(name){
  const art=window.ARCanumCardArt&&window.ARCanumCardArt[name];
- if(art)return '<div class="portrait-frame"><img class="portrait" src="'+art+'" alt="'+name+'" loading="lazy"></div>';
+ if(art)return '<div class="portrait-frame"><img class="portrait" src="'+art+'" alt="'+safe(name)+'" loading="lazy"></div>';
  const owner=Object.keys(source).find(k=>(source[k]||[]).some(c=>c[0]===name))||'Arcanos Maiores';
- const seed=Array.from(String(name)).reduce((n,ch)=>((n*33)+ch.codePointAt(0))>>>0,7919);
- const p={'Arcanos Maiores':['#d6b66e','#21182d','#8f78bd'],'Demônios':['#e16b75','#260d1b','#8e3556'],'Deusas':['#80d4c8','#102c36','#d8a85f']}[owner],gold=p[seed%3],bg=p[(seed+1)%3],glow=p[(seed+2)%3],v=seed%8;
- const label=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const sig=['✦','☾','♜','⚔','♛','✧','☼','◇','⚜','❖','♠','✺','☥','𓂀','♆','✹'][seed%16],hair=['#120e19','#261722','#3d2531','#d0b078','#718d91','#171b2c','#5a334d','#a98b68'][seed%8];
- const crown=['<path d="M47 58L39 18 68 39 90 8 112 39 141 18 133 61Z" fill="'+gold+'" stroke="#fff0c4" stroke-width="3"/>','<path d="M51 58Q23 14 49 9Q76 18 78 52M129 58Q157 14 131 9Q104 18 102 52" fill="none" stroke="'+gold+'" stroke-width="10"/>','<path d="M28 52Q90 -2 152 52L139 65H41Z" fill="'+gold+'" stroke="#f8e6ba" stroke-width="3"/>','<path d="M35 42Q90 2 145 42M90 5V54" fill="none" stroke="'+gold+'" stroke-width="6"/>','<path d="M35 46Q10 10 5 34Q30 49 36 83M145 46Q170 10 175 34Q150 49 144 83" fill="'+bg+'" stroke="'+gold+'" stroke-width="3"/>','<path d="M48 30Q90 -12 132 30L121 60H59Z" fill="'+hair+'" stroke="'+gold+'" stroke-width="4"/>','<path d="M40 35Q90 0 140 35L128 75 90 55 52 75Z" fill="'+gold+'"/>','<path d="M45 45Q90 -8 135 45L122 61H58Z" fill="'+bg+'" stroke="'+gold+'" stroke-width="5"/>'][v];
- const weapon=['<path d="M145 86L169 18M158 22L174 27" stroke="#f4e3b5" stroke-width="5"/>','<path d="M24 72Q5 103 27 133M156 72Q175 103 153 133" fill="none" stroke="'+glow+'" stroke-width="7"/>','<path d="M90 9L90 119M78 26L102 26" stroke="'+gold+'" stroke-width="5"/>','<path d="M18 106L60 66M162 106L120 66" stroke="#e9e2d5" stroke-width="6"/>','<path d="M16 90Q90 35 164 90" fill="none" stroke="'+glow+'" stroke-width="9"/>','<path d="M25 25L155 165M155 25L25 165" stroke="'+gold+'" stroke-width="3"/>','<path d="M90 12Q38 44 90 82Q142 44 90 12Z" fill="'+glow+'"/>','<path d="M45 20Q90 55 135 20" fill="none" stroke="'+gold+'" stroke-width="8"/>'][v];
- const body=v===4?'<path d="M10 214Q18 129 62 125L90 116 118 125Q162 129 170 214Z" fill="'+bg+'" stroke="'+gold+'" stroke-width="3"/><path d="M20 154L2 112 43 132M160 154L178 112 137 132" fill="none" stroke="'+gold+'" stroke-width="8"/>':'<path d="M12 216Q18 137 58 126L90 117 122 126Q162 137 168 216Z" fill="url(#robe)" stroke="'+gold+'" stroke-width="3"/>';
- const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 220"><title>'+label+'</title><defs><radialGradient id="bg"><stop stop-color="'+glow+'" stop-opacity=".55"/><stop offset="1" stop-color="'+bg+'"/></radialGradient><linearGradient id="robe" x2="1" y2="1"><stop stop-color="'+gold+'"/><stop offset=".48" stop-color="'+bg+'"/><stop offset="1" stop-color="#08070e"/></linearGradient></defs><rect width="180" height="220" fill="url(#bg)"/><circle cx="90" cy="82" r="63" fill="'+glow+'" opacity=".17"/>'+body+weapon+'<path d="M53 73Q47 27 90 25Q133 27 127 73L119 108Q90 135 61 108Z" fill="'+hair+'" stroke="'+gold+'" stroke-width="2"/><ellipse cx="90" cy="82" rx="33" ry="43" fill="#b98570" stroke="'+gold+'" stroke-width="2"/><path d="M61 75Q62 28 90 29Q118 28 119 75L111 59 90 51 69 60Z" fill="'+hair+'"/>'+crown+'<path d="M70 83L83 84M97 84L110 83" stroke="#25131a" stroke-width="4" stroke-linecap="round"/><path d="M81 105Q90 111 99 105" fill="none" stroke="#572d36" stroke-width="3"/><path d="M90 10L96 26 113 27 100 39 104 56 90 47 76 56 80 39 67 27 84 26Z" fill="'+gold+'" opacity=".8"/><circle cx="90" cy="151" r="12" fill="'+gold+'" stroke="#fff1c8" stroke-width="2"/><text x="90" y="194" text-anchor="middle" fill="#fff0ce" font-size="17">'+sig+'</text><path d="M12 12H168V208H12Z" fill="none" stroke="'+gold+'" opacity=".55"/></svg>';
- return '<div class="portrait-frame"><img class="portrait" src="data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg)+'" alt="'+name+' · ilustração original ARCANUM" loading="lazy"></div>';
+ const symbols={'Arcanos Maiores':'✧','Demônios':'♜','Deusas':'☾'};
+ return '<div class="portrait-frame portrait-missing" role="img" aria-label="'+safe(name)+' — arte individual ainda não disponível"><div class="portrait-placeholder"><span>'+symbols[owner]+'</span><b>'+safe(name)+'</b><small>'+owner.toUpperCase()+'</small></div></div>';
 }
 function rarity(type,name){return name==='Lilith'||name==='Sekhmet'||name==='A Imperatriz'||name==='Hécate'?'LENDÁRIA':type==='Demônio'?'ÉPICA':type==='Deusa'?'RARA':'ARCANA'}
 function card(c,down){if(down)return '<div class="card card-back"><div class="card-back-sigil">✦</div><b>ARCANUM</b><small>Entidade selada</small><em>Identidade oculta</em><span class="card-back-mark">✧</span></div>';const ab=abilityFor(c.name,!!c.reversed);return '<div class="card '+(c.type==='Demônio'?'demonio':c.type==='Deusa'?'deusa':'arcano')+(c.reversed?' card-reversed':'')+'"><div class="card-topline"><small>'+c.type+'</small><span>✦ ARCANUM</span></div><div class="card-art-frame">'+portrait(c.name)+'<span class="card-art-corner">✧</span></div><b>'+c.name+'</b>'+(c.reversed?'<span class="reversed-mark">↧ ARCANO INVERTIDO</span>':'')+'<span class="rarity">'+rarity(c.type,c.name)+'</span><small class="card-lore">'+c.desc+'</small><div class="card-power"><small>✧ PODER EXCLUSIVO</small><strong>'+ab.name+'</strong><small class="power-desc">'+ab.desc+'</small></div><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
