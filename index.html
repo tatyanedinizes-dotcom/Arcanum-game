@@ -1583,7 +1583,8 @@ initOnline();
    const selected=mine&&entityIndex===selectedIndex;
    return '<div class="arc-duel-card '+(pos==='defense'?'is-defense ':'')+(selected?'is-selected':'')+'" '+(mine?'draggable="true"':'')+' data-mp-entity="'+entityIndex+'" data-card-seat="'+(seatIndex+1)+'" role="button" tabindex="'+(mine?'0':'-1')+'"><span class="arc-duel-card-type">'+(pos==='defense'?'🛡 DEFESA':'⚔ ATAQUE')+(selected?' · SELECIONADA':'')+'</span>'+portrait(c.name)+'<b>'+esc(c.name)+'</b><small>'+esc(c.deck||'Entidade')+'</small><div class="arc-duel-stats"><span>ATQ '+(c.atk||0)+'</span><span>DEF '+(c.def||0)+'</span></div></div>';
   };
-  const zones=ps.map((p,i)=>{
+  const zones=ps.map((rawPlayer,i)=>{
+   const p=rawPlayer||{name:'Duelista '+(i+1),entities:[],deck:[],guard:false};
    const mine=i===mySeat,team=i<2?'DUPLA A':'DUPLA B',entities=entitiesOf(p);
    const lane=position=>{
     const inLane=entities.map((entity,index)=>({entity,index})).filter(x=>(x.entity.position||'attack')===position);
@@ -1598,7 +1599,7 @@ initOnline();
    const used=summoned.has(i),disabled=!myTurn||myEntities.length>=3||used;
    return '<button type="button" draggable="true" class="arc-duel-hand-card" data-mp-summon="'+i+'" '+(disabled?'disabled':'')+'>'+portrait(c.name)+'<b>'+esc(c.name)+'</b><small>'+esc(c.deck||'Entidade')+'</small><span>ATQ '+(c.atk||0)+' · DEF '+(c.def||0)+'</span><em>'+(used?'Já invocada':myEntities.length>=3?'Campo completo':'Invocar no campo')+'</em></button>';
   }).join(''):'';
-  const opponents=ps.map((p,i)=>({p,i})).filter(x=>teamOf(x.i+1)!==teamOf(mySeatNum)&&((gs.hp||[])[x.i]||0)>0);
+  const opponents=ps.map((rawPlayer,i)=>({p:rawPlayer||{name:'Duelista '+(i+1),entities:[],deck:[]},i})).filter(x=>teamOf(x.i+1)!==teamOf(mySeatNum)&&((gs.hp||[])[x.i]||0)>0);
   const targetOptions=opponents.map(x=>'<option value="'+(x.i+1)+'">'+esc(x.p.name||('Duelista '+(x.i+1)))+'</option>').join('');
   const defaultTarget=opponents[0];
   const targetEntities=defaultTarget?entitiesOf(defaultTarget.p):[];
