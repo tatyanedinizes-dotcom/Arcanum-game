@@ -1417,6 +1417,7 @@ initOnline();
     if(payload.position!=='attack'&&payload.position!=='defense')throw new Error('Posição inválida.');
     p.position=payload.position;battleLog(gs,p.active.name+' mudou para '+(p.position==='attack'?'posição de ataque':'posição de defesa')+'.');
    }else if(type==='guard'){
+    if(p.guard)throw new Error('Sua proteção já está ativa.');
     p.guard=true;const ally=seat===1?2:seat===2?1:seat===3?4:3;gs.players[ally-1].guard=true;battleLog(gs,p.name+' ergueu uma proteção para si e para sua dupla.');
    }else if(type==='attack'||type==='skill'){
     if(!p.active)throw new Error('Invoque uma entidade antes de atacar.');
@@ -1432,7 +1433,7 @@ initOnline();
    gs.lastAction={type,seat,targetSeat,actorName:p.name,entityName:p.active?.name||p.name,damage,at:Date.now(),eventId:String(eventId)};
    const teamA=gs.hp[0]+gs.hp[1],teamB=gs.hp[2]+gs.hp[3];
    if(teamA<=0||teamB<=0){gs.winner=teamA>0?0:1;gs.phase='finished';battleLog(gs,'A Dupla '+(gs.winner===0?'A':'B')+' venceu a batalha!');}
-   else if(type!=='set_position'){gs.turnSeat=nextLivingSeat(gs,seat);if(gs.turnSeat<=seat)gs.round++;}
+   else if(['attack','skill','end'].includes(type)){gs.turnSeat=nextLivingSeat(gs,seat);if(gs.turnSeat<=seat)gs.round++;}
    const {error}=await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type,seat,targetSeat,damage,event_id:String(eventId)}});
    if(error)throw error;
    liveGameState=gs;processedActionIds.add(String(eventId));
@@ -1513,7 +1514,7 @@ initOnline();
    const [rr,pp,ee]=await Promise.all([
     sb.from('arcanum_rooms').select('id,code,status,host_id,game_state').eq('id',roomId).single(),
     sb.from('arcanum_room_players').select('player_id,seat,display_name').eq('room_id',roomId).order('seat'),
-    sb.from('arcanum_room_events').select('id,player_id,event_type,payload,created_at').eq('room_id',roomId).order('id',{ascending:true}).limit(100)
+    sb.from('arcanum_room_events').select('id,player_id,event_type,payload,created_at').eq('room_id',roomId).order('id',{ascending:false}).limit(250)
    ]);
    if(rr.error)throw rr.error;if(pp.error)throw pp.error;
    const room=rr.data,players=pp.data||[];roomPlayers=players;mySeat=players.find(p=>p.player_id===currentUser?.id)?Number(players.find(p=>p.player_id===currentUser?.id).seat)-1:null;roomCode=room.code;hostId=room.host_id;liveGameState=room.game_state||null;liveRoomStatus=room.status;if(room.status==='playing'&&onGameState)onGameState(liveGameState);
@@ -1521,7 +1522,7 @@ initOnline();
    const slot=(seat)=>{const p=players.find(x=>x.seat===seat);return '<div class="arc-seat '+(p?'':'empty')+'"><span>'+(p?'♟ '+safe(p.display_name):'＋ Aguardando jogador '+seat)+'</span><small>'+(p?(p.player_id===currentUser?.id?'VOCÊ':'CONECTADO'):'LIVRE')+'</small></div>';};
    $('arcOnlineTeamA').innerHTML=slot(1)+slot(2);
    $('arcOnlineTeamB').innerHTML=slot(3)+slot(4);
-   const events=ee.data||[];
+   const events=(ee.data||[]).slice().reverse();
    const loadouts={};events.filter(e=>e.event_type==='presence'&&e.payload?.kind==='loadout').forEach(e=>{loadouts[e.player_id]=e.payload.cards||[];});
    const allReady=players.length===4&&players.every(p=>(loadouts[p.player_id]||[]).length===3);
    $('arcOnlineStart').disabled=!(allReady&&hostId===currentUser?.id&&room.status==='waiting');
