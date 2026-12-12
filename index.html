@@ -1343,9 +1343,15 @@ initOnline();
  const status=t=>{$('arcOnlineStatus').textContent=t;};
  const client=()=>window.arcanumSupabase||null;
  $('arcOnlineChooseCards').onclick=()=>{
-  if(typeof window.showPage!=='function'){status('Não foi possível abrir a preparação. Recarregue o Arcanum.');return;}
-  window.showPage('setup');
-  setTimeout(()=>{$('friendLoadout')?.scrollIntoView({behavior:'smooth',block:'start'});},120);
+  const enterSetup=$('goArena');
+  if(!enterSetup){status('Tela de preparação não encontrada. Atualize a página.');return;}
+  enterSetup.click();
+  setTimeout(()=>{
+   const setup=$('setup'),loadout=$('friendLoadout');
+   if(!setup||setup.classList.contains('hidden')){status('Não foi possível abrir a preparação. Tente pelo botão ENTRAR NA ARENA.');return;}
+   loadout?.scrollIntoView({behavior:'smooth',block:'start'});
+   $('friendCatalogSearch')?.focus({preventScroll:true});
+  },180);
  };
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function auth(){
