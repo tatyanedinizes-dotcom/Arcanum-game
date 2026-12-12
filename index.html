@@ -1266,7 +1266,8 @@ el('onlineSignup').onclick=async()=>{try{
   }
  }else{
   const {data,error}=await arcanumSupabase.auth.signUp({email,password,options:{data:{username:playerName()}}});if(error)throw error;
-  if(data?.user){onlineUser=data.user;refreshOnlineUI();if(data.session)await syncOnlineProfile();}
+  if(data?.session?.user){onlineUser=data.session.user;refreshOnlineUI();await syncOnlineProfile();}
+  else{onlineUser=null;refreshOnlineUI();}
   onlineMessage(data?.session?'Conta criada e conectada!':'Conta criada. Confirme o e-mail para ativar o acesso e depois entre.','good');
  }
 }catch(e){
