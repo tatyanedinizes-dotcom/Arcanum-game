@@ -356,6 +356,8 @@
   <button type="button" data-friend-deck="Deusas">Deusas</button>
  </div>
  <div class="team-counter" id="friendTeamCounter">0 de 3 selecionadas</div>
+ <input id="friendCatalogSearch" type="search" placeholder="Pesquisar entidade em todos os grimórios…" autocomplete="off" aria-label="Pesquisar cartas do catálogo" style="width:100%;margin:8px 0;background:#100c17;color:#fff;border:1px solid #665274;border-radius:9px;padding:11px">
+ <div id="friendCatalogCount" class="hint">Catálogo completo</div>
  <div id="friendCardGrid" class="team-picks friend-card-grid"></div>
  <button type="button" id="friendArenaBtn" class="primary" disabled>⚔ ENTRAR NA ARENA COM AMIGOS · 2×2</button>
  <p class="hint" id="friendArenaHint">Selecione 3 entidades para continuar.</p>
@@ -673,7 +675,7 @@ const MIN_MATCH_MS=5*60*1000;
 function formatMatchTime(ms){const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')}
 function updateMatchClock(){if(!matchStartedAt)return;const elapsed=Date.now()-matchStartedAt;el('matchClock').textContent=formatMatchTime(elapsed);const ready=elapsed>=MIN_MATCH_MS;el('matchClockStatus').textContent=ready?'Tempo mínimo cumprido. A batalha continua até uma condição de vitória.':'A partida de teste pode terminar após '+Math.ceil(MIN_MATCH_MS/60000)+' minutos.';if(ready&&(plp<=0||clp<=0)&&!ended)finish();if(ended&&matchClockHandle){clearInterval(matchClockHandle);matchClockHandle=null}}
 function renderTeamPicks(){const list=source[chosen]||[];if(!selectedTeam.length)selectedTeam=list.slice(0,3).map(c=>c[0]);el('teamPicks').innerHTML=list.map(c=>'<div class="team-pick '+(selectedTeam.includes(c[0])?'active':'')+'">'+portrait(c[0])+'<b>'+c[0]+'</b><small>ATQ '+c[3]+' · DEF '+c[4]+'</small><button type="button" data-team="'+c[0]+'">'+(selectedTeam.includes(c[0])?'✓ Na equipe':'Adicionar')+'</button></div>').join('');el('teamCounter').textContent=selectedTeam.length+' de 3 escolhidas';const ready=selectedTeam.length===3;el('start').disabled=!ready;el('entryReady').textContent=ready?'Equipe pronta para o combate':'Escolha mais '+(3-selectedTeam.length)+' entidade(s)';el('entrySummary').textContent=selectedTeam.length+' de 3 selecionadas · '+chosen;el('teamPicks').querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const n=b.dataset.team;if(selectedTeam.includes(n))selectedTeam=selectedTeam.filter(x=>x!==n);else if(selectedTeam.length<3)selectedTeam.push(n);renderTeamPicks()})}
-let friendDeckFilter='all',friendSelected=[];
+let friendDeckFilter='all',friendSelected=[],friendSearch='';
 function friendCardKey(deckName,name){return deckName+'::'+name;}
 function saveFriendSelection(){
  const byKey={};Object.keys(source).forEach(deckName=>(source[deckName]||[]).forEach(c=>byKey[friendCardKey(deckName,c[0])]={name:c[0],deck:deckName,type:c[1],description:c[2],atk:Number(c[3]),def:Number(c[4])}));
@@ -687,7 +689,8 @@ function saveFriendSelection(){
 }
 function renderFriendCards(){
  const decks=friendDeckFilter==='all'?Object.keys(source):[friendDeckFilter];
- const cards=decks.flatMap(deckName=>(source[deckName]||[]).map(c=>({c,deckName,key:friendCardKey(deckName,c[0])})));
+ const cards=decks.flatMap(deckName=>(source[deckName]||[]).map(c=>({c,deckName,key:friendCardKey(deckName,c[0])}))).filter(({c,deckName})=>!friendSearch||[c[0],c[1],c[2],deckName].join(' ').toLocaleLowerCase('pt-BR').includes(friendSearch));
+ const count=el('friendCatalogCount');if(count)count.textContent=cards.length+' entidade(s) encontradas · '+Object.keys(source).length+' grimórios cadastrados';
  el('friendCardGrid').innerHTML=cards.map(({c,deckName,key})=>'<div class="team-pick '+(friendSelected.includes(key)?'active':'')+'">'+portrait(c[0])+'<b>'+c[0]+'</b><small>'+deckName+' · ATQ '+c[3]+' · DEF '+c[4]+'</small><button type="button" data-friend-card="'+key.replace(/"/g,'&quot;')+'">'+(friendSelected.includes(key)?'✓ Selecionada':'Escolher')+'</button></div>').join('');
  el('friendCardGrid').querySelectorAll('[data-friend-card]').forEach(b=>b.onclick=()=>{
   const key=b.dataset.friendCard;
@@ -699,6 +702,7 @@ function renderFriendCards(){
 }
 function initFriendLoadout(){
  try{const saved=JSON.parse(localStorage.getItem('arcanum_friend_selection')||'[]');friendSelected=saved.map(x=>friendCardKey(x.deck||'Arcanos Maiores',x.name)).slice(0,3);}catch(e){friendSelected=[];}
+ const search=el('friendCatalogSearch');if(search){search.value=friendSearch;search.oninput=()=>{friendSearch=search.value.trim();renderFriendCards();};}
  document.querySelectorAll('[data-friend-deck]').forEach(b=>b.onclick=()=>{
   friendDeckFilter=b.dataset.friendDeck;
   document.querySelectorAll('[data-friend-deck]').forEach(x=>x.classList.toggle('active',x===b));
@@ -1128,8 +1132,8 @@ async function loadOnlineRanking(){
  el('rankingList').innerHTML=data.map((p,i)=>'<div class="rank-row"><div class="rank-position">#'+(i+1)+'</div><div>'+(p.avatar_url?'<img class="mini-avatar" src="'+p.avatar_url+'" alt="">':'')+'<strong>'+escapeOnlineText(p.username)+'</strong><small>'+p.tier+' · '+p.wins+'V / '+p.losses+'D</small></div><div class="rank-points">'+p.rank_points+'<small style="display:block">PTS</small></div></div>').join('')||'<p class="hint">Ainda não há duelistas no ranking.</p>';return true;
 }
 function escapeOnlineText(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-el('onlineSignup').onclick=async()=>{if(!onlineReady){onlineMessage('Configure backend-config.js e execute supabase-schema.sql no Supabase.','bad');return;}const email=el('onlineEmail').value.trim(),password=el('onlinePassword').value;if(!email||password.length<6){onlineMessage('Informe e-mail e senha com pelo menos 6 caracteres.','bad');return;}const {error}=await arcanumSupabase.auth.signUp({email,password,options:{data:{username:playerName()}}});onlineMessage(error?error.message:'Conta criada. Verifique seu e-mail se a confirmação estiver ativada.','good');};
-el('onlineLogin').onclick=async()=>{if(!onlineReady){onlineMessage('Configure backend-config.js e execute supabase-schema.sql no Supabase.','bad');return;}const {error}=await arcanumSupabase.auth.signInWithPassword({email:el('onlineEmail').value.trim(),password:el('onlinePassword').value});onlineMessage(error?error.message:'Login realizado.','good');};
+el('onlineSignup').onclick=async()=>{try{if(!onlineReady)throw new Error('A conexão com o servidor não foi inicializada. Recarregue a página.');const email=el('onlineEmail').value.trim(),password=el('onlinePassword').value;if(!email||password.length<6)throw new Error('Informe um e-mail válido e uma senha com pelo menos 6 caracteres.');onlineMessage('Criando sua conta…');const {data,error}=await arcanumSupabase.auth.signUp({email,password,options:{data:{username:playerName()}}});if(error)throw error;onlineMessage(data?.session?'Conta criada e conectada!':'Conta criada. Se a confirmação por e-mail estiver ativa no Supabase, confirme o endereço antes de entrar.','good');}catch(e){onlineMessage('Não foi possível criar a conta: '+(e?.message||String(e)),'bad');}};
+el('onlineLogin').onclick=async()=>{try{if(!onlineReady||!arcanumSupabase)throw new Error('A conexão com o servidor não foi inicializada. Recarregue a página.');const email=el('onlineEmail').value.trim(),password=el('onlinePassword').value;if(!email||!password)throw new Error('Preencha seu e-mail e sua senha.');onlineMessage('Entrando na sua conta…');const {data,error}=await arcanumSupabase.auth.signInWithPassword({email,password});if(error)throw error;if(!data?.user)throw new Error('O servidor não confirmou o login. Tente novamente.');onlineUser=data.user;refreshOnlineUI();onlineMessage('Login realizado! Agora você pode criar ou entrar numa sala.','good');}catch(e){onlineMessage('Não foi possível entrar: '+(e?.message||String(e)),'bad');}};
 el('onlineLogout').onclick=async()=>{if(arcanumSupabase)await arcanumSupabase.auth.signOut();onlineMessage('Você saiu da conta.');};
 
 showPage('home');
