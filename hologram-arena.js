@@ -112,8 +112,8 @@ boardStyle.textContent=`
 #arcHolo .hseat{min-width:0;padding:8px;border:1px solid #4d5269;border-radius:10px;background:#111827}
 #arcHolo .hseat-head{display:flex;justify-content:space-between;gap:5px;margin-bottom:7px;color:#e8d5a5;font-size:11px}
 #arcHolo .hseat-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#arcHolo .hzone-lanes{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-#arcHolo .hzone{min-width:0;min-height:145px;border:1px dashed #6d8190;border-radius:8px;background:#07101bcc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:5px;color:#8da7b7;cursor:pointer;font:inherit}#arcHolo .hzone:disabled{opacity:.72;cursor:default}#arcHolo .hzone:not(:disabled):active{border-color:#f4d99f;background:#242033}
+#arcHolo .hzone-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#arcHolo .hzone{min-width:0;min-height:145px;border:1px dashed #6d8190;border-radius:8px;background:#07101bcc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:5px;color:#8da7b7;cursor:pointer;font:inherit}#arcHolo .hzone-controls{display:flex;gap:2px;width:100%}#arcHolo .hzone-controls button{font-size:8px;padding:4px 2px;min-width:0;flex:1}#arcHolo .hzone.selected{outline:2px solid #f4d99f}#arcHolo .hzone:disabled{opacity:.72;cursor:default}#arcHolo .hzone:not(:disabled):active{border-color:#f4d99f;background:#242033}
 #arcHolo .hzone small{font-size:9px;letter-spacing:.06em}
 #arcHolo .hzone.active-zone{border-style:solid;border-color:#d8b46b;background:#242033}
 #arcHolo .hboard-card{width:76px;min-height:104px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;border:1px solid #d8b46b;border-radius:7px;background:linear-gradient(145deg,#49334e,#12182a);color:#fff2cf;box-shadow:0 0 12px #d8b46b33}
@@ -131,7 +131,7 @@ const root=document.createElement('section');root.id='arcHolo';root.innerHTML=`
 <div class="battle-stage" id="hStage"><div class="spell"></div><div class="fighters" id="hVisualA"></div><div class="clash">⚡</div><div class="fighters" id="hVisualB"></div></div>
 <div class="hboard" id="hBoard" aria-label="Campo de cartas dos quatro duelistas"></div>
 <div class="hteams"><div class="hteam"><h3>✦ DUPLA A</h3><div class="hunits" id="hTeamA"></div></div><div class="hteam"><h3>✧ DUPLA B</h3><div class="hunits" id="hTeamB"></div></div></div>
-<div class="hcontrols"><select id="hCard"><option value="0">Entidade 1</option><option value="1">Entidade 2</option><option value="2">Entidade 3</option></select><button class="primary" id="hSummon">✧ Invocar</button><button id="hPosition" type="button">🛡 Posição: ataque</button><select id="hTarget"></select><button id="hAttack">⚔ Atacar</button><button id="hPower">✦ Poder especial</button><button id="hGuard">🛡 Proteger dupla</button><button id="hAiTurn">✦ IA tática: jogar meu turno</button><button id="hEnd">Encerrar turno</button></div>
+<div class="hcontrols"><select id="hCard"><option value="0">Entidade 1</option><option value="1">Entidade 2</option><option value="2">Entidade 3</option></select><button class="primary" id="hSummon">✧ Invocar</button><select id="hEntity"><option value="0">Atacante 1</option></select><select id="hTarget"></select><button id="hAttack">⚔ Atacar</button><button id="hPower">✦ Poder especial</button><button id="hGuard">🛡 Proteger dupla</button><button id="hAiTurn">✦ IA tática: jogar meu turno</button><button id="hEnd">Encerrar turno</button></div>
 <div class="hlog" id="hLog">✦ O registro da batalha aparecerá aqui.</div>`;
 const lobby=document.getElementById('arcOnlineLobby');if(lobby)lobby.insertAdjacentElement('afterend',root);else document.body.appendChild(root);
 const $=id=>document.getElementById(id),api=()=>window.ArcanumOnline;let state=null,lastRoomId=null;
@@ -254,20 +254,55 @@ function renderStage(gs,ps,hp,seat){
 }
 function renderBoard(ps,seat,hp,myTurn){
  const board=$('hBoard');if(!board)return;
- const signature=JSON.stringify({players:ps.map(p=>({name:p?.name,display_name:p?.display_name,active:p?.active,position:p?.position,guard:p?.guard})),hp,seat,myTurn});
+ const signature=JSON.stringify({players:ps.map(p=>({name:p?.name,display_name:p?.display_name,entities:p?.entities,active:p?.active,position:p?.position,guard:p?.guard})),hp,seat,myTurn});
  if(board.dataset.signature===signature)return;
  board.dataset.signature=signature;
- board.innerHTML='<div class="hboard-hint">Toque na zona desejada ou arraste sua carta entre ATAQUE e DEFESA durante seu turno.</div>'+[0,1,2,3].map(i=>{
-  const p=ps[i]||{},card=p.active,pos=p.position||'attack',name=p.name||p.display_name||('Duelista '+(i+1)),life=Math.max(0,Number(hp[i])||0);
-  const canMove=i===seat&&myTurn&&!!card;
-  const zone=mode=>'<button type="button" class="hzone '+(card&&pos===mode?'active-zone':'empty')+'" data-position="'+mode+'" data-seat="'+i+'" '+(!canMove?'disabled':'')+'><small>'+ (mode==='attack'?'⚔ ZONA DE ATAQUE':'🛡 ZONA DE DEFESA') +'</small>'+(card&&pos===mode?'<div class="hboard-card '+mode+'" draggable="'+(canMove?'true':'false')+'" data-drag-card="1"><b>'+esc(card.name)+'</b><span>ATQ '+Number(card.atk||0)+'</span><span>DEF '+Number(card.def||0)+'</span></div>':'<span>—</span>')+'</button>';
-  return '<section class="hseat"><div class="hseat-head"><b>POSIÇÃO '+(i+1)+' · '+esc(name)+'</b><span>♥ '+life+'</span></div><div class="hzone-lanes">'+zone('attack')+zone('defense')+'</div></section>';
+ board.innerHTML='<div class="hboard-hint">Cada duelista pode controlar até três entidades. Escolha ATAQUE ou DEFESA individualmente.</div>'+[0,1,2,3].map(i=>{
+  const p=ps[i]||{},entities=Array.isArray(p.entities)?p.entities:(p.active?[{card:p.active,position:p.position||'attack'}]:[]),name=p.name||p.display_name||('Duelista '+(i+1)),life=Math.max(0,Number(hp[i])||0),mine=i===seat&&myTurn;
+  const slots=[0,1,2].map(j=>{
+   const e=entities[j],card=e?.card||null,pos=e?.position||'attack',can=mine&&!!card;
+   const body=card?'<div class="hboard-card '+pos+'"><b>'+esc(card.name)+'</b><span>ATQ '+Number(card.atk||0)+'</span><span>DEF '+Number(card.def||0)+'</span></div>':'<span>ESPAÇO LIVRE</span>';
+   const controls=card?'<div class="hzone-controls"><button type="button" data-position="attack" data-seat="'+i+'" data-entity-index="'+j+'" '+(!can?'disabled':'')+'>⚔</button><button type="button" data-position="defense" data-seat="'+i+'" data-entity-index="'+j+'" '+(!can?'disabled':'')+'>🛡</button></div>':'';
+   return '<div class="hzone '+(card?'active-zone':'empty')+' '+(card&&mine&&Number($("hEntity")?.value||0)===j?'selected':'')+'">'+body+controls+'</div>';
+  }).join('');
+  return '<section class="hseat"><div class="hseat-head"><b>POSIÇÃO '+(i+1)+' · '+esc(name)+'</b><span>♥ '+life+'</span></div><div class="hzone-lanes">'+slots+'</div></section>';
  }).join('');
 }
-function render(){const a=api();if(!a)return;const room=a.room,players=a.players||[],seat=a.seat;root.style.display=room?'block':'none';if(!room)return;const gs=state||room.game_state||{},ps=gs.players||[],waiting=room.status!=='playing'||!ps.length,slots=waiting?players.map(p=>({display_name:p.display_name,deck:[]})):ps,hp=gs.hp||[3000,3000,3000,3000];$('hTeamA').innerHTML=[0,1].map(i=>unit(slots[i],i,hp,seat===i)).join('');$('hTeamB').innerHTML=[2,3].map(i=>unit(slots[i],i,hp,seat===i)).join('');renderStage(gs,ps,hp,seat);const myTurn=!waiting&&seat!==null&&gs.turnSeat===seat+1&&gs.winner===null;$('hTurn').textContent=waiting?'Aguardando as quatro escalações e o início do duelo':gs.winner!==null?'🏆 Vitória da Dupla '+(gs.winner===0?'A':'B'):'RODADA '+(gs.round||1)+' · VEZ DA POSIÇÃO '+gs.turnSeat+(myTurn?' · SUA VEZ':'');$('hStatus').textContent=waiting?'Sala '+room.code+' · '+players.length+'/4 duelistas conectados. A projeção materializa quando a partida começar.':(myTurn?'Sua vez! Escolha uma ação holográfica.':'Combate em andamento · Sala '+room.code);renderBoard(ps,seat,hp,myTurn);const me=ps[seat]||null,deck=me?.deck||[];$('hPosition').textContent='🛡 Posição: '+((me?.position||'attack')==='defense'?'defesa':'ataque');$('hPosition').disabled=!myTurn||!me?.active;$('hCard').innerHTML=deck.map((c,i)=>'<option value="'+i+'">'+esc(c.name)+' · '+esc(c.deck)+'</option>').join('')||'<option value="0">Selecione suas cartas</option>';const foes=seat!==null&&seat<2?[3,4]:[1,2];$('hTarget').innerHTML=foes.filter(n=>(hp[n-1]||0)>0).map(n=>'<option value="'+n+'">Posição '+n+' · '+esc(ps[n-1]?.name||players[n-1]?.display_name||'Adversário')+'</option>').join('')||'<option value="0">Sem alvo disponível</option>';$('hSummon').disabled=!myTurn||!!me?.active||!deck.length;$('hAttack').disabled=!myTurn||!me?.active||!foes.some(n=>hp[n-1]>0);$('hPower').disabled=!myTurn||!me?.active||!!me?.skillUsed||!foes.some(n=>hp[n-1]>0);$('hGuard').disabled=!myTurn;$('hAiTurn').disabled=!myTurn;$('hEnd').disabled=!myTurn;$('hCard').disabled=!myTurn||!!me?.active||!deck.length;$('hTarget').disabled=!myTurn||!foes.some(n=>hp[n-1]>0);$('hLog').innerHTML=(gs.log||[]).slice(-12).map(x=>'<p>✦ '+esc(x)+'</p>').join('')||'✦ A batalha ainda não começou.';}
+function render(){
+ const a=api();if(!a)return;const room=a.room,players=a.players||[],seat=a.seat;
+ root.style.display=room?'block':'none';if(!room)return;
+ const gs=state||room.game_state||{},ps=gs.players||[],waiting=room.status!=='playing'||!ps.length,slots=waiting?players.map(p=>({display_name:p.display_name,deck:[]})):ps,hp=gs.hp||[3000,3000,3000,3000];
+ $('hTeamA').innerHTML=[0,1].map(i=>unit(slots[i],i,hp,seat===i)).join('');
+ $('hTeamB').innerHTML=[2,3].map(i=>unit(slots[i],i,hp,seat===i)).join('');
+ renderStage(gs,ps,hp,seat);
+ const myTurn=!waiting&&seat!==null&&gs.turnSeat===seat+1&&gs.winner===null;
+ $('hTurn').textContent=waiting?'Aguardando as quatro escalações e o início do duelo':gs.winner!==null?'🏆 Vitória da Dupla '+(gs.winner===0?'A':'B'):'RODADA '+(gs.round||1)+' · VEZ DA POSIÇÃO '+gs.turnSeat+(myTurn?' · SUA VEZ':'');
+ $('hStatus').textContent=waiting?'Sala '+room.code+' · '+players.length+'/4 duelistas conectados.':(myTurn?'Sua vez! Escolha uma ação holográfica.':'Combate em andamento · Sala '+room.code);
+ renderBoard(ps,seat,hp,myTurn);
+ const me=ps[seat]||null,deck=me?.deck||[],entities=Array.isArray(me?.entities)?me.entities:(me?.active?[{card:me.active,position:me.position||'attack'}]:[]);
+ const used=entities.map(e=>Number(e.cardIndex)).filter(Number.isInteger),available=deck.map((c,i)=>({c,i})).filter(x=>!used.includes(x.i));
+ $('hCard').innerHTML=available.map(x=>'<option value="'+x.i+'">'+esc(x.c.name)+' · '+esc(x.c.deck)+'</option>').join('')||'<option value="">Todas invocadas</option>';
+ $('hEntity').innerHTML=entities.map((e,i)=>'<option value="'+i+'">'+esc(e.card?.name||'Entidade '+(i+1))+' · '+(e.position==='defense'?'DEF':'ATQ')+'</option>').join('')||'<option value="0">Nenhum atacante</option>';
+ const foes=seat!==null&&seat<2?[2,3]:[0,1],targets=[];
+ foes.filter(i=>Number(hp[i]||0)>0).forEach(i=>{
+  const enemy=ps[i]||{},enemyEntities=Array.isArray(enemy.entities)?enemy.entities:(enemy.active?[{card:enemy.active}]:[]);
+  if(enemyEntities.length)enemyEntities.forEach((e,j)=>targets.push({value:(i+1)+':'+j,label:'Posição '+(i+1)+' · '+(e.card?.name||'Entidade '+(j+1))+' · '+(e.position==='defense'?'DEF':'ATQ')}));
+  else targets.push({value:(i+1)+':0',label:'Posição '+(i+1)+' · ataque direto'});
+ });
+ $('hTarget').innerHTML=targets.map(t=>'<option value="'+t.value+'">'+esc(t.label)+'</option>').join('')||'<option value="">Sem alvo disponível</option>';
+ const selected=entities[Number($('hEntity').value)||0],hasAttack=entities.some(e=>e.position==='attack'&&!e.attacked);
+ $('hPosition').textContent='🛡 Posição: '+(entities[0]?.position==='defense'?'defesa':'ataque');$('hPosition').disabled=true;$('hPosition').hidden=true;
+ $('hSummon').disabled=!myTurn||entities.length>=3||!available.length;
+ $('hEntity').disabled=!myTurn||!entities.length;
+ $('hAttack').disabled=!myTurn||!selected||selected.position!=='attack'||!!selected.attacked||!targets.length;
+ $('hPower').disabled=!myTurn||!selected||selected.position!=='attack'||!!selected.skillUsed||!!selected.attacked||!targets.length;
+ $('hGuard').disabled=!myTurn;$('hAiTurn').disabled=!myTurn;$('hEnd').disabled=!myTurn;
+ $('hCard').disabled=!myTurn||entities.length>=3||!available.length;$('hTarget').disabled=!myTurn||!targets.length;
+ $('hLog').innerHTML=(gs.log||[]).slice(-12).map(x=>'<p>✦ '+esc(x)+'</p>').join('')||'✦ A batalha ainda não começou.';
+}
 root.addEventListener('click',e=>{
  const zone=e.target.closest('#hBoard [data-position]');if(!zone||Number(zone.dataset.seat)!==api()?.seat)return;
- send({type:'set_position',position:zone.dataset.position}).catch(err=>$('hStatus').textContent=err.message);
+ send({type:'set_position',entityIndex:Number(zone.dataset.entityIndex),position:zone.dataset.position}).catch(err=>$('hStatus').textContent=err.message);
 });
 root.addEventListener('dragstart',e=>{
  const card=e.target.closest('#hBoard [data-drag-card]');if(!card)return;
@@ -279,7 +314,7 @@ root.addEventListener('drop',e=>{
  e.preventDefault();send({type:'set_position',position:zone.dataset.position}).catch(err=>$('hStatus').textContent=err.message);
 });
 async function send(payload){const a=api();if(!a?.room)throw Error('Entre em uma sala primeiro.');await a.sendAction(payload);}
-$('hSummon').onclick=()=>send({type:'summon',cardIndex:Number($('hCard').value)}).catch(e=>$('hStatus').textContent=e.message);$('hPosition').onclick=()=>{const a=api(),gs=state||a?.room?.game_state,me=gs?.players?.[a?.seat];const position=(me?.position||'attack')==='defense'?'attack':'defense';send({type:'set_position',position}).catch(e=>$('hStatus').textContent=e.message);};$('hAttack').onclick=()=>send({type:'attack',targetSeat:Number($('hTarget').value)}).catch(e=>$('hStatus').textContent=e.message);$('hPower').onclick=()=>send({type:'skill',targetSeat:Number($('hTarget').value)}).catch(e=>$('hStatus').textContent=e.message);$('hGuard').onclick=()=>send({type:'guard'}).catch(e=>$('hStatus').textContent=e.message);
+$('hSummon').onclick=()=>send({type:'summon',cardIndex:Number($('hCard').value)}).catch(e=>$('hStatus').textContent=e.message);$('hAttack').onclick=()=>{const [targetSeat,targetEntityIndex]=String($('hTarget').value).split(':').map(Number);send({type:'attack',entityIndex:Number($('hEntity').value),targetSeat,targetEntityIndex}).catch(e=>$('hStatus').textContent=e.message);};$('hPower').onclick=()=>{const [targetSeat,targetEntityIndex]=String($('hTarget').value).split(':').map(Number);send({type:'skill',entityIndex:Number($('hEntity').value),targetSeat,targetEntityIndex}).catch(e=>$('hStatus').textContent=e.message);};$('hGuard').onclick=()=>send({type:'guard'}).catch(e=>$('hStatus').textContent=e.message);
 $('hAiTurn').onclick=async()=>{
  const a=api();if(!a?.room||a.seat===null)return;
  let gs=state||a.room.game_state;
@@ -289,10 +324,11 @@ $('hAiTurn').onclick=async()=>{
  try{
   let me=gs.players?.[a.seat];if(!me)throw new Error('Sua posição não foi encontrada.');
   $('hStatus').textContent='IA analisando sua escalação e o campo adversário…';
-  if(!me.active){const cards=me.deck||[];if(!cards.length)throw new Error('Você não tem entidades disponíveis.');let best=0;for(let i=1;i<cards.length;i++)if(Number(cards[i].atk||0)>Number(cards[best].atk||0))best=i;await act({type:'summon',cardIndex:best});me=gs.players[a.seat];}
-  if((me.position||'attack')!=='attack'){await act({type:'set_position',position:'attack'});me=gs.players[a.seat];}
-  const hp=gs.hp||[3000,3000,3000,3000],foes=a.seat<2?[2,3]:[0,1],target=foes.filter(i=>Number(hp[i]||0)>0).sort((x,y)=>Number(hp[x])-Number(hp[y]))[0];
-  if(target!==undefined){const useSkill=!me.skillUsed&&Number(me.active?.atk||0)>=500;await act({type:useSkill?'skill':'attack',targetSeat:target+1});}
+  let entities=Array.isArray(me.entities)?me.entities:[];const cards=me.deck||[],used=entities.map(e=>Number(e.cardIndex));
+  if(entities.length<3){const options=cards.map((c,i)=>({c,i})).filter(x=>!used.includes(x.i)).sort((x,y)=>Number(y.c.atk||0)-Number(x.c.atk||0));if(options.length){await act({type:'summon',cardIndex:options[0].i});me=gs.players[a.seat];entities=me.entities||[];}}
+  for(let i=0;i<entities.length;i++){const e=entities[i];if(e.position!=='attack'){await act({type:'set_position',entityIndex:i,position:'attack'});me=gs.players[a.seat];entities=me.entities||[];}}
+  const hp=gs.hp||[3000,3000,3000,3000],foes=a.seat<2?[2,3]:[0,1];
+  for(let i=0;i<entities.length;i++){me=gs.players[a.seat];const attacker=me.entities?.[i];if(!attacker||attacker.attacked||attacker.position!=='attack')continue;const targetSeat=foes.filter(j=>Number(hp[j]||0)>0).sort((x,y)=>Number(hp[x])-Number(hp[y]))[0];if(targetSeat===undefined)break;const enemy=gs.players[targetSeat],enemyEntities=enemy?.entities||[],targetEntityIndex=enemyEntities.length?0:0;const useSkill=!attacker.skillUsed&&Number(attacker.card?.atk||0)>=500;await act({type:useSkill?'skill':'attack',entityIndex:i,targetSeat:targetSeat+1,targetEntityIndex});}
   if((state||gs).winner===null&&(state||gs).turnSeat===a.seat+1)await act({type:'end'});
   $('hStatus').textContent='IA tática concluiu o turno. Confira o registro e a jogada no campo.';
  }catch(e){$('hStatus').textContent='IA tática: '+(e.message||e);}
