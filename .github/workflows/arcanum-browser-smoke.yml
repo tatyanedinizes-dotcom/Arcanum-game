@@ -121,6 +121,14 @@ jobs:
                 clients.push({ context, page });
               }
 
+              // Module 1: anonymous profile/ranking read must work under the public SELECT policy.
+              const publicProfiles = await clients[0].page.evaluate(async () => {
+                const { data, error } = await window.arcanumSupabase.from('profiles').select('id,username,avatar_url,wins,losses,rank_points,tier').order('rank_points', { ascending: false }).limit(50);
+                return { count: data?.length ?? null, error: error?.message ?? null };
+              });
+              if (publicProfiles.error || publicProfiles.count === null) fail('Módulo 1: leitura pública de perfis/ranking falhou', publicProfiles);
+              console.log('MÓDULO 1 PASSOU: leitura pública de perfis/ranking (' + publicProfiles.count + ' perfis).');
+
               // The host creates a real room through the same UI the player uses.
               await clients[0].page.locator('#arcOnlineEnter').tap();
               await clients[0].page.waitForFunction(() => {
