@@ -198,7 +198,7 @@ async function init3d(){
   if(window.ResizeObserver){new ResizeObserver(resize3d).observe(stage);}else window.addEventListener('resize',resize3d);
   const animate=()=>{if(!renderer3d)return;requestAnimationFrame(animate);const t=performance.now()/1000;
    actors3d.forEach((a,i)=>{const u=a.userData;a.position.y=.045+Math.sin(t*2.1+i)*.07;a.rotation.y=(i<2?.13:-.13)+Math.sin(t*.7+i)*.045;u.armL.rotation.x=Math.sin(t*2+i)*.12;u.armR.rotation.x=Math.sin(t*2.1+i+1)*.12;u.legL.rotation.x=Math.sin(t*2+i)*.08;u.legR.rotation.x=-Math.sin(t*2+i)*.08;u.cape.rotation.z=Math.sin(t*1.6+i)*.08;u.aura.rotation.z=t*.22;});
-   if(fx3d){const f=fx3d,elapsed=t-f.start,actor=actors3d[f.from],target=actors3d[f.to];if(actor){actor.position.x=actor.userData.baseX*(f.from===0?-2.25:f.from===1?-.75:f.from===2?.75:2.25)+(f.dir*(Math.sin(Math.min(1,elapsed/.48)*Math.PI)*.9));actor.userData.armR.rotation.x=-Math.sin(Math.min(1,elapsed/.48)*Math.PI)*1.8;}if(target&&elapsed>.34){target.rotation.z=Math.sin(Math.min(1,(elapsed-.34)/.3)*Math.PI)*.28;}if(elapsed>1.15){fx3d=null;actors3d.forEach((a,i)=>{a.position.x=[-2.25,-.75,.75,2.25][i];a.rotation.z=0;});}}
+   if(fx3d){const f=fx3d,elapsed=t-f.start,actor=actors3d[f.from],target=actors3d[f.to];if(actor){actor.position.x=[-2.25,-.75,.75,2.25][f.from]+(f.dir*(Math.sin(Math.min(1,elapsed/.48)*Math.PI)*.95));actor.userData.armR.rotation.x=-Math.sin(Math.min(1,elapsed/.48)*Math.PI)*1.8;}if(target&&elapsed>.34){target.rotation.z=Math.sin(Math.min(1,(elapsed-.34)/.3)*Math.PI)*.28;}if(elapsed>1.15){fx3d=null;actors3d.forEach((a,i)=>{a.position.x=[-2.25,-.75,.75,2.25][i];a.rotation.z=0;});}}
    renderer3d.render(scene3d,camera3d);
   };actors3d.forEach((a,i)=>a.position.x=[-2.25,-.75,.75,2.25][i]);animate();
   return true;
@@ -222,13 +222,13 @@ function renderStage(gs,ps,hp,seat){
  if(action.eventId&&stage.dataset.action!==action.eventId){
   stage.dataset.action=action.eventId;
   const direction=Number(action.seat)<=2?'from-left':'from-right';
-  stage.className='battle-stage'+(fx?' fx-'+fx:'')+' '+direction;
+  stage.className='battle-stage'+(renderer3d?' three-ready':'')+(fx?' fx-'+fx:'')+' '+direction;
   stage.querySelectorAll('.projectile,.hit-flash').forEach(el=>el.remove());
   if(fx==='attack'||fx==='skill'){
    const bolt=document.createElement('div');bolt.className='projectile';stage.appendChild(bolt);
    const flash=document.createElement('div');flash.className='hit-flash';stage.appendChild(flash);
   }
-  if(fx){void stage.offsetWidth;setTimeout(()=>{if(stage.dataset.action===action.eventId)stage.className='battle-stage';},1650);}
+  if(fx){void stage.offsetWidth;setTimeout(()=>{if(stage.dataset.action===action.eventId)stage.className='battle-stage'+(renderer3d?' three-ready':'');},1650);}
  }
 }
 function render(){const a=api();if(!a)return;const room=a.room,players=a.players||[],seat=a.seat;root.style.display=room?'block':'none';if(!room)return;const gs=state||room.game_state||{},ps=gs.players||[],waiting=room.status!=='playing'||!ps.length,slots=waiting?players.map(p=>({display_name:p.display_name,deck:[]})):ps,hp=gs.hp||[3000,3000,3000,3000];$('hTeamA').innerHTML=[0,1].map(i=>unit(slots[i],i,hp,seat===i)).join('');$('hTeamB').innerHTML=[2,3].map(i=>unit(slots[i],i,hp,seat===i)).join('');renderStage(gs,ps,hp,seat);const myTurn=!waiting&&seat!==null&&gs.turnSeat===seat+1&&gs.winner===null;$('hTurn').textContent=waiting?'Aguardando as quatro escalações e o início do duelo':gs.winner!==null?'🏆 Vitória da Dupla '+(gs.winner===0?'A':'B'):'RODADA '+(gs.round||1)+' · VEZ DA POSIÇÃO '+gs.turnSeat+(myTurn?' · SUA VEZ':'');$('hStatus').textContent=waiting?'Sala '+room.code+' · '+players.length+'/4 duelistas conectados. A projeção materializa quando a partida começar.':(myTurn?'Sua vez! Escolha uma ação holográfica.':'Combate em andamento · Sala '+room.code);const me=ps[seat]||null,deck=me?.deck||[];$('hCard').innerHTML=deck.map((c,i)=>'<option value="'+i+'">'+esc(c.name)+' · '+esc(c.deck)+'</option>').join('')||'<option value="0">Selecione suas cartas</option>';const foes=seat!==null&&seat<2?[3,4]:[1,2];$('hTarget').innerHTML=foes.filter(n=>(hp[n-1]||0)>0).map(n=>'<option value="'+n+'">Posição '+n+' · '+esc(ps[n-1]?.name||players[n-1]?.display_name||'Adversário')+'</option>').join('')||'<option value="0">Sem alvo disponível</option>';$('hSummon').disabled=!myTurn||!!me?.active||!deck.length;$('hAttack').disabled=!myTurn||!me?.active||!foes.some(n=>hp[n-1]>0);$('hPower').disabled=!myTurn||!me?.active||!!me?.skillUsed||!foes.some(n=>hp[n-1]>0);$('hGuard').disabled=!myTurn;$('hEnd').disabled=!myTurn;$('hCard').disabled=!myTurn||!!me?.active||!deck.length;$('hTarget').disabled=!myTurn||!foes.some(n=>hp[n-1]>0);$('hLog').innerHTML=(gs.log||[]).slice(-12).map(x=>'<p>✦ '+esc(x)+'</p>').join('')||'✦ A batalha ainda não começou.';}
