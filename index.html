@@ -840,15 +840,16 @@ function initFriendLoadout(){
 
 let chosen='Arcanos Maiores',deck=[],enemyDeck=[],hand=[],enemyHand=[],pf=[null,null,null,null,null],cf=[null,null,null,null,null],selected=-1,plp=8000,clp=8000,turn=1,drew=false,ended=false;
 const el=id=>document.getElementById(id);
+const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function makeDeck(name){const rows=source[name],average=rows.reduce((sum,x)=>sum+(+x[3])+(+x[4]),0)/rows.length,target=3300,scale=target/average;return Array.from({length:22},(_,i)=>{let x=rows[i%rows.length];const reversed=name==='Arcanos Maiores'&&Math.random()<.25;return applyArtifacts({name:x[0],type:x[1],desc:x[2],atk:Math.round(+x[3]*scale),def:Math.round(+x[4]*scale),down:false,attacked:false,reversed})}).sort(()=>Math.random()-.5)}
 function say(t){el('log').innerHTML+='<div>› '+t+'</div>';el('log').scrollTop=el('log').scrollHeight;const plain=String(t).replace(/<[^>]*>/g,'').slice(0,100);const kind=/defendeu|defesa|bloque|repelid/i.test(plain)?'guard':/artefato|instrumento|relíquia|lira|abebé|manto|astrolábio|selo/i.test(plain)?'relic':/atac|golpe|dano|destruiu|rompeu/i.test(plain)?'hit':'';pushCombatFeed(plain,kind)}
 function artId(name){return ({'O Mago':'o-mago','A Imperatriz':'imperatriz','A Torre':'torre','A Sacerdotisa':'sacerdotisa','A Força':'forca','A Lua':'lua','Belial':'belial','Astaroth':'astaroth','Lilith':'lilith','Abaddon':'abaddon','Baal':'baal','Mammon':'mammon','Sekhmet':'sekhmet','Ísis':'isis','Hécate':'hecate','Atena':'atena','Kali':'kali','Perséfone':'persefone'})[name]||'o-mago'}
 function portrait(name){
  const art=window.ARCanumCardArt&&window.ARCanumCardArt[name];
- if(art)return '<div class="portrait-frame"><img class="portrait" src="'+art+'" alt="'+safe(name)+'" loading="lazy"></div>';
+ if(art)return '<div class="portrait-frame"><img class="portrait" src="'+art+'" alt="'+escapeHtml(name)+'" loading="lazy"></div>';
  const owner=Object.keys(source).find(k=>(source[k]||[]).some(c=>c[0]===name))||'Arcanos Maiores';
  const symbols={'Arcanos Maiores':'✧','Demônios':'♜','Deusas':'☾'};
- return '<div class="portrait-frame portrait-missing" role="img" aria-label="'+safe(name)+' — arte individual ainda não disponível"><div class="portrait-placeholder"><span>'+symbols[owner]+'</span><b>'+safe(name)+'</b><small>'+owner.toUpperCase()+'</small></div></div>';
+ return '<div class="portrait-frame portrait-missing" role="img" aria-label="'+escapeHtml(name)+' — arte individual ainda não disponível"><div class="portrait-placeholder"><span>'+symbols[owner]+'</span><b>'+escapeHtml(name)+'</b><small>'+owner.toUpperCase()+'</small></div></div>';
 }
 function rarity(type,name){return name==='Lilith'||name==='Sekhmet'||name==='A Imperatriz'||name==='Hécate'?'LENDÁRIA':type==='Demônio'?'ÉPICA':type==='Deusa'?'RARA':'ARCANA'}
 function card(c,down){if(down)return '<div class="card card-back"><div class="card-back-sigil">✦</div><b>ARCANUM</b><small>Entidade selada</small><em>Identidade oculta</em><span class="card-back-mark">✧</span></div>';const ab=abilityFor(c.name,!!c.reversed);return '<div class="card '+(c.type==='Demônio'?'demonio':c.type==='Deusa'?'deusa':'arcano')+(c.reversed?' card-reversed':'')+'"><div class="card-topline"><small>'+c.type+'</small><span>✦ ARCANUM</span></div><div class="card-art-frame">'+portrait(c.name)+'<span class="card-art-corner">✧</span></div><b>'+c.name+'</b>'+(c.reversed?'<span class="reversed-mark">↧ ARCANO INVERTIDO</span>':'')+'<span class="rarity">'+rarity(c.type,c.name)+'</span><small class="card-lore">'+c.desc+'</small><div class="card-power"><small>✧ PODER EXCLUSIVO</small><strong>'+ab.name+'</strong><small class="power-desc">'+ab.desc+'</small></div><div class="statline"><span>⚔ ATQ '+c.atk+'</span><span>🛡 DEF '+c.def+'</span></div></div>'}
@@ -1358,7 +1359,7 @@ initOnline();
  }
  function fx(kind){const patterns={send:[[620,.07],[820,.08]],hit:[[130,.13],[85,.18]],impact:[[95,.1],[65,.16]],magic:[[520,.12],[780,.16],[1040,.2]],win:[[523,.12],[659,.12],[784,.24]],defend:[[260,.1],[330,.1]],summon:[[300,.12],[460,.15],[620,.2]],relic:[[420,.09],[680,.13],[920,.17]]};(patterns[kind]||patterns.magic).forEach((p,i)=>setTimeout(()=>beep(p[0],p[1],(kind==='hit'||kind==='impact')?'sawtooth':'sine'),i*95));if(vibeOn&&navigator.vibrate)navigator.vibrate((kind==='hit'||kind==='impact')?[70,35,100]:kind==='win'?[40,35,40,35,120]:kind==='summon'?[35,25,55]:35);}
  window.ArcanumFX={play:fx,setSound(v){soundOn=!!v;},setVibration(v){vibeOn=!!v;}};
- function addMessage(name,text){const p=document.createElement('p');p.innerHTML='<b>'+safe(name)+':</b> '+safe(text);$('arcChatLog').appendChild(p);$('arcChatLog').scrollTop=$('arcChatLog').scrollHeight;fx('send');}
+ function addMessage(name,text){const p=document.createElement('p');p.innerHTML='<b>'+escapeHtml(name)+':</b> '+safe(text);$('arcChatLog').appendChild(p);$('arcChatLog').scrollTop=$('arcChatLog').scrollHeight;fx('send');}
  function broadcast(type,payload){if(channel)channel.send({type:'broadcast',event:type,payload});}
  function closePeers(){peers.forEach(pc=>pc.close());peers.clear();}
  async function join(){
