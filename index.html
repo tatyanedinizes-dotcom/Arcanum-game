@@ -418,8 +418,8 @@
 
 <section id="home" class="panel">
  <div class="home-hero"><div class="avatar-shell" id="avatarShell"><div class="avatar" id="playerAvatar">✦</div><span class="avatar-ornament" id="avatarOrnament">✧</span></div><div><div class="hint">PERFIL DO DUELISTA</div><h1 class="profile-name" id="playerName">Duelista</h1><p class="hint" id="playerRank">BRONZE · NÍVEL V</p><p class="hint" id="ornamentStatus">Moldura inicial · Grimório Bronze</p><p class="hint">Sua jornada, suas conquistas e sua entidade mais poderosa.</p><div class="actions"><input id="nameInput" maxlength="20" placeholder="Nome do jogador" style="max-width:190px"><button id="saveProfile">Salvar perfil</button><button id="changeAvatar">Avatar simbólico</button><label class="upload-avatar" for="avatarUpload">Enviar minha foto</label><input id="avatarUpload" type="file" accept="image/*" hidden></div></div></div>
- <div class="panel"><h2>♛ Conta ARCANUM · Arena online</h2><p class="hint">Conta opcional. Você pode jogar como visitante, sem e-mail ou cadastro; uma conta é necessária apenas para guardar seu perfil entre dispositivos.</p><div class="online-panel"><div><input id="onlineEmail" type="email" autocomplete="email" placeholder="Seu e-mail"><input id="onlinePassword" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="margin-top:8px"><div class="actions"><button id="onlineSignup" class="primary">Criar conta</button><button id="onlineLogin">Entrar</button><button id="onlineLogout" class="hidden">Sair</button></div></div><div><b id="onlineAccountLabel">Visitante · dados apenas neste navegador</b><p id="onlineStatus" class="online-status">Estrutura online preparada; aguardando configuração.</p></div></div></div><section class="panel arc-online-arena" id="arcOnlineArena">
- <div class="arc-online-heading"><div><span class="arena-kicker">✦ MULTIPLAYER AO VIVO</span><h2>ARENA ONLINE · 2 CONTRA 2</h2><p class="hint">Crie uma sala privada, convide três amigos e acompanhe os quatro lugares em tempo real.</p><p class="hint">Cada visitante novo recebe 1.000 moedas iniciais. O saldo e as compras ainda ficam salvos neste navegador, não são compartilhados entre jogadores.</p></div><span class="arc-online-live">● ONLINE</span></div>
+ <div class="panel"><h2>♛ Conta ARCANUM · Arena online</h2><p class="hint">Você pode começar como visitante. Para manter seu perfil e suas 3 entidades em outros aparelhos, transforme o visitante em conta com e-mail e senha — sem perder o progresso deste navegador.</p><div class="online-panel"><div><input id="onlineEmail" type="email" autocomplete="email" placeholder="Seu e-mail"><input id="onlinePassword" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="margin-top:8px"><div class="actions"><button id="onlineSignup" class="primary">Criar conta</button><button id="onlineLogin">Entrar</button><button id="onlineLogout" class="hidden">Sair</button></div></div><div><b id="onlineAccountLabel">Visitante · dados apenas neste navegador</b><p id="onlineStatus" class="online-status">Estrutura online preparada; aguardando configuração.</p></div></div></div><section class="panel arc-online-arena" id="arcOnlineArena">
+ <div class="arc-online-heading"><div><span class="arena-kicker">✦ MULTIPLAYER AO VIVO</span><h2>ARENA ONLINE · 2 CONTRA 2</h2><p class="hint">Crie uma sala privada, convide três amigos e acompanhe os quatro lugares em tempo real.</p><p class="hint">Cada visitante novo recebe 10.000 moedas iniciais. O saldo e as compras ficam neste navegador; perfil e escalação podem ser sincronizados pela conta.</p></div><span class="arc-online-live">● ONLINE</span></div>
  <div class="arc-online-controls">
   <input id="arcOnlineCode" maxlength="6" placeholder="CÓDIGO DO AMIGO (opcional)" autocomplete="off" aria-label="Código da sala">
   <button type="button" class="primary" id="arcOnlineEnter">⚔ CRIAR MINHA SALA</button>
@@ -779,6 +779,9 @@ function saveFriendSelection(){
  const byKey={};Object.keys(source).forEach(deckName=>(source[deckName]||[]).forEach(c=>byKey[friendCardKey(deckName,c[0])]={name:c[0],deck:deckName,type:c[1],description:c[2],atk:Number(c[3]),def:Number(c[4])}));
  window.arcanumFriendSelection=friendSelected.map(key=>byKey[key]).filter(Boolean);
  try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(window.arcanumFriendSelection));}catch(e){}
+ if(typeof onlineUser!=='undefined'&&onlineUser&&typeof arcanumSupabase!=='undefined'&&arcanumSupabase){
+  arcanumSupabase.from('profiles').upsert({id:onlineUser.id,username:playerName(),avatar_url:localStorage.getItem('arcanum_avatar_url')||null,selected_entities:window.arcanumFriendSelection},{onConflict:'id'}).then(({error})=>{if(error)onlineMessage('Escalação guardada neste aparelho; sincronização online falhou: '+error.message,'bad');});
+ }
  const ready=friendSelected.length===3;
  el('friendTeamCounter').textContent=friendSelected.length+' de 3 selecionadas';
  const friendButton=el('friendArenaBtn');if(friendButton){friendButton.disabled=!ready;friendButton.hidden=!ready;}
@@ -789,14 +792,16 @@ function renderFriendCards(){
  const decks=friendDeckFilter==='all'?Object.keys(source):[friendDeckFilter];
  const cards=decks.flatMap(deckName=>(source[deckName]||[]).map(c=>({c,deckName,key:friendCardKey(deckName,c[0])}))).filter(({c,deckName})=>!friendSearch||[c[0],c[1],c[2],deckName].join(' ').toLocaleLowerCase('pt-BR').includes(friendSearch));
  const count=el('friendCatalogCount');if(count)count.textContent=cards.length+' entidade(s) encontradas · '+Object.keys(source).length+' grimórios cadastrados';
- el('friendCardGrid').innerHTML=cards.map(({c,deckName,key})=>'<div class="team-pick '+(friendSelected.includes(key)?'active':'')+'">'+portrait(c[0])+'<b>'+c[0]+'</b><small>'+deckName+' · ATQ '+c[3]+' · DEF '+c[4]+'</small><button type="button" data-friend-card="'+key.replace(/"/g,'&quot;')+'">'+(friendSelected.includes(key)?'✓ Selecionada':'Escolher')+'</button></div>').join('');
- el('friendCardGrid').onclick=e=>{
-  const button=e.target.closest('[data-friend-card]');if(!button)return;
+ const grid=el('friendCardGrid');
+ grid.innerHTML=cards.map(({c,deckName,key})=>'<article class="team-pick '+(friendSelected.includes(key)?'active':'')+'">'+portrait(c[0])+'<b>'+c[0]+'</b><small>'+deckName+' · ATQ '+c[3]+' · DEF '+c[4]+'</small><button type="button" data-friend-card="'+key.replace(/"/g,'&quot;')+'" aria-pressed="'+(friendSelected.includes(key)?'true':'false')+'">'+(friendSelected.includes(key)?'✓ Selecionada':'Escolher')+'</button></article>').join('');
+ // Eventos ligados diretamente aos botões recém-criados: evita depender do alvo do toque em celulares.
+ grid.querySelectorAll('button[data-friend-card]').forEach(button=>button.addEventListener('click',event=>{
+  event.preventDefault();
   const key=button.dataset.friendCard;
   if(friendSelected.includes(key))friendSelected=friendSelected.filter(x=>x!==key);
   else if(friendSelected.length<3)friendSelected.push(key);
   renderFriendCards();saveFriendSelection();
- };
+ }));
 }
 function initFriendLoadout(){
  // Reabrir a preparação não pode apagar a equipe já escolhida.
@@ -1190,17 +1195,20 @@ function refreshOnlineUI(){
 }
 async function syncOnlineProfile(){
  if(!onlineUser||!arcanumSupabase)return;
- const {data:existing,error:readError}=await arcanumSupabase.from('profiles').select('wins,losses,avatar_url').eq('id',onlineUser.id).maybeSingle();
+ const {data:existing,error:readError}=await arcanumSupabase.from('profiles').select('wins,losses,avatar_url,selected_entities').eq('id',onlineUser.id).maybeSingle();
  if(readError){onlineMessage('Falha ao consultar perfil: '+readError.message,'bad');return;}
  const wins=Number(existing?.wins||0),losses=Number(existing?.losses||0);
  localStorage.setItem('arcanum_wins',String(Math.max(Number(localStorage.getItem('arcanum_wins')||0),wins)));
  localStorage.setItem('arcanum_losses',String(Math.max(Number(localStorage.getItem('arcanum_losses')||0),losses)));
  const avatarUrl=localStorage.getItem('arcanum_avatar_url')||existing?.avatar_url||null;
  if(avatarUrl)localStorage.setItem('arcanum_avatar_url',avatarUrl);
- // O navegador só grava identidade visual. Vitórias, derrotas e pontos não são confiados ao cliente.
- const payload={id:onlineUser.id,username:playerName(),avatar_url:avatarUrl};
+ let localSelection=[];try{localSelection=JSON.parse(localStorage.getItem('arcanum_friend_selection')||'[]');}catch(e){}
+ const savedSelection=Array.isArray(existing?.selected_entities)&&existing.selected_entities.length?existing.selected_entities:(Array.isArray(localSelection)?localSelection:[]);
+ if(savedSelection.length)try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(savedSelection));}catch(e){}
+ // O perfil, avatar e escalação ficam vinculados ao ID autenticado; estatísticas competitivas seguem protegidas no servidor.
+ const payload={id:onlineUser.id,username:playerName(),avatar_url:avatarUrl,selected_entities:savedSelection};
  const {error}=await arcanumSupabase.from('profiles').upsert(payload,{onConflict:'id'});
- if(error)onlineMessage('Falha ao sincronizar perfil: '+error.message,'bad');else{onlineMessage('Perfil conectado. Estatísticas competitivas são protegidas no servidor.','good');renderRanking();}
+ if(error)onlineMessage('Falha ao sincronizar perfil: '+error.message,'bad');else{onlineMessage('Perfil e escalação sincronizados com sua conta.','good');renderRanking();}
 }
 async function loadOnlineRanking(){
  if(!arcanumSupabase)return false;
@@ -1209,7 +1217,7 @@ async function loadOnlineRanking(){
  el('rankingList').innerHTML=data.map((p,i)=>'<div class="rank-row"><div class="rank-position">#'+(i+1)+'</div><div>'+(p.avatar_url?'<img class="mini-avatar" src="'+p.avatar_url+'" alt="">':'')+'<strong>'+escapeOnlineText(p.username)+'</strong><small>'+p.tier+' · '+p.wins+'V / '+p.losses+'D</small></div><div class="rank-points">'+p.rank_points+'<small style="display:block">PTS</small></div></div>').join('')||'<p class="hint">Ainda não há duelistas no ranking.</p>';return true;
 }
 function escapeOnlineText(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-el('onlineSignup').onclick=async()=>{try{if(!onlineReady)throw new Error('A conexão com o servidor não foi inicializada. Recarregue a página.');const email=el('onlineEmail').value.trim(),password=el('onlinePassword').value;if(!email||password.length<6)throw new Error('Informe um e-mail válido e uma senha com pelo menos 6 caracteres.');onlineMessage('Criando sua conta…');const {data,error}=await arcanumSupabase.auth.signUp({email,password,options:{data:{username:playerName()}}});if(error)throw error;onlineMessage(data?.session?'Conta criada e conectada!':'Conta criada. Se a confirmação por e-mail estiver ativa no Supabase, confirme o endereço antes de entrar.','good');}catch(e){onlineMessage('Não foi possível criar a conta: '+(e?.message||String(e)),'bad');}};
+el('onlineSignup').onclick=async()=>{try{if(!onlineReady||!arcanumSupabase)throw new Error('A conexão com o servidor não foi inicializada. Recarregue a página.');const email=el('onlineEmail').value.trim(),password=el('onlinePassword').value;if(!email||password.length<6)throw new Error('Informe um e-mail válido e uma senha com pelo menos 6 caracteres.');onlineMessage('Protegendo seu perfil…');const session=(await arcanumSupabase.auth.getSession()).data?.session;if(session?.user?.is_anonymous){const {data,error}=await arcanumSupabase.auth.updateUser({email,password,data:{username:playerName()}});if(error)throw error;onlineUser=data.user;refreshOnlineUI();await syncOnlineProfile();onlineMessage('Perfil de visitante convertido em conta permanente. Seu ID e sua escalação foram preservados.','good');}else{const {data,error}=await arcanumSupabase.auth.signUp({email,password,options:{data:{username:playerName()}}});if(error)throw error;if(data?.user){onlineUser=data.user;refreshOnlineUI();if(data.session)await syncOnlineProfile();}onlineMessage(data?.session?'Conta criada e conectada!':'Conta criada. Confirme o e-mail para ativar o acesso e depois entre.','good');}}catch(e){onlineMessage('Não foi possível salvar a conta: '+(e?.message||String(e)),'bad');}};
 el('onlineLogin').onclick=async()=>{try{if(!onlineReady||!arcanumSupabase)throw new Error('A conexão com o servidor não foi inicializada. Recarregue a página.');const email=el('onlineEmail').value.trim(),password=el('onlinePassword').value;if(!email||!password)throw new Error('Preencha seu e-mail e sua senha.');onlineMessage('Entrando na sua conta…');const {data,error}=await arcanumSupabase.auth.signInWithPassword({email,password});if(error)throw error;if(!data?.user)throw new Error('O servidor não confirmou o login. Tente novamente.');onlineUser=data.user;refreshOnlineUI();onlineMessage('Login realizado! Agora você pode criar ou entrar numa sala.','good');}catch(e){onlineMessage('Não foi possível entrar: '+(e?.message||String(e)),'bad');}};
 el('onlineLogout').onclick=async()=>{if(arcanumSupabase)await arcanumSupabase.auth.signOut();onlineMessage('Você saiu da conta.');};
 
