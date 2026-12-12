@@ -1620,7 +1620,7 @@ initOnline();
     const mine=Number(node.dataset.cardSeat)===mySeatNum,active=mine&&Number(node.dataset.mpEntity)===index;
     node.classList.toggle('is-selected',active);
     const tag=node.querySelector('.arc-duel-card-type');
-    if(tag){const stance=(entitiesOf(ps[mySeat])[Number(node.dataset.mpEntity)]?.position||'attack');tag.textContent=(stance==='defense'?'🛡 DEFESA':'⚔ ATAQUE')+(active?' · SELECIONADA':'');}
+    if(tag){const owner=ps[Number(node.dataset.cardSeat)-1],stance=(entitiesOf(owner)[Number(node.dataset.mpEntity)]?.position||'attack');tag.textContent=(stance==='defense'?'🛡 DEFESA':'⚔ ATAQUE')+(active?' · SELECIONADA':'');}
    });
    const card=entity.card||entity,name=esc(card.name);
    const help=box.querySelector('.arc-duel-help');if(help)help.innerHTML='Selecionada: <b>'+name+'</b>. Escolha ataque/defesa ou use um poder.';
