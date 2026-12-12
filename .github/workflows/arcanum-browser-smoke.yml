@@ -251,6 +251,21 @@ jobs:
                 }, { timeout: 15000 });
               }
               console.log('MÓDULO 7 PASSOU: três entidades no campo, posições individuais e sincronização nos quatro clientes.');
+              // Let the realtime room/player/event notifications settle before interacting with the re-rendered arena.
+              await clients[0].page.waitForTimeout(1200);
+              const arenaVisibility = await clients[0].page.evaluate(() => {
+                const card = document.querySelector('#arcOnlineBattle .arc-duel-player.is-you [data-mp-entity="0"]');
+                const board = document.getElementById('arcOnlineBattle');
+                const rect = card?.getBoundingClientRect();
+                const style = card ? getComputedStyle(card) : null;
+                return {
+                  cardFound: !!card, cardVisible: !!(rect && rect.width && rect.height && style?.display !== 'none' && style?.visibility !== 'hidden'),
+                  cardRect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+                  cardDisplay: style?.display, cardVisibility: style?.visibility, cardOpacity: style?.opacity,
+                  boardClass: board?.className, lobbyClass: document.getElementById('arcOnlineLobby')?.className
+                };
+              });
+              if (!arenaVisibility.cardVisible) fail('Módulo 7 UI: carta do campo não está visível após sincronização', arenaVisibility);
               // Verify the actual new arena UI: tap an individual entity, move only that entity, and tap the destination lane.
               await clients[0].page.locator('#arcOnlineBattle .arc-duel-player.is-you [data-mp-entity="0"]').tap();
               await clients[0].page.locator('#arcOnlineBattle .arc-duel-player.is-you [data-mp-position="defense"]').tap();
