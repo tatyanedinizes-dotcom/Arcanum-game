@@ -211,13 +211,14 @@ jobs:
 
               // Module 4: resolve a real attack and verify HP, combat animation and shared state on all four clients.
               await clients[0].page.locator('#hAttack').click();
+              // Observe the local animation immediately; then verify the same action propagated to every seat.
+              await clients[0].page.waitForFunction(() => document.querySelector('#arcOnlineBattle .arc-duel-player.arc-lunge') && document.querySelector('#arcOnlineBattle .arc-duel-player.arc-hit'), { timeout: 5000 });
               for (let n = 0; n < 4; n++) {
                 await clients[n].page.waitForFunction(() => {
                   const state = window.ArcanumOnline?.room?.game_state;
                   return state?.lastAction?.type === 'attack' && Number(state?.hp?.[2]) < 3000;
                 }, { timeout: 15000 });
               }
-              await clients[0].page.waitForFunction(() => document.querySelector('#arcOnlineBattle .arc-duel-player.arc-lunge') && document.querySelector('#arcOnlineBattle .arc-duel-player.arc-hit'), { timeout: 5000 });
               const combatView = await clients[0].page.evaluate(() => ({
                 damage: 3000 - Number(window.ArcanumOnline?.room?.game_state?.hp?.[2] || 3000),
                 animation: !!document.querySelector('#arcOnlineBattle .arc-duel-player.arc-lunge') && !!document.querySelector('#arcOnlineBattle .arc-duel-player.arc-hit'),
