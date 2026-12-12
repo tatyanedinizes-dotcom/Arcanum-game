@@ -1448,7 +1448,7 @@ initOnline();
 
  let roomPlayers=[],mySeat=null,liveGameState=null,liveRoomStatus='waiting',onGameState=null;
  let processedActionIds=new Set(),processingActionIds=new Set();
- const esc=s=>safe(s);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function battleLog(gs,msg){gs.log=Array.isArray(gs.log)?gs.log:[];gs.log.push(msg);gs.log=gs.log.slice(-18);}
  function teamOf(seat){return seat<=2?0:1;}
  function nextLivingSeat(gs,from){
