@@ -279,7 +279,7 @@ function render(){
  const oracleMatch=gs.mode==='solo_ai';
  $('hAiTurn').hidden=oracleMatch;
  $('hEnd').textContent=oracleMatch?'Encerrar turno · vez do Oráculo':'Encerrar turno';
- $('hTurn').textContent=waiting?'Aguardando as quatro escalações e o início do duelo':gs.winner!==null?(oracleMatch?(gs.winner===0?'🏆 VOCÊ DERROTOU O ORÁCULO':'☠ O ORÁCULO VENCEU'):'🏆 Vitória da Dupla '+(gs.winner===0?'A':'B')):'RODADA '+(gs.round||1)+' · '+(oracleMatch?(gs.turnSeat===1?'SUA VEZ':'VEZ DO ORÁCULO'):'VEZ DA POSIÇÃO '+gs.turnSeat)+(myTurn?' · SUA VEZ':'');
+ $('hTurn').textContent=waiting?'Aguardando as quatro escalações e o início do duelo':gs.winner!==null?(oracleMatch?(gs.winner===0?'🏆 VOCÊ DERROTOU O ORÁCULO':'☠ O ORÁCULO VENCEU'):'🏆 Vitória da Dupla '+(gs.winner===0?'A':'B')):'RODADA '+(gs.round||1)+' · '+(oracleMatch?(gs.turnSeat===1?'SUA VEZ':'VEZ DO ORÁCULO'):'VEZ DA POSIÇÃO '+gs.turnSeat)+(myTurn&&!oracleMatch?' · SUA VEZ':'');
  $('hStatus').textContent=waiting?'Sala '+room.code+' · '+players.length+'/4 duelistas conectados.':(myTurn?'Sua vez! Escolha uma ação holográfica.':oracleMatch&&gs.turnSeat===3?'O Oráculo está analisando o campo…':'Combate em andamento · Sala '+room.code);
  renderBoard(ps,seat,hp,myTurn);
  const previousCard=$('hCard').value,previousEntity=$('hEntity').value,previousTarget=$('hTarget').value;
