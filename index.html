@@ -1197,9 +1197,10 @@ function refreshOnlineUI(){
  const guest=!!onlineUser?.is_anonymous;
  el('onlineLogout').classList.toggle('hidden',!onlineUser);
  el('onlineLogin').classList.toggle('hidden',!!onlineUser);
- el('onlineSignup').classList.toggle('hidden',!!onlineUser&&!guest);
- el('onlineSignup').textContent=guest?'SALVAR MEU PERFIL':'CRIAR CONTA';
- el('onlineAccountLabel').textContent=guest?'Visitante conectado · salve com e-mail e senha para levar seu perfil a outros aparelhos':onlineUser?'Conta permanente: '+(onlineUser.email||'conectada'):'Visitante · dados locais até conectar uma conta';
+ // O botão continua disponível depois da confirmação do e-mail para concluir a definição da senha.
+ el('onlineSignup').classList.remove('hidden');
+ el('onlineSignup').textContent=guest?'SALVAR MEU PERFIL':onlineUser?'DEFINIR / ALTERAR SENHA':'CRIAR CONTA';
+ el('onlineAccountLabel').textContent=guest?'Visitante conectado · salve com e-mail e senha para levar seu perfil a outros aparelhos':onlineUser?'Conta: '+(onlineUser.email||'conectada'):'Visitante · dados locais até conectar uma conta';
  if(onlineUser)onlineMessage(guest?'Visitante conectado. Seu progresso pode ser convertido em conta permanente sem perder o ID.':'Conta conectada. Sincronizando perfil e ranking.','good');
 }
 async function syncOnlineProfile(){
