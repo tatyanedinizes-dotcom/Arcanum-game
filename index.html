@@ -782,7 +782,7 @@ function saveFriendSelection(){
  const byKey={};Object.keys(source).forEach(deckName=>(source[deckName]||[]).forEach(c=>byKey[friendCardKey(deckName,c[0])]={name:c[0],deck:deckName,type:c[1],description:c[2],atk:Number(c[3]),def:Number(c[4])}));
  window.arcanumFriendSelection=friendSelected.map(key=>byKey[key]).filter(Boolean);
  try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(window.arcanumFriendSelection));}catch(e){}
- if((friendSelectionTouched||window.arcanumFriendSelection.length>0)&&typeof onlineUser!=='undefined'&&onlineUser&&typeof arcanumSupabase!=='undefined'&&arcanumSupabase){
+ if(friendSelectionTouched&&typeof onlineUser!=='undefined'&&onlineUser&&typeof arcanumSupabase!=='undefined'&&arcanumSupabase){
   arcanumSupabase.from('profiles').upsert({id:onlineUser.id,username:playerName(),avatar_url:localStorage.getItem('arcanum_avatar_url')||null,avatar_symbol:avatarChoices[avatarIndex%avatarChoices.length],selected_entities:window.arcanumFriendSelection},{onConflict:'id'}).then(({error})=>{if(error)onlineMessage('Escalação guardada neste aparelho; sincronização online falhou: '+error.message,'bad');});
  }
  const ready=friendSelected.length===3;
