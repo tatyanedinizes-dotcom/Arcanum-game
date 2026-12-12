@@ -1386,9 +1386,11 @@ initOnline();
   });
  }
  async function sendBattleAction(action){
-  if(!roomId||mySeat===null)return;
-  const {error}=await client().from('arcanum_room_events').insert({room_id:roomId,player_id:currentUser.id,event_type:'game_action',payload:action});
-  if(error)status('Ação não enviada: '+error.message);
+  if(!roomId||mySeat===null||!currentUser)return;
+  try{const {data,error}=await client().rpc('arcanum_submit_action',{p_room_id:roomId,p_action:action});if(error)throw error;
+   if(data?.state){liveGameState=data.state;renderBattle(data.state);if(onGameState)onGameState(data.state);}
+   status('Ação confirmada pelo servidor.');
+  }catch(e){status('Ação não enviada: '+(e?.message||String(e)));}
  }
  async function initializeBattle(room,players,events){
   if(room.host_id!==currentUser?.id||room.status!=='playing'||room.game_state?.players||initializingBattle)return;
@@ -1562,7 +1564,7 @@ initOnline();
   sub=sb.channel('arc-online-lobby-'+roomId)
    .on('postgres_changes',{event:'*',schema:'public',table:'arcanum_rooms',filter:'id=eq.'+roomId},renderRoom)
    .on('postgres_changes',{event:'*',schema:'public',table:'arcanum_room_players',filter:'room_id=eq.'+roomId},renderRoom)
-   .on('postgres_changes',{event:'INSERT',schema:'public',table:'arcanum_room_events',filter:'room_id=eq.'+roomId},payload=>{if(payload.new?.event_type==='game_action'&&onAction)onAction(payload.new.payload,payload.new.player_id,payload.new.id);renderRoom();})
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'arcanum_room_events',filter:'room_id=eq.'+roomId},()=>renderRoom())
    .subscribe(s=>{if(s==='SUBSCRIBED')renderRoom();else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')status('Sala criada; reconectando ao sinal em tempo real…');});
  }
  async function openRoom(result){
