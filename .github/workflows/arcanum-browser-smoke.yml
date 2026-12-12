@@ -388,6 +388,7 @@ jobs:
                 return state?.mode === 'solo_ai' && state?.turnSeat === 1 && state?.round === 2 &&
                   state?.lastAction?.seat === 3 && state?.lastAction?.actorName === 'Oráculo do ARCANUM';
               }, { timeout: 20000 });
+              await clients[0].page.waitForFunction(() => document.querySelectorAll('#arcOnlineBattle .arc-duel-player').length === 4, { timeout: 5000 });
               const oracleTurn = await clients[0].page.evaluate(() => {
                 const state = window.ArcanumOnline?.room?.game_state;
                 return {
