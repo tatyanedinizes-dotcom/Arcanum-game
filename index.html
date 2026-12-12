@@ -1346,7 +1346,7 @@ initOnline();
  let roomId=null,roomCode=null,hostId=null,sub=null,currentUser=null,refreshing=false,refreshPending=false;
 
  let roomPlayers=[],mySeat=null,liveGameState=null,liveRoomStatus='waiting',onGameState=null,onAction=null;
- let processedActionIds=new Set(),processingAction=false;
+ let processedActionIds=new Set(),processingActionIds=new Set();
  const esc=s=>safe(s);
  function battleLog(gs,msg){gs.log=Array.isArray(gs.log)?gs.log:[];gs.log.push(msg);gs.log=gs.log.slice(-18);}
  function teamOf(seat){return seat<=2?0:1;}
@@ -1444,14 +1444,19 @@ initOnline();
    liveGameState=gs;processedActionIds.add(String(eventId));
    if(processedActionIds.size>500)processedActionIds=new Set([...processedActionIds].slice(-250));
    renderBattle(gs);if(onGameState)onGameState(gs);
-  }catch(e){status('Ação não processada: '+e.message);}
+  }catch(e){processedActionIds.add(String(eventId));status('Ação não processada: '+e.message);}
+ }
+ function queueBattleAction(ev){
+  const id=String(ev?.id??'');
+  if(!id||currentUser?.id!==hostId||processedActionIds.has(id)||processingActionIds.has(id)||actionQueue.some(x=>String(x.id)===id))return;
+  actionQueue.push({payload:ev.payload,player_id:ev.player_id,id:ev.id});drainActionQueue();
  }
  async function drainActionQueue(){
   if(drainingActions)return;drainingActions=true;
-  try{while(actionQueue.length){const ev=actionQueue.shift();if(!processedActionIds.has(String(ev.id)))await processBattleAction(ev.payload,ev.player_id,ev.id);}}
+  try{while(actionQueue.length){const ev=actionQueue.shift(),id=String(ev.id);if(processedActionIds.has(id)||processingActionIds.has(id))continue;processingActionIds.add(id);try{await processBattleAction(ev.payload,ev.player_id,ev.id);}finally{processingActionIds.delete(id);}}}
   finally{drainingActions=false;if(actionQueue.length)drainActionQueue();}
  }
- onAction=(payload,playerId,eventId)=>{if(currentUser?.id!==hostId||processedActionIds.has(String(eventId))||actionQueue.some(x=>String(x.id)===String(eventId)))return;actionQueue.push({payload,player_id:playerId,id:eventId});drainActionQueue();};
+ onAction=(payload,playerId,eventId)=>queueBattleAction({payload,player_id:playerId,id:eventId});
 
  const status=t=>{$('arcOnlineStatus').textContent=t;};
  const client=()=>window.arcanumSupabase||null;
@@ -1539,7 +1544,12 @@ initOnline();
    const battle=$('arcOnlineBattle');battle.classList.remove('hidden');
    if(room.status==='playing'){
     await initializeBattle(room,players,events);
-    renderBattle(liveGameState||room.game_state);
+    const currentState=liveGameState||room.game_state;
+    if(currentUser?.id===hostId&&currentState?.players){
+     const lastId=currentState.lastAction?.eventId?BigInt(currentState.lastAction.eventId):0n;
+     events.filter(e=>e.event_type==='game_action'&&BigInt(e.id)>lastId).forEach(queueBattleAction);
+    }
+    renderBattle(currentState);
    }else{
     battle.innerHTML='<div class="arc-room-hologram"><div class="arc-room-holo-ring">✦</div><span class="arc-room-kicker">SINAL DA ARENA ESTABELECIDO</span><h2>PORTAL ARCANUM</h2><p>A sala está aberta. Reúna os quatro duelistas para materializar o combate holográfico.</p><div class="arc-room-holo-slots">'+[1,2,3,4].map(n=>'<span>'+(players.find(p=>Number(p.seat)===n)?'✦ '+safe(players.find(p=>Number(p.seat)===n).display_name):'＋ POSIÇÃO '+n)+'</span>').join('')+'</div><strong class="arc-room-waiting">'+players.length+' / 4 DUELISTAS CONECTADOS</strong></div>';
    }
