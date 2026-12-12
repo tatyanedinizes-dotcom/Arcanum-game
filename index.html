@@ -1204,19 +1204,33 @@ function refreshOnlineUI(){
 }
 async function syncOnlineProfile(){
  if(!onlineUser||!arcanumSupabase)return;
- const {data:existing,error:readError}=await arcanumSupabase.from('profiles').select('wins,losses,avatar_url,avatar_symbol,selected_entities').eq('id',onlineUser.id).maybeSingle();
+ const {data:existing,error:readError}=await arcanumSupabase.from('profiles').select('username,wins,losses,avatar_url,avatar_symbol,selected_entities').eq('id',onlineUser.id).maybeSingle();
  if(readError){onlineMessage('Falha ao consultar perfil: '+readError.message,'bad');return;}
  const wins=Number(existing?.wins||0),losses=Number(existing?.losses||0);
  localStorage.setItem('arcanum_wins',String(Math.max(Number(localStorage.getItem('arcanum_wins')||0),wins)));
  localStorage.setItem('arcanum_losses',String(Math.max(Number(localStorage.getItem('arcanum_losses')||0),losses)));
- const avatarUrl=localStorage.getItem('arcanum_avatar_url')||existing?.avatar_url||null;
+ const localName=localStorage.getItem('arcanum_player_name');
+ const savedName=String(existing?.username||'').trim();
+ const displayName=(localName&&localName!=='Duelista')?localName:(savedName||localName||'Duelista');
+ if(displayName&&displayName!=='Duelista'){localStorage.setItem('arcanum_player_name',displayName);const nameInput=el('nameInput');if(nameInput&&!nameInput.value.trim())nameInput.value=displayName;}
+ const avatarUrl=existing?.avatar_url||localStorage.getItem('arcanum_avatar_url')||null;
  if(avatarUrl)localStorage.setItem('arcanum_avatar_url',avatarUrl);
  if(existing?.avatar_symbol){const savedIndex=avatarChoices.indexOf(existing.avatar_symbol);if(savedIndex>=0){avatarIndex=savedIndex;localStorage.setItem('arcanum_avatar',String(savedIndex));}}
  let localSelection=[];try{localSelection=JSON.parse(localStorage.getItem('arcanum_friend_selection')||'[]');}catch(e){}
  const savedSelection=Array.isArray(existing?.selected_entities)&&existing.selected_entities.length?existing.selected_entities:(Array.isArray(localSelection)?localSelection:[]);
- if(savedSelection.length)try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(savedSelection));}catch(e){}
+ if(Array.isArray(savedSelection)){
+  try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(savedSelection));}catch(e){}
+  const valid=new Set();Object.keys(source).forEach(deckName=>(source[deckName]||[]).forEach(c=>valid.add(friendCardKey(deckName,c[0]))));
+  friendSelected=savedSelection.map(c=>friendCardKey(c.deck,c.name)).filter(key=>valid.has(key)).slice(0,3);
+  const byKey={};Object.keys(source).forEach(deckName=>(source[deckName]||[]).forEach(c=>byKey[friendCardKey(deckName,c[0])]={name:c[0],deck:deckName,type:c[1],description:c[2],atk:Number(c[3]),def:Number(c[4])}));
+  window.arcanumFriendSelection=friendSelected.map(key=>byKey[key]).filter(Boolean);
+  if(el('friendCardGrid'))renderFriendCards();
+  const counter=el('friendTeamCounter');if(counter)counter.textContent=friendSelected.length+' de 3 selecionadas';
+  const friendButton=el('friendArenaBtn');if(friendButton){friendButton.disabled=friendSelected.length!==3;friendButton.hidden=friendSelected.length!==3;}
+  const hint=el('friendArenaHint');if(hint)hint.textContent=friendSelected.length===3?'As três entidades estão selecionadas. Confira sua equipe e toque em IR PARA A ARENA.':'Selecione mais '+(3-friendSelected.length)+' entidade(s). Você permanecerá nesta tela.';
+ }
  // O perfil, avatar e escalação ficam vinculados ao ID autenticado; estatísticas competitivas seguem protegidas no servidor.
- const payload={id:onlineUser.id,username:playerName(),avatar_url:avatarUrl,avatar_symbol:avatarChoices[avatarIndex%avatarChoices.length],selected_entities:savedSelection};
+ const payload={id:onlineUser.id,username:displayName,avatar_url:avatarUrl,avatar_symbol:avatarChoices[avatarIndex%avatarChoices.length],selected_entities:window.arcanumFriendSelection||[]};
  const {error}=await arcanumSupabase.from('profiles').upsert(payload,{onConflict:'id'});
  if(error)onlineMessage('Falha ao sincronizar perfil: '+error.message,'bad');else{onlineMessage('Perfil e escalação sincronizados com sua conta.','good');renderRanking();}
 }
@@ -1227,7 +1241,38 @@ async function loadOnlineRanking(){
  el('rankingList').innerHTML=data.map((p,i)=>'<div class="rank-row"><div class="rank-position">#'+(i+1)+'</div><div>'+(p.avatar_url?'<img class="mini-avatar" src="'+p.avatar_url+'" alt="">':'')+'<strong>'+escapeOnlineText(p.username)+'</strong><small>'+p.tier+' · '+p.wins+'V / '+p.losses+'D</small></div><div class="rank-points">'+p.rank_points+'<small style="display:block">PTS</small></div></div>').join('')||'<p class="hint">Ainda não há duelistas no ranking.</p>';return true;
 }
 function escapeOnlineText(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-el('onlineSignup').onclick=async()=>{try{if(!onlineReady||!arcanumSupabase)throw new Error('A conexão com o servidor não foi inicializada. Recarregue a página.');const email=el('onlineEmail').value.trim(),password=el('onlinePassword').value;if(!email||password.length<6)throw new Error('Informe um e-mail válido e uma senha com pelo menos 6 caracteres.');onlineMessage('Protegendo seu perfil…');const session=(await arcanumSupabase.auth.getSession()).data?.session;if(session?.user?.is_anonymous){const {data,error}=await arcanumSupabase.auth.updateUser({email,password,data:{username:playerName()}});if(error)throw error;onlineUser=data.user;refreshOnlineUI();await syncOnlineProfile();onlineMessage('Perfil de visitante convertido em conta permanente. Seu ID e sua escalação foram preservados.','good');}else{const {data,error}=await arcanumSupabase.auth.signUp({email,password,options:{data:{username:playerName()}}});if(error)throw error;if(data?.user){onlineUser=data.user;refreshOnlineUI();if(data.session)await syncOnlineProfile();}onlineMessage(data?.session?'Conta criada e conectada!':'Conta criada. Confirme o e-mail para ativar o acesso e depois entre.','good');}}catch(e){onlineMessage('Não foi possível salvar a conta: '+(e?.message||String(e)),'bad');}};
+el('onlineSignup').onclick=async()=>{try{
+ if(!onlineReady||!arcanumSupabase)throw new Error('A conexão com o servidor não foi inicializada. Recarregue a página.');
+ const email=el('onlineEmail').value.trim(),password=el('onlinePassword').value;
+ if(!email||!/^\S+@\S+\.\S+$/.test(email)||password.length<6)throw new Error('Informe um e-mail válido e uma senha com pelo menos 6 caracteres.');
+ onlineMessage('Protegendo seu perfil…');
+ const {data:sessionData,error:sessionError}=await arcanumSupabase.auth.getSession();if(sessionError)throw sessionError;
+ const current=sessionData?.session?.user;
+ if(current){
+  const sameEmail=String(current.email||'').toLowerCase()===email.toLowerCase();
+  const verified=!!(current.email_confirmed_at||current.confirmed_at);
+  if(sameEmail&&verified){
+   const {data,error}=await arcanumSupabase.auth.updateUser({password});if(error)throw error;
+   onlineUser=data.user;refreshOnlineUI();await syncOnlineProfile();
+   onlineMessage('Senha definida. Seu perfil, ID e escalação estão vinculados à sua conta.','good');
+  }else if(current.is_anonymous){
+   if(sameEmail&&!verified){onlineMessage('O e-mail ainda precisa ser confirmado. Abra a mensagem enviada pelo Supabase e confirme; depois volte aqui e toque em SALVAR MEU PERFIL novamente para definir a senha.','good');return;}
+   const {data,error}=await arcanumSupabase.auth.updateUser({email,data:{username:playerName()}});
+   if(error)throw error;onlineUser=data.user;refreshOnlineUI();
+   onlineMessage('Enviamos a confirmação para '+email+'. Confirme o e-mail e depois volte aqui, mantendo esta sessão aberta, para definir a senha. Seu progresso de visitante permanece neste aparelho.','good');
+  }else{
+   throw new Error('Esta sessão já está vinculada a outro e-mail. Saia e entre na conta correspondente.');
+  }
+ }else{
+  const {data,error}=await arcanumSupabase.auth.signUp({email,password,options:{data:{username:playerName()}}});if(error)throw error;
+  if(data?.user){onlineUser=data.user;refreshOnlineUI();if(data.session)await syncOnlineProfile();}
+  onlineMessage(data?.session?'Conta criada e conectada!':'Conta criada. Confirme o e-mail para ativar o acesso e depois entre.','good');
+ }
+}catch(e){
+ const msg=e?.message||String(e);
+ if(/manual.*link|identity.*link|linking.*disabled/i.test(msg))onlineMessage('O Supabase está com a vinculação manual de identidade desativada. É preciso ativar Manual Linking em Auth → Providers para transformar este visitante em conta sem perder o ID. '+msg,'bad');
+ else onlineMessage('Não foi possível salvar a conta: '+msg,'bad');
+}};
 el('onlineLogin').onclick=async()=>{try{if(!onlineReady||!arcanumSupabase)throw new Error('A conexão com o servidor não foi inicializada. Recarregue a página.');const email=el('onlineEmail').value.trim(),password=el('onlinePassword').value;if(!email||!password)throw new Error('Preencha seu e-mail e sua senha.');onlineMessage('Entrando na sua conta…');const {data,error}=await arcanumSupabase.auth.signInWithPassword({email,password});if(error)throw error;if(!data?.user)throw new Error('O servidor não confirmou o login. Tente novamente.');onlineUser=data.user;refreshOnlineUI();onlineMessage('Login realizado! Agora você pode criar ou entrar numa sala.','good');}catch(e){onlineMessage('Não foi possível entrar: '+(e?.message||String(e)),'bad');}};
 el('onlineLogout').onclick=async()=>{if(arcanumSupabase)await arcanumSupabase.auth.signOut();onlineMessage('Você saiu da conta.');};
 
