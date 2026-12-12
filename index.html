@@ -1391,15 +1391,18 @@ initOnline();
   if(error)status('Ação não enviada: '+error.message);
  }
  async function initializeBattle(room,players,events){
-  if(room.host_id!==currentUser?.id||room.status!=='playing'||room.game_state?.players)return;
+  if(room.host_id!==currentUser?.id||room.status!=='playing'||room.game_state?.players||initializingBattle)return;
   const loadouts={};(events||[]).filter(e=>e.event_type==='presence'&&e.payload?.kind==='loadout').forEach(e=>loadouts[e.player_id]=e.payload.cards||[]);
   if(players.length!==4||players.some(p=>(loadouts[p.player_id]||[]).length!==3))return;
   const gs={phase:'active',round:1,turnSeat:1,hp:[3000,3000,3000,3000],players:players.map(p=>({id:p.player_id,name:p.display_name,deck:loadouts[p.player_id].map(c=>({name:c.name,deck:c.deck,atk:Number(c.atk)||1000,def:Number(c.def)||1000,description:c.description||''})),active:null,guard:false,skillUsed:false})),winner:null,log:['As quatro entidades chegaram à arena. A Dupla A começa.']};
-  try{await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type:'battle_initialized'}});liveGameState=gs;}
+  initializingBattle=true;
+  try{const {error}=await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type:'battle_initialized'}});if(error)throw error;liveGameState=gs;}
   catch(e){status('Não foi possível preparar o combate: '+e.message);}
+  finally{initializingBattle=false;}
  }
  const actionQueue=[];
  let drainingActions=false;
+ let initializingBattle=false;
  async function processBattleAction(payload,playerId,eventId){
   if(!roomId||currentUser?.id!==hostId||processedActionIds.has(String(eventId)))return;
   try{
@@ -1518,7 +1521,7 @@ initOnline();
     sb.from('arcanum_room_players').select('player_id,seat,display_name').eq('room_id',roomId).order('seat'),
     sb.from('arcanum_room_events').select('id,player_id,event_type,payload,created_at').eq('room_id',roomId).order('id',{ascending:false}).limit(250)
    ]);
-   if(rr.error)throw rr.error;if(pp.error)throw pp.error;
+   if(rr.error)throw rr.error;if(pp.error)throw pp.error;if(ee.error)throw ee.error;
    const room=rr.data,players=pp.data||[];roomPlayers=players;mySeat=players.find(p=>p.player_id===currentUser?.id)?Number(players.find(p=>p.player_id===currentUser?.id).seat)-1:null;roomCode=room.code;hostId=room.host_id;liveGameState=room.game_state||null;liveRoomStatus=room.status;if(room.status==='playing'&&onGameState)onGameState(liveGameState);
    $('arcOnlineRoomCode').textContent=roomCode;
    const slot=(seat)=>{const p=players.find(x=>x.seat===seat);return '<div class="arc-seat '+(p?'':'empty')+'"><span>'+(p?'♟ '+safe(p.display_name):'＋ Aguardando jogador '+seat)+'</span><small>'+(p?(p.player_id===currentUser?.id?'VOCÊ':'CONECTADO'):'LIVRE')+'</small></div>';};
