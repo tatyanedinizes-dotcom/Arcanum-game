@@ -1433,7 +1433,7 @@ initOnline();
  async function openRoom(result){
   const row=Array.isArray(result)?result[0]:result;
   roomId=row.room_id;roomCode=row.room_code||row.code;showLobby(true);$('arcOnlineCode').value=roomCode;
-  await watch();await renderRoom();await publishLoadout();
+  await watch();await renderRoom();await publishLoadout();setTimeout(()=>document.getElementById('arcHolo')?.scrollIntoView({behavior:'smooth',block:'center'}),250);
  }
  async function publishLoadout(){
   const cards=window.arcanumFriendSelection||[];if(!roomId||cards.length!==3||!currentUser)return;
@@ -1461,7 +1461,7 @@ initOnline();
   catch(e){status('Não foi possível entrar: '+e.message);}
  };
  $('arcOnlineStart').onclick=async()=>{
-  try{const {error}=await client().rpc('arcanum_start_match',{p_room_id:roomId});if(error)throw error;await renderRoom();}
+  try{const {error}=await client().rpc('arcanum_start_match',{p_room_id:roomId});if(error)throw error;await renderRoom();setTimeout(()=>document.getElementById('arcHolo')?.scrollIntoView({behavior:'smooth',block:'center'}),250);}
   catch(e){status('Não foi possível iniciar: '+e.message);}
  };
  $('arcOnlineLeave').onclick=async()=>{
