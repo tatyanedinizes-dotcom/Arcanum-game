@@ -674,9 +674,10 @@ function formatMatchTime(ms){const s=Math.floor(ms/1000);return [Math.floor(s/36
 function updateMatchClock(){if(!matchStartedAt)return;const elapsed=Date.now()-matchStartedAt;el('matchClock').textContent=formatMatchTime(elapsed);const ready=elapsed>=MIN_MATCH_MS;el('matchClockStatus').textContent=ready?'Tempo mínimo cumprido. A batalha continua até uma condição de vitória.':'A partida de teste pode terminar após '+Math.ceil(MIN_MATCH_MS/60000)+' minutos.';if(ready&&(plp<=0||clp<=0)&&!ended)finish();if(ended&&matchClockHandle){clearInterval(matchClockHandle);matchClockHandle=null}}
 function renderTeamPicks(){const list=source[chosen]||[];if(!selectedTeam.length)selectedTeam=list.slice(0,3).map(c=>c[0]);el('teamPicks').innerHTML=list.map(c=>'<div class="team-pick '+(selectedTeam.includes(c[0])?'active':'')+'">'+portrait(c[0])+'<b>'+c[0]+'</b><small>ATQ '+c[3]+' · DEF '+c[4]+'</small><button type="button" data-team="'+c[0]+'">'+(selectedTeam.includes(c[0])?'✓ Na equipe':'Adicionar')+'</button></div>').join('');el('teamCounter').textContent=selectedTeam.length+' de 3 escolhidas';const ready=selectedTeam.length===3;el('start').disabled=!ready;el('entryReady').textContent=ready?'Equipe pronta para o combate':'Escolha mais '+(3-selectedTeam.length)+' entidade(s)';el('entrySummary').textContent=selectedTeam.length+' de 3 selecionadas · '+chosen;el('teamPicks').querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const n=b.dataset.team;if(selectedTeam.includes(n))selectedTeam=selectedTeam.filter(x=>x!==n);else if(selectedTeam.length<3)selectedTeam.push(n);renderTeamPicks()})}
 let friendDeckFilter='all',friendSelected=[];
+function friendCardKey(deckName,name){return deckName+'::'+name;}
 function saveFriendSelection(){
- const byName={};Object.keys(source).forEach(deckName=>(source[deckName]||[]).forEach(c=>byName[c[0]]={name:c[0],deck:deckName,type:c[1],description:c[2],atk:Number(c[3]),def:Number(c[4])}));
- window.arcanumFriendSelection=friendSelected.map(name=>byName[name]).filter(Boolean);
+ const byKey={};Object.keys(source).forEach(deckName=>(source[deckName]||[]).forEach(c=>byKey[friendCardKey(deckName,c[0])]={name:c[0],deck:deckName,type:c[1],description:c[2],atk:Number(c[3]),def:Number(c[4])}));
+ window.arcanumFriendSelection=friendSelected.map(key=>byKey[key]).filter(Boolean);
  try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(window.arcanumFriendSelection));}catch(e){}
  const ready=friendSelected.length===3;
  el('friendTeamCounter').textContent=friendSelected.length+' de 3 selecionadas';
@@ -686,18 +687,18 @@ function saveFriendSelection(){
 }
 function renderFriendCards(){
  const decks=friendDeckFilter==='all'?Object.keys(source):[friendDeckFilter];
- const cards=decks.flatMap(deckName=>(source[deckName]||[]).map(c=>({c,deckName})));
- el('friendCardGrid').innerHTML=cards.map(({c,deckName})=>'<div class="team-pick '+(friendSelected.includes(c[0])?'active':'')+'">'+portrait(c[0])+'<b>'+c[0]+'</b><small>'+deckName+' · ATQ '+c[3]+' · DEF '+c[4]+'</small><button type="button" data-friend-card="'+c[0]+'">'+(friendSelected.includes(c[0])?'✓ Selecionada':'Escolher')+'</button></div>').join('');
+ const cards=decks.flatMap(deckName=>(source[deckName]||[]).map(c=>({c,deckName,key:friendCardKey(deckName,c[0])})));
+ el('friendCardGrid').innerHTML=cards.map(({c,deckName,key})=>'<div class="team-pick '+(friendSelected.includes(key)?'active':'')+'">'+portrait(c[0])+'<b>'+c[0]+'</b><small>'+deckName+' · ATQ '+c[3]+' · DEF '+c[4]+'</small><button type="button" data-friend-card="'+key.replace(/"/g,'&quot;')+'">'+(friendSelected.includes(key)?'✓ Selecionada':'Escolher')+'</button></div>').join('');
  el('friendCardGrid').querySelectorAll('[data-friend-card]').forEach(b=>b.onclick=()=>{
-  const name=b.dataset.friendCard;
-  if(friendSelected.includes(name))friendSelected=friendSelected.filter(x=>x!==name);
-  else if(friendSelected.length<3)friendSelected.push(name);
+  const key=b.dataset.friendCard;
+  if(friendSelected.includes(key))friendSelected=friendSelected.filter(x=>x!==key);
+  else if(friendSelected.length<3)friendSelected.push(key);
   renderFriendCards();saveFriendSelection();
  });
  el('friendCardGrid').querySelectorAll('.team-pick').forEach(card=>card.onclick=e=>{if(e.target.closest('button'))return;card.querySelector('[data-friend-card]')?.click();});
 }
 function initFriendLoadout(){
- try{const saved=JSON.parse(localStorage.getItem('arcanum_friend_selection')||'[]');friendSelected=saved.map(x=>x.name).filter(Boolean).slice(0,3);}catch(e){friendSelected=[];}
+ try{const saved=JSON.parse(localStorage.getItem('arcanum_friend_selection')||'[]');friendSelected=saved.map(x=>friendCardKey(x.deck||'Arcanos Maiores',x.name)).slice(0,3);}catch(e){friendSelected=[];}
  document.querySelectorAll('[data-friend-deck]').forEach(b=>b.onclick=()=>{
   friendDeckFilter=b.dataset.friendDeck;
   document.querySelectorAll('[data-friend-deck]').forEach(x=>x.classList.toggle('active',x===b));
