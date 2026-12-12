@@ -1560,6 +1560,9 @@ initOnline();
  }
  function renderBattle(gs){
   const box=$('arcOnlineBattle');if(!box)return;
+  const renderKey=String(roomId||'')+'|'+String(mySeat)+'|'+JSON.stringify(gs);
+  if(window.__arcBattleRenderKey===renderKey)return;
+  window.__arcBattleRenderKey=renderKey;
   if(!gs||gs.phase==='choosing'){box.innerHTML='<h3>⚔ Preparando a arena</h3><p>As quatro entidades estão chegando ao campo.</p>';return;}
   const ps=Array.isArray(gs.players)?gs.players:[];
   const mySeatNum=mySeat===null?0:mySeat+1;
