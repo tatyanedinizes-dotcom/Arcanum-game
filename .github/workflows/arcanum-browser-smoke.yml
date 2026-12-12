@@ -29,13 +29,15 @@ jobs:
             const browser = await chromium.launch({ headless: true });
             const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
             const errors = [];
-            const optionalImageFailures = [];
+            const optionalExternalFailures = [];
             page.on('pageerror', e => errors.push('PAGE: ' + e.message));
             page.on('requestfailed', req => {
               const reason = req.failure()?.errorText || '';
-              if (req.resourceType() === 'image' && /ERR_NAME_NOT_RESOLVED|ERR_CONNECTION|ERR_TIMED_OUT/.test(reason)) {
-                optionalImageFailures.push(req.url());
-                console.log('IMAGEM EXTERNA INDISPONÍVEL (fallback visual esperado): ' + req.url());
+              const optionalImage = req.resourceType() === 'image' && /ERR_NAME_NOT_RESOLVED|ERR_CONNECTION|ERR_TIMED_OUT/.test(reason);
+              const supabaseCdnFallback = req.resourceType() === 'script' && req.url().includes('cdn.jsdelivr.net/npm/@supabase/supabase-js');
+              if (optionalImage || supabaseCdnFallback) {
+                optionalExternalFailures.push(req.url());
+                console.log('RECURSO EXTERNO COM FALLBACK: ' + req.url() + ' ' + reason);
               } else {
                 errors.push('REQUEST: ' + req.url() + ' ' + reason);
               }
