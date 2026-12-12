@@ -1138,8 +1138,8 @@ function startSpectator(fresh=false){if(fresh||!spectatorData||spectatorData.don
 function toggleSpectator(){if(!spectatorData||spectatorData.done)return;spectatorPaused=!spectatorPaused;if(spectatorPaused){if(spectatorTimer){clearInterval(spectatorTimer);spectatorTimer=null;}el('spectatorPause').textContent='▶ Continuar';el('spectatorState').textContent='Duelo pausado';}else{el('spectatorPause').textContent='Ⅱ Pausar';el('spectatorState').textContent='Combate em andamento';spectatorTimer=setInterval(spectatorStep,1500);}}
 function renderCollection(){el('collectionContent').innerHTML=Object.keys(source).map(name=>'<div class="panel"><h3>'+name+' · '+source[name].length+' entidades registradas</h3><div class="collection-grid">'+source[name].map(c=>'<div class="collection-card">'+portrait(c[0])+'<b>'+c[0]+'</b><small>'+c[1]+' · ATQ '+c[3]+' · DEF '+c[4]+'<br>✧ '+abilityFor(c[0]).name+'<br>'+abilityFor(c[0]).desc+'</small></div>').join('')+'</div></div>').join('');}
 el('headerHome').onclick=()=>showPage('home');
-el('goArena').onclick=()=>showPage('setup');
-el('goDuel').onclick=()=>showPage('setup');el('goMarket').onclick=()=>{showPage('home');el('marketGrid').scrollIntoView({behavior:'smooth',block:'center'});};
+el('goArena').onclick=()=>{initFriendLoadout();showPage('setup');};
+el('goDuel').onclick=()=>{initFriendLoadout();showPage('setup');};el('goMarket').onclick=()=>{showPage('home');el('marketGrid').scrollIntoView({behavior:'smooth',block:'center'});};
 el('goCards').onclick=()=>showPage('collection');
 el('goRecovery').onclick=()=>{showPage('home');el('recovery').scrollIntoView({behavior:'smooth',block:'start'});};
 el('goProfile').onclick=()=>{showPage('home');el('combatBars').scrollIntoView({behavior:'smooth',block:'center'});};
@@ -1538,7 +1538,7 @@ initOnline();
  }
  async function openRoom(result){
   const row=Array.isArray(result)?result[0]:result;
-  roomId=row.room_id;roomCode=row.room_code||row.code;showLobby(true);$('arcOnlineCode').value=roomCode;updateEnterButton();
+  showPage('home');roomId=row.room_id;roomCode=row.room_code||row.code;showLobby(true);$('arcOnlineCode').value=roomCode;updateEnterButton();
   await watch();await renderRoom();await publishLoadout();setTimeout(()=>document.getElementById('arcOnlineBattle')?.scrollIntoView({behavior:'smooth',block:'start'}),220);
  }
  async function publishLoadout(){
@@ -1582,8 +1582,7 @@ initOnline();
   catch(e){status('Não foi possível sair: '+e.message);}
  };
  $('arcOnlineEditLoadout').onclick=()=>{
-  friendSelected=[];try{localStorage.removeItem('arcanum_friend_selection');}catch(e){}
-  saveFriendSelection();showLobby(false);showPage('setup');
+  initFriendLoadout();showLobby(false);showPage('setup');
   setTimeout(()=>{el('friendLoadout')?.scrollIntoView({behavior:'smooth',block:'start'});el('friendCatalogSearch')?.focus({preventScroll:true});},180);
  };
  $('arcOnlineCopy').onclick=async()=>{if(!roomCode)return;const invite=location.origin+location.pathname+'?room='+encodeURIComponent(roomCode);try{if(navigator.share){await navigator.share({title:'Convite para a Arena ARCANUM',text:'Entre na minha sala 2×2. Código: '+roomCode,url:invite});status('Convite compartilhado!');}else{await navigator.clipboard.writeText(invite);status('Link do convite copiado! Código: '+roomCode);}}catch(e){try{await navigator.clipboard.writeText(roomCode);status('Código '+roomCode+' copiado.');}catch(_){status('Código da sala: '+roomCode+' · Link: '+invite);}}};
