@@ -558,7 +558,7 @@
   <button type="button" data-friend-deck="Demônios">Demônios</button>
   <button type="button" data-friend-deck="Deusas">Deusas</button>
  </div>
- <div class="team-counter" id="friendTeamCounter">0 de 3 selecionadas</div>
+ <div class="team-counter" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span id="friendTeamCounter">0 de 3 selecionadas</span><button type="button" id="friendClearTeam" style="border:1px solid #9b5968;background:#28131c;color:#f4dce2;border-radius:8px;padding:8px 12px">Limpar equipe</button></div>
  <input id="friendCatalogSearch" type="search" placeholder="Pesquisar entidade em todos os grimórios…" autocomplete="off" aria-label="Pesquisar cartas do catálogo" style="width:100%;margin:8px 0;background:#100c17;color:#fff;border:1px solid #665274;border-radius:9px;padding:11px">
  <div id="friendCatalogCount" class="hint">Catálogo completo</div>
  <div id="friendCardGrid" class="team-picks friend-card-grid"></div>
@@ -913,6 +913,8 @@ function renderFriendCards(){
 }
 function initFriendLoadout(){
  friendSelectionTouched=false;
+ const clearTeam=el('friendClearTeam');
+ if(clearTeam)clearTeam.onclick=()=>{friendSelectionTouched=true;friendSelected=[];renderFriendCards();saveFriendSelection();};
  // Reabrir a preparação não pode apagar a equipe já escolhida.
  // A escalação é restaurada localmente e continua editável até o jogador alterá-la.
  try{
