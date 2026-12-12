@@ -1592,7 +1592,7 @@ initOnline();
   const summoned=new Set(myEntities.map(e=>Number(e.cardIndex)));
   const hand=ps[mySeat]?(ps[mySeat].deck||[]).map((c,i)=>{
    const used=summoned.has(i),disabled=!myTurn||myEntities.length>=3||used;
-   return '<button type="button" class="arc-duel-hand-card" data-mp-summon="'+i+'" '+(disabled?'disabled':'')+'>'+portrait(c.name)+'<b>'+esc(c.name)+'</b><small>'+esc(c.deck||'Entidade')+'</small><span>ATQ '+(c.atk||0)+' · DEF '+(c.def||0)+'</span><em>'+(used?'Já invocada':myEntities.length>=3?'Campo completo':'Invocar no campo')+'</em></button>';
+   return '<button type="button" draggable="true" class="arc-duel-hand-card" data-mp-summon="'+i+'" '+(disabled?'disabled':'')+'>'+portrait(c.name)+'<b>'+esc(c.name)+'</b><small>'+esc(c.deck||'Entidade')+'</small><span>ATQ '+(c.atk||0)+' · DEF '+(c.def||0)+'</span><em>'+(used?'Já invocada':myEntities.length>=3?'Campo completo':'Invocar no campo')+'</em></button>';
   }).join(''):'';
   const opponents=ps.map((p,i)=>({p,i})).filter(x=>teamOf(x.i+1)!==teamOf(mySeatNum)&&((gs.hp||[])[x.i]||0)>0);
   const targetOptions=opponents.map(x=>'<option value="'+(x.i+1)+'">'+esc(x.p.name||('Duelista '+(x.i+1)))+'</option>').join('');
