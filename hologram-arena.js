@@ -28,7 +28,15 @@ const css=`
 #arcHolo .battle-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.6%,#72eaff33 50%,transparent 50.4%),repeating-linear-gradient(0deg,transparent 0 28px,#73eaff0b 29px 30px);pointer-events:none}
 #arcHolo .fighters{position:relative;z-index:1;display:flex;justify-content:space-around;gap:6px}
 #arcHolo .fighter{width:48%;min-width:0;text-align:center;transition:filter .2s}
-#arcHolo .fighter .avatar{height:92px;display:grid;place-items:center;font-size:52px;filter:drop-shadow(0 0 12px #61dfff);animation:floatEntity 2.8s ease-in-out infinite}
+#arcHolo .fighter .avatar{height:150px;display:grid;place-items:center;filter:drop-shadow(0 0 12px #61dfff);animation:floatEntity 2.8s ease-in-out infinite;transform-origin:50% 90%}
+#arcHolo .fighter .avatar svg{height:100%;max-width:100%;overflow:visible}
+#arcHolo .fighter .avatar .cape{transform-origin:50% 15%;animation:capeSway 2.4s ease-in-out infinite}
+#arcHolo .fighter .avatar .weapon{transform-origin:70% 70%;animation:weaponGlow 1.8s ease-in-out infinite}
+#arcHolo .fighter .avatar .eyes{filter:drop-shadow(0 0 5px #fff)}
+#arcHolo .fighter .avatar .wings{transform-origin:50% 55%;animation:wingBeat 2.2s ease-in-out infinite}
+#arcHolo .fighter .avatar .aura{animation:auraPulse 2s ease-in-out infinite}
+#arcHolo .fighter.down .avatar{filter:grayscale(1);opacity:.45}
+#arcHolo .fighter .title{font-size:10px;color:#e8c77d;margin-top:-3px}
 #arcHolo .fighter b{display:block;font:12px Georgia;color:#e8fbff;overflow-wrap:anywhere}
 #arcHolo .fighter small{display:block;color:#a6d9e8;font-size:10px}
 #arcHolo .fighter.down{opacity:.25;filter:grayscale(1)}
@@ -37,13 +45,20 @@ const css=`
 #arcHolo .battle-stage.fx-attack .clash{animation:impact .48s ease-out 2}
 #arcHolo .battle-stage.fx-skill .clash{color:#ffd98b;text-shadow:0 0 12px #fff,0 0 35px #ff8b38;animation:spellBurst .8s ease-out 2}
 #arcHolo .battle-stage.fx-summon .fighter .avatar{animation:summonIn .8s ease-out}
-#arcHolo .battle-stage.fx-attack .fighters:first-child .fighter:first-child{animation:lungeRight .45s ease-in-out}
-#arcHolo .battle-stage.fx-attack .fighters:last-child .fighter:first-child{animation:lungeLeft .45s ease-in-out}
+#arcHolo .battle-stage.fx-attack .fighters:first-child .fighter:first-child .avatar{animation:fighterStrike .55s ease-in-out}
+#arcHolo .battle-stage.fx-attack .fighters:last-child .fighter:first-child .avatar{animation:fighterRecoil .55s ease-in-out}
+#arcHolo .battle-stage.fx-skill .fighter .avatar{filter:drop-shadow(0 0 22px #ffc66d) brightness(1.2)}
 #arcHolo .battle-stage.fx-guard .fighter .avatar{filter:drop-shadow(0 0 18px #77bfff)}
 #arcHolo .battle-stage .spell{position:absolute;z-index:3;inset:0;pointer-events:none;opacity:0}
 #arcHolo .battle-stage.fx-attack .spell{opacity:1;background:radial-gradient(circle at 50% 50%,#fff 0 2%,#75eaffaa 3% 6%,transparent 24%);animation:flashHit .55s}
 #arcHolo .battle-stage.fx-skill .spell{opacity:1;background:radial-gradient(circle at 50% 50%,#fff8c9 0 2%,#ffb347bb 4% 12%,#9d54ff66 24%,transparent 48%);animation:spellBurst .8s}
 @keyframes floatEntity{50%{transform:translateY(-8px)}}
+@keyframes capeSway{50%{transform:skewX(-5deg) scaleX(1.04)}}
+@keyframes weaponGlow{50%{filter:drop-shadow(0 0 12px #fff) brightness(1.5)}}
+@keyframes wingBeat{50%{transform:scaleX(1.12) rotate(-3deg)}}
+@keyframes auraPulse{50%{opacity:.35;transform:scale(1.13)}}
+@keyframes fighterStrike{0%,100%{transform:translateX(0) rotate(0)}35%{transform:translateX(20px) rotate(8deg) scale(1.08)}}
+@keyframes fighterRecoil{0%,100%{transform:translateX(0)}45%{transform:translateX(-15px) rotate(-7deg)}}
 @keyframes clashPulse{50%{transform:scale(1.2);opacity:.65}}
 @keyframes impact{50%{transform:scale(1.9) rotate(25deg)}}
 @keyframes spellBurst{0%{transform:scale(.3);opacity:.2}55%{transform:scale(1.4);opacity:1}100%{transform:scale(1.9);opacity:0}}
@@ -69,14 +84,25 @@ const lobby=document.getElementById('arcOnlineLobby');if(lobby)lobby.insertAdjac
 const $=id=>document.getElementById(id),api=()=>window.ArcanumOnline;let state=null,lastRoomId=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function unit(p,i,hp,me){const life=Math.max(0,Number(hp[i])||3000),active=p?.active,picks=(p?.deck||[]).map(c=>c.name).join(' · '),name=active?.name||(p?.name||p?.display_name||'Aguardando duelista'),detail=active?'ENTIDADE MANIFESTADA · ATQ '+active.atk+' / DEF '+active.def:(p?picks||'Escalação pendente':'Lugar livre');return '<div class="hunit '+(me?'hyou':'')+'"><div class="hsigil">'+(active?'✧':'◇')+'</div><b>'+esc(name)+'</b><small>'+esc(detail)+'</small><div class="hhp"><i style="width:'+Math.min(100,life/30)+'%"></i></div><small>♥ '+life+' PV '+(p?.guard?' · ESCUDO ATIVO':'')+'</small></div>';}
+function characterArt(p,i){
+ const c=p?.active||p?.deck?.[0]||{},name=c.name||p?.name||'Entidade',deck=c.deck||p?.deck?.[0]?.deck||'';
+ let hash=0;for(let n=0;n<name.length;n++)hash=(hash*31+name.charCodeAt(n))>>>0;
+ const hue=hash%360,accent='hsl('+hue+' 78% 66%)',deep='hsl('+hue+' 48% 23%)';
+ const demon=/dem[oô]nio/i.test(deck),goddess=/deus/i.test(deck),wing=demon||goddess;
+ const head=demon?'#c98e80':goddess?'#d9b28a':'#d0b19b';
+ const horns=demon?'<path d="M43 40 Q23 8 32 7 Q48 13 51 34 M77 40 Q97 8 88 7 Q72 13 69 34" fill="'+accent+'" stroke="#241326" stroke-width="3"/>':'';
+ const crown=goddess?'<path d="M35 32 L42 12 53 27 60 7 67 27 78 12 85 34" fill="none" stroke="'+accent+'" stroke-width="5" stroke-linejoin="round"/>':'';
+ const wings=wing?'<g class="wings" fill="'+deep+'" stroke="'+accent+'" stroke-width="2"><path d="M42 67 Q4 27 5 66 Q8 101 45 110 L54 91Z"/><path d="M78 67 Q116 27 115 66 Q112 101 75 110 L66 91Z"/></g>':'';
+ return '<svg viewBox="0 0 120 170" role="img" aria-label="'+esc(name)+'"><defs><linearGradient id="body'+i+'" x1="0" x2="1" y1="0" y2="1"><stop stop-color="'+accent+'"/><stop offset="1" stop-color="'+deep+'"/></linearGradient><radialGradient id="glow'+i+'"><stop stop-color="'+accent+'" stop-opacity=".65"/><stop offset="1" stop-color="'+accent+'" stop-opacity="0"/></radialGradient></defs><ellipse class="aura" cx="60" cy="92" rx="56" ry="75" fill="url(#glow'+i+')"/>'+wings+horns+crown+'<g class="cape"><path d="M37 67 Q60 52 83 67 L105 151 Q61 169 15 151Z" fill="'+deep+'" stroke="'+accent+'" stroke-width="2"/><path d="M43 75 L60 145 77 75" fill="none" stroke="'+accent+'" stroke-opacity=".6" stroke-width="3"/></g><path d="M39 59 Q60 46 81 59 L91 113 76 129 44 129 29 113Z" fill="url(#body'+i+')" stroke="#e8d4a9" stroke-width="2"/><path d="M44 76 L60 95 76 76 70 122 50 122Z" fill="#171321" stroke="'+accent+'" stroke-width="2"/><path d="M43 40 Q42 20 60 20 Q79 20 78 41 L73 59 Q60 72 47 58Z" fill="'+head+'" stroke="#332334" stroke-width="2"/><path d="M43 38 Q45 14 63 17 Q82 18 79 42 L71 33 Q60 26 48 39Z" fill="#24182b"/><g class="eyes" fill="'+accent+'"><ellipse cx="51" cy="44" rx="4" ry="2.5"/><ellipse cx="69" cy="44" rx="4" ry="2.5"/></g><path d="M51 53 Q60 59 69 53" fill="none" stroke="#542d36" stroke-width="2"/><path d="M38 68 L18 102 28 111 47 84 M82 68 L102 102 92 111 73 84" fill="none" stroke="'+head+'" stroke-width="9" stroke-linecap="round"/><g class="weapon" stroke="'+accent+'" stroke-width="4" stroke-linecap="round"><path d="M95 79 L110 27"/><path d="M103 34 L116 42 108 48"/></g><path d="M48 128 L43 158 M72 128 L78 158" stroke="#21182b" stroke-width="12" stroke-linecap="round"/><path d="M33 160 L50 160 M70 160 L88 160" stroke="'+accent+'" stroke-width="6" stroke-linecap="round"/></svg>';
+}
 function renderStage(gs,ps,hp,seat){
- const stage=$('hStage'),icon=p=>{const d=p?.active?.deck||p?.deck?.[0]?.deck||'';return /dem[oô]nio/i.test(d)?'👹':/deus/i.test(d)?'👑':p?.active?'🜂':'◇';};
- const fighter=(p,i)=>'<div class="fighter '+(i===seat?'mine ':'')+((hp[i]||0)<=0?'down':'')+'"><div class="avatar">'+icon(p)+'</div><b>'+esc(p?.active?.name||p?.name||p?.display_name||'Aguardando')+'</b><small>'+((hp[i]||0)>0?(p?.active?'⚔ '+(p.active.atk||0)+' ATQ':'Aguardando invocação'):'DERROTADO')+'</small></div>';
+ const stage=$('hStage'),fighter=(p,i)=>{const c=p?.active||p?.deck?.[0],name=c?.name||p?.name||p?.display_name||'Aguardando';return '<div class="fighter '+(i===seat?'mine ':'')+((hp[i]||0)<=0?'down':'')+'"><div class="avatar">'+(p?characterArt(p,i):'<svg viewBox="0 0 120 170"><circle cx="60" cy="65" r="32" fill="#24394a" stroke="#73dfff" stroke-dasharray="4 4"/><text x="60" y="75" text-anchor="middle" fill="#b9f4ff" font-size="32">?</text></svg>')+'</div><b>'+esc(name)+'</b><small>'+((hp[i]||0)>0?(p?.active?'⚔ '+(p.active.atk||0)+' ATQ':p?'Aguardando invocação':'Vaga livre'):'DERROTADO')+'</small><div class="title">'+esc(c?.deck||'')+'</div></div>';};
  $('hVisualA').innerHTML=[0,1].map(i=>fighter(ps[i],i)).join('');
  $('hVisualB').innerHTML=[2,3].map(i=>fighter(ps[i],i)).join('');
  const last=(gs.log||[]).slice(-1)[0]||'',fx=/poder especial|despertou/i.test(last)?'skill':/atacou|causou .* dano/i.test(last)?'attack':/invocou/i.test(last)?'summon':/prote[cç][aã]o/i.test(last)?'guard':'';
  if(last&&last!==stage.dataset.last){stage.dataset.last=last;stage.className='battle-stage'+(fx?' fx-'+fx:'');if(fx){void stage.offsetWidth;setTimeout(()=>{if(stage)stage.className='battle-stage';},1150);}}
 }
+
 function render(){const a=api();if(!a)return;const room=a.room,players=a.players||[],seat=a.seat;root.style.display=room?'block':'none';if(!room)return;const gs=state||room.game_state||{},ps=gs.players||[],waiting=room.status!=='playing'||!ps.length,slots=waiting?players.map(p=>({display_name:p.display_name,deck:[]})):ps,hp=gs.hp||[3000,3000,3000,3000];$('hTeamA').innerHTML=[0,1].map(i=>unit(slots[i],i,hp,seat===i)).join('');$('hTeamB').innerHTML=[2,3].map(i=>unit(slots[i],i,hp,seat===i)).join('');renderStage(gs,ps,hp,seat);const myTurn=!waiting&&seat!==null&&gs.turnSeat===seat+1&&gs.winner===null;$('hTurn').textContent=waiting?'Aguardando as quatro escalações e o início do duelo':gs.winner!==null?'🏆 Vitória da Dupla '+(gs.winner===0?'A':'B'):'RODADA '+(gs.round||1)+' · VEZ DA POSIÇÃO '+gs.turnSeat+(myTurn?' · SUA VEZ':'');$('hStatus').textContent=waiting?'Sala '+room.code+' · '+players.length+'/4 duelistas conectados. A projeção materializa quando a partida começar.':(myTurn?'Sua vez! Escolha uma ação holográfica.':'Combate em andamento · Sala '+room.code);const me=ps[seat]||null,deck=me?.deck||[];$('hCard').innerHTML=deck.map((c,i)=>'<option value="'+i+'">'+esc(c.name)+' · '+esc(c.deck)+'</option>').join('')||'<option value="0">Selecione suas cartas</option>';const foes=seat!==null&&seat<2?[3,4]:[1,2];$('hTarget').innerHTML=foes.filter(n=>(hp[n-1]||0)>0).map(n=>'<option value="'+n+'">Posição '+n+' · '+esc(ps[n-1]?.name||players[n-1]?.display_name||'Adversário')+'</option>').join('')||'<option value="0">Sem alvo disponível</option>';$('hSummon').disabled=!myTurn||!!me?.active||!deck.length;$('hAttack').disabled=!myTurn||!me?.active||!foes.some(n=>hp[n-1]>0);$('hPower').disabled=!myTurn||!me?.active||!!me?.skillUsed||!foes.some(n=>hp[n-1]>0);$('hGuard').disabled=!myTurn;$('hEnd').disabled=!myTurn;$('hCard').disabled=!myTurn||!!me?.active||!deck.length;$('hTarget').disabled=!myTurn||!foes.some(n=>hp[n-1]>0);$('hLog').innerHTML=(gs.log||[]).slice(-12).map(x=>'<p>✦ '+esc(x)+'</p>').join('')||'✦ A batalha ainda não começou.';}
 async function send(payload){const a=api();if(!a?.room)throw Error('Entre em uma sala primeiro.');await a.sendAction(payload);}
 $('hSummon').onclick=()=>send({type:'summon',cardIndex:Number($('hCard').value)}).catch(e=>$('hStatus').textContent=e.message);$('hAttack').onclick=()=>send({type:'attack',targetSeat:Number($('hTarget').value)}).catch(e=>$('hStatus').textContent=e.message);$('hPower').onclick=()=>send({type:'skill',targetSeat:Number($('hTarget').value)}).catch(e=>$('hStatus').textContent=e.message);$('hGuard').onclick=()=>send({type:'guard'}).catch(e=>$('hStatus').textContent=e.message);$('hEnd').onclick=()=>send({type:'end'}).catch(e=>$('hStatus').textContent=e.message);
