@@ -46,35 +46,57 @@ const css=`
 `;
 const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
-/* Skin escolhido: YGO Omega — arena sci-fi azul, sem hologramas abstratos */
-const omegaSkin = `
-body{background:radial-gradient(ellipse at 50% 0%,#153b59 0,#081421 48%,#050a12 100%)!important;color:#eaf7ff!important}
-.duel-mat{border:1px solid #39b9dc!important;border-radius:10px!important;background:linear-gradient(145deg,#102c43,#071522 55%,#0b2032)!important;box-shadow:inset 0 0 50px #06101c,0 0 24px #1c9dc744!important}
-.duel-mat .mat-team{border:1px solid #287b9b!important;border-radius:5px!important;background:linear-gradient(135deg,#102b40ed,#091827f5)!important}
-.duel-mat .enemy-team{border-color:#b44d70!important;background:linear-gradient(135deg,#351b35ed,#171626f5)!important}
-.duel-mat .ally-team{border-color:#26a8bd!important;background:linear-gradient(135deg,#103849ed,#091827f5)!important}
-.duel-mat .mat-heading{color:#8feaff!important;font:700 13px system-ui!important;letter-spacing:.12em!important;text-transform:uppercase}
-.duel-mat .enemy-team .mat-heading{color:#ff9db7!important}
-.duel-mat .mat-player{background:#071522cc!important;border:1px solid #347a95!important;border-radius:4px!important}
-.duel-mat .mat-player>span{color:#8fb9ce!important}
-.duel-mat .mat-slot{border:1px solid #3c88a5!important;border-radius:3px!important;background:linear-gradient(145deg,#153b54aa,#091827dd)!important;box-shadow:inset 0 0 12px #3abce51c!important}
-.duel-mat .monster-row .mat-slot{border-color:#4ca6c3!important;background:linear-gradient(145deg,#16465fbb,#0b2032ee)!important}
-.duel-mat .support-row .mat-slot{border-color:#35758e!important;background:linear-gradient(145deg,#102f42,#091827)!important;color:#8bd5e8!important}
-.duel-mat .mat-center{color:#8feaff!important;border-block:1px solid #3184a2!important;font:800 12px system-ui!important;letter-spacing:.3em!important;text-shadow:0 0 12px #36c5ed88!important}
-.duel-mat .mat-pile{border:1px solid #397f99!important;border-radius:3px!important;background:linear-gradient(145deg,#15374c,#091827)!important;color:#a8d7e8!important}
-.duel-mat .fighter{border:1px solid #6bc7e4!important;border-radius:3px!important;background:linear-gradient(160deg,#174766,#0a1c30 80%)!important;box-shadow:inset 0 0 18px #3bbce533!important}
-.duel-mat .fighter strong{color:#f2fbff!important;text-shadow:0 1px 5px #000!important}
-.duel-mat .fighter small{color:#b9d8e8!important}
-.duel-mat .fighter .statline span{background:#071522!important;border:1px solid #3986a2!important;color:#9beaff!important}
-#arcDuelFeed{border:1px solid #2886a5!important;border-radius:5px!important;background:linear-gradient(100deg,#0b2132,#07111e)!important;color:#e8f8ff!important;box-shadow:inset 0 0 20px #06101c!important}
-#arcDuelFeed strong{color:#80e7ff!important;font:800 12px system-ui!important;letter-spacing:.15em}
-.duel-mat .mat-slot.arc-summon{animation:omegaSummon .7s ease-out!important}
-.duel-mat .mat-slot.arc-hit{animation:omegaImpact .62s ease-out!important}
-@keyframes omegaSummon{0%{transform:translateY(-32px) scale(.8);filter:brightness(2.4);box-shadow:0 0 30px #51e6ff}65%{transform:translateY(3px) scale(1.04);filter:brightness(1.7)}100%{transform:none;filter:none}}
-@keyframes omegaImpact{0%,100%{transform:translateX(0);filter:none}18%{transform:translateX(-9px);filter:brightness(2.5) saturate(2)}38%{transform:translateX(9px)}58%{transform:translateX(-5px);filter:brightness(1.8)}}
-@media(max-width:600px){.duel-mat .mat-heading{font-size:10px!important}.duel-mat .mat-slot{min-height:84px!important}.duel-mat .fighter .portrait{height:48px!important}}
+/* REFERÊNCIA 1 — estrutura de duelo clássica, reinterpretada na identidade sombria ARCANUM */
+const arcanumDuelingbookSkin = `
+body{background:radial-gradient(ellipse at 50% -18%,#38243d 0,#17101e 44%,#09070e 100%)!important;color:#f5edf8!important}
+.duel-mat{position:relative!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding:12px!important;border:2px solid #8e7048!important;border-radius:12px!important;background:linear-gradient(145deg,#17271f,#0b1713 55%,#11101a)!important;box-shadow:inset 0 0 38px #000b,0 12px 32px #0009!important;overflow:hidden!important}
+.duel-mat:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 5px),radial-gradient(ellipse at 50% 50%,#b5a06a0c,transparent 70%)}
+.duel-mat .mat-team{position:relative!important;z-index:1;padding:9px!important;border:1px solid #667b5d!important;border-radius:7px!important;background:linear-gradient(145deg,#1d3429ed,#14251dee)!important;min-width:0!important}
+.duel-mat .enemy-team{border-color:#9b5b67!important;background:linear-gradient(145deg,#34202bed,#211722f5)!important}
+.duel-mat .ally-team{border-color:#9a8052!important;background:linear-gradient(145deg,#263226ed,#171d19f5)!important}
+.duel-mat .mat-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin-bottom:7px!important;color:#e8c98c!important;font:700 12px Georgia!important;letter-spacing:.1em!important}
+.duel-mat .enemy-team .mat-heading{color:#eaa0a8!important}
+.duel-mat .mat-player{position:relative!important;margin-top:7px!important;padding:7px!important;border:1px solid #75866a88!important;border-radius:5px!important;background:#0d1712bb!important;min-width:0!important}
+.duel-mat .mat-player>span{display:block!important;color:#c3b69b!important;font-size:9px!important;letter-spacing:.1em!important;text-transform:uppercase!important;margin:4px 0!important}
+.duel-mat .zone-row{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;margin:6px 0 9px!important;min-width:0!important}
+.duel-mat .mat-slot{position:relative!important;min-width:0!important;min-height:116px!important;aspect-ratio:5/7!important;padding:4px!important;border:1px solid #87977a!important;border-radius:4px!important;background:linear-gradient(145deg,#263d30dd,#15271fdd)!important;display:flex!important;align-items:stretch!important;justify-content:center!important;overflow:hidden!important;box-shadow:inset 0 0 12px #0008!important}
+.duel-mat .monster-row .mat-slot{border-color:#b29a6c!important;background:linear-gradient(145deg,#344333,#1c2b21)!important}
+.duel-mat .support-row .mat-slot{min-height:56px!important;aspect-ratio:5/2!important;border-style:dashed!important;border-color:#788b7c!important;background:linear-gradient(145deg,#1d3028,#12221c)!important;color:#d0c3a6!important;font-size:9px!important}
+.duel-mat .mat-slot:empty:after{content:"ZONA LIVRE";color:#91a18e;font:8px system-ui;letter-spacing:.08em;align-self:center;text-align:center}
+.duel-mat .empty-mat-zone{width:100%!important;min-height:100px!important;border:1px dashed #9aa8b966!important;background:#111b2b99!important;color:#c7d2df!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;font-size:19px!important}
+.duel-mat .empty-mat-zone small{font-size:8px!important}
+.duel-mat .fighter{width:100%!important;min-width:0!important;min-height:100px!important;height:100%!important;padding:4px!important;border:1px solid #c5a36d!important;border-radius:3px!important;background:linear-gradient(160deg,#49334f,#19121f)!important;display:flex!important;justify-content:flex-end!important}
+.duel-mat .fighter .portrait{height:68px!important;max-width:100%!important;object-fit:contain!important}
+.duel-mat .fighter strong,.duel-mat .fighter b{font-size:9px!important;line-height:1.15!important;color:#ffe4a9!important}
+.duel-mat .fighter small{font-size:8px!important;line-height:1.15!important;color:#e4d4c2!important}
+.duel-mat .fighter .statline{gap:2px!important;flex-wrap:wrap!important;justify-content:center!important}
+.duel-mat .fighter .statline span{font-size:8px!important;padding:2px 3px!important;background:#100b18!important;border:1px solid #806347!important;color:#f5d99e!important}
+.duel-mat .mat-center{position:relative!important;z-index:1;text-align:center!important;padding:8px 4px!important;color:#e3c17e!important;font:700 11px Georgia!important;letter-spacing:.2em!important;border-block:1px solid #92774c!important;text-shadow:0 0 12px #d8b46b55!important}
+.duel-mat .mat-sidezones{display:flex!important;gap:5px!important;justify-content:flex-end!important;flex-wrap:wrap!important}
+.duel-mat .mat-pile{min-width:55px!important;font-size:8px!important;padding:5px 7px!important;border:1px solid #79694e!important;border-radius:4px!important;color:#d7c6a5!important;background:#171b17!important}
+#arcDuelFeed{border:1px solid #8d744c!important;border-radius:8px!important;background:linear-gradient(110deg,#17101f,#0b0a10)!important;color:#e8edf5!important;padding:11px!important;margin:10px 0!important;min-height:70px!important;box-shadow:inset 0 0 20px #0008!important}
+#arcDuelFeed strong{color:#f5d99e!important;font:700 12px Georgia!important;letter-spacing:.1em!important}
+#arcDuelFeed p{margin:5px 0 0!important;font-size:12px!important;line-height:1.4!important}
+.duel-mat .mat-slot.arc-summon{animation:arcSummon .65s ease-out!important}
+.duel-mat .mat-slot.arc-hit{animation:arcHit .65s ease-out!important}
+@keyframes arcSummon{0%{transform:translateY(-28px) scale(.75);filter:brightness(2)}65%{transform:translateY(4px) scale(1.05);filter:brightness(1.5)}100%{transform:none;filter:none}}
+@keyframes arcHit{0%,100%{transform:translateX(0);filter:none}20%{transform:translateX(-8px);filter:brightness(2) sepia(1) saturate(4)}45%{transform:translateX(8px)}70%{transform:translateX(-4px);filter:brightness(1.6)}}
+@media(max-width:600px){
+ .duel-mat{padding:5px!important;gap:6px!important}
+ .duel-mat .mat-team{padding:5px!important}
+ .duel-mat .mat-player{padding:4px!important}
+ .duel-mat .zone-row{gap:3px!important}
+ .duel-mat .mat-slot{min-height:78px!important;padding:2px!important}
+ .duel-mat .support-row .mat-slot{min-height:39px!important}
+ .duel-mat .fighter{min-height:74px!important;padding:2px!important}
+ .duel-mat .fighter .portrait{height:44px!important}
+ .duel-mat .fighter strong,.duel-mat .fighter b{font-size:7px!important}
+ .duel-mat .fighter small{font-size:6px!important}
+ .duel-mat .mat-heading{font-size:10px!important}
+ .duel-mat .mat-pile{min-width:0!important;padding:4px!important;font-size:7px!important}
+}
 `;
-style.textContent += omegaSkin;
+style.textContent += arcanumDuelingbookSkin;
 
 const board=document.querySelector('.duel-mat'),stage=document.getElementById('arenaStage');
 if(!board)return;
