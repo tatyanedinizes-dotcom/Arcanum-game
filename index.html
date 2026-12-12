@@ -783,7 +783,7 @@ function saveFriendSelection(){
  window.arcanumFriendSelection=friendSelected.map(key=>byKey[key]).filter(Boolean);
  try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(window.arcanumFriendSelection));}catch(e){}
  if((friendSelectionTouched||window.arcanumFriendSelection.length>0)&&typeof onlineUser!=='undefined'&&onlineUser&&typeof arcanumSupabase!=='undefined'&&arcanumSupabase){
-  arcanumSupabase.from('profiles').upsert({id:onlineUser.id,username:playerName(),avatar_url:localStorage.getItem('arcanum_avatar_url')||null,selected_entities:window.arcanumFriendSelection},{onConflict:'id'}).then(({error})=>{if(error)onlineMessage('Escalação guardada neste aparelho; sincronização online falhou: '+error.message,'bad');});
+  arcanumSupabase.from('profiles').upsert({id:onlineUser.id,username:playerName(),avatar_url:localStorage.getItem('arcanum_avatar_url')||null,avatar_symbol:avatarChoices[avatarIndex%avatarChoices.length],selected_entities:window.arcanumFriendSelection},{onConflict:'id'}).then(({error})=>{if(error)onlineMessage('Escalação guardada neste aparelho; sincronização online falhou: '+error.message,'bad');});
  }
  const ready=friendSelected.length===3;
  el('friendTeamCounter').textContent=friendSelected.length+' de 3 selecionadas';
@@ -1168,7 +1168,7 @@ el('goProfile').onclick=()=>{showPage('home');el('combatBars').scrollIntoView({b
 el('goSpectators').onclick=()=>openSpectator();el('spectatorStart').onclick=()=>startSpectator();el('spectatorPause').onclick=()=>toggleSpectator();el('spectatorNew').onclick=()=>startSpectator(true);el('spectatorPlay').onclick=()=>{if(spectatorTimer){clearInterval(spectatorTimer);spectatorTimer=null;}showPage('setup');};el('spectatorHome').onclick=()=>showPage('home');
 el('collectionHome').onclick=()=>showPage('home');
 el('saveProfile').onclick=()=>{let n=el('nameInput').value.trim();if(n)localStorage.setItem('arcanum_player_name',n);updateHome();if(onlineUser)syncOnlineProfile();};
-el('changeAvatar').onclick=()=>{avatarIndex=(avatarIndex+1)%avatarChoices.length;localStorage.setItem('arcanum_avatar',avatarIndex);updateHome();};
+el('changeAvatar').onclick=async()=>{avatarIndex=(avatarIndex+1)%avatarChoices.length;localStorage.setItem('arcanum_avatar',avatarIndex);updateHome();if(onlineUser&&arcanumSupabase){const {error}=await arcanumSupabase.from('profiles').upsert({id:onlineUser.id,username:playerName(),avatar_url:localStorage.getItem('arcanum_avatar_url')||null,avatar_symbol:avatarChoices[avatarIndex],selected_entities:window.arcanumFriendSelection||[]},{onConflict:'id'});if(error)onlineMessage('Avatar salvo neste aparelho; sincronização falhou: '+error.message,'bad');}};
 el('avatarUpload').onchange=event=>{
  const file=event.target.files&&event.target.files[0];if(!file)return;
  if(!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');return;}
@@ -1204,18 +1204,19 @@ function refreshOnlineUI(){
 }
 async function syncOnlineProfile(){
  if(!onlineUser||!arcanumSupabase)return;
- const {data:existing,error:readError}=await arcanumSupabase.from('profiles').select('wins,losses,avatar_url,selected_entities').eq('id',onlineUser.id).maybeSingle();
+ const {data:existing,error:readError}=await arcanumSupabase.from('profiles').select('wins,losses,avatar_url,avatar_symbol,selected_entities').eq('id',onlineUser.id).maybeSingle();
  if(readError){onlineMessage('Falha ao consultar perfil: '+readError.message,'bad');return;}
  const wins=Number(existing?.wins||0),losses=Number(existing?.losses||0);
  localStorage.setItem('arcanum_wins',String(Math.max(Number(localStorage.getItem('arcanum_wins')||0),wins)));
  localStorage.setItem('arcanum_losses',String(Math.max(Number(localStorage.getItem('arcanum_losses')||0),losses)));
  const avatarUrl=localStorage.getItem('arcanum_avatar_url')||existing?.avatar_url||null;
  if(avatarUrl)localStorage.setItem('arcanum_avatar_url',avatarUrl);
+ if(existing?.avatar_symbol){const savedIndex=avatarChoices.indexOf(existing.avatar_symbol);if(savedIndex>=0){avatarIndex=savedIndex;localStorage.setItem('arcanum_avatar',String(savedIndex));}}
  let localSelection=[];try{localSelection=JSON.parse(localStorage.getItem('arcanum_friend_selection')||'[]');}catch(e){}
  const savedSelection=Array.isArray(existing?.selected_entities)&&existing.selected_entities.length?existing.selected_entities:(Array.isArray(localSelection)?localSelection:[]);
  if(savedSelection.length)try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(savedSelection));}catch(e){}
  // O perfil, avatar e escalação ficam vinculados ao ID autenticado; estatísticas competitivas seguem protegidas no servidor.
- const payload={id:onlineUser.id,username:playerName(),avatar_url:avatarUrl,selected_entities:savedSelection};
+ const payload={id:onlineUser.id,username:playerName(),avatar_url:avatarUrl,avatar_symbol:avatarChoices[avatarIndex%avatarChoices.length],selected_entities:savedSelection};
  const {error}=await arcanumSupabase.from('profiles').upsert(payload,{onConflict:'id'});
  if(error)onlineMessage('Falha ao sincronizar perfil: '+error.message,'bad');else{onlineMessage('Perfil e escalação sincronizados com sua conta.','good');renderRanking();}
 }
