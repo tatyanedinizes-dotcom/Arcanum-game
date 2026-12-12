@@ -705,21 +705,24 @@ function initFriendLoadout(){
  el('friendArenaBtn').onclick=async()=>{
   if(friendSelected.length!==3)return;
   saveFriendSelection();
-  const sb=window.arcanumSupabase;
-  if(sb){
-   try{
-    const {data}=await sb.auth.getUser();
-    if(data?.user){showPage('home');const create=el('arcOnlineCreate');if(create){create.click();return;}}
-   }catch(e){}
-  }
   showPage('home');
-  setTimeout(()=>{
-   const account=el('onlineEmail');
-   const target=account?.closest('.panel')||el('arcOnlineArena');
-   if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
-   if(account)account.focus({preventScroll:true});
-   const hint=el('onlineStatus');
-   if(hint)hint.textContent='Entre na sua conta ARCANUM para abrir sua sala 2×2. Depois, convide três amigos com o código.';
+  setTimeout(async()=>{
+   const sb=window.arcanumSupabase;
+   let loggedIn=false;
+   if(sb){try{const {data}=await sb.auth.getUser();loggedIn=!!data?.user;}catch(e){}}
+   const arena=el('arcOnlineArena');
+   if(arena)arena.scrollIntoView({behavior:'smooth',block:'center'});
+   if(loggedIn){
+    const status=el('arcOnlineStatus');
+    if(status)status.textContent='Escalação salva! Agora crie uma sala ou digite o código de convite de um amigo.';
+   }else{
+    const account=el('onlineEmail');
+    const target=account?.closest('.panel')||arena;
+    if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
+    if(account)account.focus({preventScroll:true});
+    const hint=el('onlineStatus');
+    if(hint)hint.textContent='Entre na sua conta ARCANUM. Depois volte à Arena Online para criar uma sala ou entrar com o código de um amigo.';
+   }
   },120);
  };
 }
