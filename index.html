@@ -1240,7 +1240,7 @@ initOnline();
  const ids=['arcOnlineCreate','arcOnlineJoin','arcOnlineStart','arcOnlineLeave','arcOnlineCopy','arcOnlineSend'];
  if(ids.some(id=>!$(id))) return;
  let roomId=null,roomCode=null,hostId=null,sub=null,currentUser=null,refreshing=false;
- let roomPlayers=[],mySeat=null,liveGameState=null,onGameState=null,onAction=null;
+ let roomPlayers=[],mySeat=null,liveGameState=null,liveRoomStatus='waiting',onGameState=null,onAction=null;
  const status=t=>{$('arcOnlineStatus').textContent=t;};
  const client=()=>window.arcanumSupabase||null;
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1251,7 +1251,7 @@ initOnline();
  }
  function showLobby(v){$('arcOnlineLobby').classList.toggle('hidden',!v);}
  window.ArcanumOnline={
-  get room(){return roomId?{id:roomId,code:roomCode,host_id:hostId,status:liveGameState?'playing':'waiting',game_state:liveGameState}:null;},
+  get room(){return roomId?{id:roomId,code:roomCode,host_id:hostId,status:liveRoomStatus,game_state:liveGameState}:null;},
   get players(){return roomPlayers;},get seat(){return mySeat;},
   onGameState(fn){onGameState=fn;if(liveGameState)fn(liveGameState);},
   onAction(fn){onAction=fn;},
@@ -1267,7 +1267,7 @@ initOnline();
     sb.from('arcanum_room_events').select('id,player_id,event_type,payload,created_at').eq('room_id',roomId).order('id',{ascending:true}).limit(100)
    ]);
    if(rr.error)throw rr.error;if(pp.error)throw pp.error;
-   const room=rr.data,players=pp.data||[];roomPlayers=players;mySeat=players.find(p=>p.player_id===currentUser?.id)?Number(players.find(p=>p.player_id===currentUser?.id).seat)-1:null;roomCode=room.code;hostId=room.host_id;liveGameState=room.game_state||null;if(room.status==='playing'&&onGameState)onGameState(liveGameState);
+   const room=rr.data,players=pp.data||[];roomPlayers=players;mySeat=players.find(p=>p.player_id===currentUser?.id)?Number(players.find(p=>p.player_id===currentUser?.id).seat)-1:null;roomCode=room.code;hostId=room.host_id;liveGameState=room.game_state||null;liveRoomStatus=room.status;if(room.status==='playing'&&onGameState)onGameState(liveGameState);
    $('arcOnlineRoomCode').textContent=roomCode;
    const slot=(seat)=>{const p=players.find(x=>x.seat===seat);return '<div class="arc-seat '+(p?'':'empty')+'"><span>'+(p?'♟ '+safe(p.display_name):'＋ Aguardando jogador '+seat)+'</span><small>'+(p?(p.player_id===currentUser?.id?'VOCÊ':'CONECTADO'):'LIVRE')+'</small></div>';};
    $('arcOnlineTeamA').innerHTML=slot(1)+slot(2);
