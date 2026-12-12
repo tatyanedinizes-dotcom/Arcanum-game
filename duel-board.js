@@ -45,6 +45,37 @@ const css=`
 }
 `;
 const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
+
+/* Skin escolhido: YGO Omega — arena sci-fi azul, sem hologramas abstratos */
+const omegaSkin = `
+body{background:radial-gradient(ellipse at 50% 0%,#153b59 0,#081421 48%,#050a12 100%)!important;color:#eaf7ff!important}
+.duel-mat{border:1px solid #39b9dc!important;border-radius:10px!important;background:linear-gradient(145deg,#102c43,#071522 55%,#0b2032)!important;box-shadow:inset 0 0 50px #06101c,0 0 24px #1c9dc744!important}
+.duel-mat .mat-team{border:1px solid #287b9b!important;border-radius:5px!important;background:linear-gradient(135deg,#102b40ed,#091827f5)!important}
+.duel-mat .enemy-team{border-color:#b44d70!important;background:linear-gradient(135deg,#351b35ed,#171626f5)!important}
+.duel-mat .ally-team{border-color:#26a8bd!important;background:linear-gradient(135deg,#103849ed,#091827f5)!important}
+.duel-mat .mat-heading{color:#8feaff!important;font:700 13px system-ui!important;letter-spacing:.12em!important;text-transform:uppercase}
+.duel-mat .enemy-team .mat-heading{color:#ff9db7!important}
+.duel-mat .mat-player{background:#071522cc!important;border:1px solid #347a95!important;border-radius:4px!important}
+.duel-mat .mat-player>span{color:#8fb9ce!important}
+.duel-mat .mat-slot{border:1px solid #3c88a5!important;border-radius:3px!important;background:linear-gradient(145deg,#153b54aa,#091827dd)!important;box-shadow:inset 0 0 12px #3abce51c!important}
+.duel-mat .monster-row .mat-slot{border-color:#4ca6c3!important;background:linear-gradient(145deg,#16465fbb,#0b2032ee)!important}
+.duel-mat .support-row .mat-slot{border-color:#35758e!important;background:linear-gradient(145deg,#102f42,#091827)!important;color:#8bd5e8!important}
+.duel-mat .mat-center{color:#8feaff!important;border-block:1px solid #3184a2!important;font:800 12px system-ui!important;letter-spacing:.3em!important;text-shadow:0 0 12px #36c5ed88!important}
+.duel-mat .mat-pile{border:1px solid #397f99!important;border-radius:3px!important;background:linear-gradient(145deg,#15374c,#091827)!important;color:#a8d7e8!important}
+.duel-mat .fighter{border:1px solid #6bc7e4!important;border-radius:3px!important;background:linear-gradient(160deg,#174766,#0a1c30 80%)!important;box-shadow:inset 0 0 18px #3bbce533!important}
+.duel-mat .fighter strong{color:#f2fbff!important;text-shadow:0 1px 5px #000!important}
+.duel-mat .fighter small{color:#b9d8e8!important}
+.duel-mat .fighter .statline span{background:#071522!important;border:1px solid #3986a2!important;color:#9beaff!important}
+#arcDuelFeed{border:1px solid #2886a5!important;border-radius:5px!important;background:linear-gradient(100deg,#0b2132,#07111e)!important;color:#e8f8ff!important;box-shadow:inset 0 0 20px #06101c!important}
+#arcDuelFeed strong{color:#80e7ff!important;font:800 12px system-ui!important;letter-spacing:.15em}
+.duel-mat .mat-slot.arc-summon{animation:omegaSummon .7s ease-out!important}
+.duel-mat .mat-slot.arc-hit{animation:omegaImpact .62s ease-out!important}
+@keyframes omegaSummon{0%{transform:translateY(-32px) scale(.8);filter:brightness(2.4);box-shadow:0 0 30px #51e6ff}65%{transform:translateY(3px) scale(1.04);filter:brightness(1.7)}100%{transform:none;filter:none}}
+@keyframes omegaImpact{0%,100%{transform:translateX(0);filter:none}18%{transform:translateX(-9px);filter:brightness(2.5) saturate(2)}38%{transform:translateX(9px)}58%{transform:translateX(-5px);filter:brightness(1.8)}}
+@media(max-width:600px){.duel-mat .mat-heading{font-size:10px!important}.duel-mat .mat-slot{min-height:84px!important}.duel-mat .fighter .portrait{height:48px!important}}
+`;
+style.textContent += omegaSkin;
+
 const board=document.querySelector('.duel-mat'),stage=document.getElementById('arenaStage');
 if(!board)return;
 if(stage)board.parentNode.insertBefore(board,stage);
