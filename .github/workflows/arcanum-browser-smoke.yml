@@ -217,10 +217,10 @@ jobs:
                   return state?.lastAction?.type === 'attack' && Number(state?.hp?.[2]) < 3000;
                 }, { timeout: 15000 });
               }
-              await clients[0].page.waitForFunction(() => document.getElementById('hStage')?.classList.contains('fx-attack'), { timeout: 5000 });
+              await clients[0].page.waitForFunction(() => document.querySelector('#arcOnlineBattle .arc-duel-player.arc-lunge') && document.querySelector('#arcOnlineBattle .arc-duel-player.arc-hit'), { timeout: 5000 });
               const combatView = await clients[0].page.evaluate(() => ({
                 damage: 3000 - Number(window.ArcanumOnline?.room?.game_state?.hp?.[2] || 3000),
-                animation: document.getElementById('hStage')?.classList.contains('fx-attack') || false,
+                animation: !!document.querySelector('#arcOnlineBattle .arc-duel-player.arc-lunge') && !!document.querySelector('#arcOnlineBattle .arc-duel-player.arc-hit'),
                 threeD: document.getElementById('hStage')?.classList.contains('three-ready') || false,
                 canvas: !!document.querySelector('#hStage canvas.arcanum-3d-canvas'),
                 fallback: !!document.querySelector('#hStage .fighter .avatar svg')
