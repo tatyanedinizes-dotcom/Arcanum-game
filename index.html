@@ -1267,7 +1267,7 @@ initOnline();
  const ids=['arcOnlineCreate','arcOnlineJoin','arcOnlineStart','arcOnlineLeave','arcOnlineCopy','arcOnlineSend','arcOnlineChooseCards'];
  const missingIds=ids.filter(id=>!$(id));
  if(missingIds.length){const note=$('arcOnlineStatus');if(note)note.textContent='Falha ao carregar os controles da arena: '+missingIds.join(', ');console.error('ARCANUM: controles ausentes',missingIds);return;}
- let roomId=null,roomCode=null,hostId=null,sub=null,currentUser=null,refreshing=false;
+ let roomId=null,roomCode=null,hostId=null,sub=null,currentUser=null,refreshing=false,refreshPending=false;
 
  let roomPlayers=[],mySeat=null,liveGameState=null,liveRoomStatus='waiting',onGameState=null,onAction=null;
  let processedActionIds=new Set(),processingAction=false;
@@ -1413,7 +1413,7 @@ initOnline();
   async sendAction(action){if(!roomId||!currentUser)throw new Error('Entre em uma sala primeiro.');const {error}=await client().from('arcanum_room_events').insert({room_id:roomId,player_id:currentUser.id,event_type:'game_action',payload:action});if(error)throw error;}
  };
  async function renderRoom(){
-  const sb=client();if(!sb||!roomId||refreshing)return;refreshing=true;
+  const sb=client();if(!sb||!roomId)return;if(refreshing){refreshPending=true;return;}refreshing=true;
   try{
    const [rr,pp,ee]=await Promise.all([
     sb.from('arcanum_rooms').select('id,code,status,host_id,game_state').eq('id',roomId).single(),
@@ -1438,7 +1438,7 @@ initOnline();
    const battle=$('arcOnlineBattle');battle.classList.toggle('hidden',room.status!=='playing');
    if(room.status==='playing'){await initializeBattle(room,players,events);renderBattle(liveGameState||room.game_state);}
   }catch(e){status('Falha ao atualizar sala: '+(e.message||e));}
-  finally{refreshing=false;}
+  finally{refreshing=false;if(refreshPending){refreshPending=false;queueMicrotask(()=>renderRoom());}}
  }
  async function watch(){
   const sb=client();if(sub)await sb.removeChannel(sub);
