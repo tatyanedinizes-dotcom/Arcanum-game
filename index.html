@@ -1413,7 +1413,7 @@ initOnline();
    gs.lastAction={type,seat,targetSeat,actorName:p.name,entityName:p.active?.name||p.name,damage,at:Date.now(),eventId:String(eventId)};
    const teamA=gs.hp[0]+gs.hp[1],teamB=gs.hp[2]+gs.hp[3];
    if(teamA<=0||teamB<=0){gs.winner=teamA>0?0:1;gs.phase='finished';battleLog(gs,'A Dupla '+(gs.winner===0?'A':'B')+' venceu a batalha!');}
-   else{gs.turnSeat=nextLivingSeat(gs,seat);if(gs.turnSeat<=seat)gs.round++;}
+   else if(type!=='set_position'){gs.turnSeat=nextLivingSeat(gs,seat);if(gs.turnSeat<=seat)gs.round++;}
    const {error}=await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type,seat,targetSeat,damage,event_id:String(eventId)}});
    if(error)throw error;
    liveGameState=gs;processedActionIds.add(String(eventId));
