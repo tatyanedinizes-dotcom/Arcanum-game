@@ -98,7 +98,7 @@ const css=`
 @keyframes lungeRight{50%{transform:translateX(24px) scale(1.15)}}
 @keyframes lungeLeft{50%{transform:translateX(-24px) scale(1.15)}}
 @media(max-width:600px){#arcHolo .battle-stage{grid-template-columns:1fr 38px 1fr;min-height:190px;padding:12px 4px}#arcHolo .fighter .avatar{height:112px;font-size:40px}#arcHolo .clash{font-size:23px}}
-#arcOnlineBattle{display:none!important}
+/* A arena multiplayer é renderizada pelo tabuleiro online; não ocultar #arcOnlineBattle. */
 @keyframes holoPulse{50%{transform:translateX(-50%) scale(1.09);opacity:.55}}
 @keyframes holoScan{to{background-position:0 80px}}
 @media(max-width:600px){#arcHolo{padding:11px}#arcHolo .hteams{grid-template-columns:1fr}#arcHolo .hunit{min-height:130px}}
