@@ -251,7 +251,7 @@ jobs:
                 }, { timeout: 15000 });
               }
               console.log('MÓDULO 7 PASSOU: três entidades no campo, posições individuais e sincronização nos quatro clientes.');
-              // Let the room/player/event notifications settle after immediate local rendering and before the mobile touch sequence.
+              // Let room notifications settle after immediate local rendering and deduplicated realtime rerenders, before mobile touch.
               await clients[0].page.waitForTimeout(1200);
               const arenaVisibility = await clients[0].page.evaluate(() => {
                 const card = document.querySelector('#arcOnlineBattle .arc-duel-player.is-you [data-mp-entity="0"]');
