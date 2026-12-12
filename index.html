@@ -320,7 +320,26 @@
 
 <section id="home" class="panel">
  <div class="home-hero"><div class="avatar-shell" id="avatarShell"><div class="avatar" id="playerAvatar">✦</div><span class="avatar-ornament" id="avatarOrnament">✧</span></div><div><div class="hint">PERFIL DO DUELISTA</div><h1 class="profile-name" id="playerName">Duelista</h1><p class="hint" id="playerRank">BRONZE · NÍVEL V</p><p class="hint" id="ornamentStatus">Moldura inicial · Grimório Bronze</p><p class="hint">Sua jornada, suas conquistas e sua entidade mais poderosa.</p><div class="actions"><input id="nameInput" maxlength="20" placeholder="Nome do jogador" style="max-width:190px"><button id="saveProfile">Salvar perfil</button><button id="changeAvatar">Avatar simbólico</button><label class="upload-avatar" for="avatarUpload">Enviar minha foto</label><input id="avatarUpload" type="file" accept="image/*" hidden></div></div></div>
- <div class="panel"><h2>♛ Conta ARCANUM · Arena online</h2><p class="hint">Crie sua conta para guardar seu perfil, publicar seu avatar e entrar no ranking global.</p><div class="online-panel"><div><input id="onlineEmail" type="email" autocomplete="email" placeholder="Seu e-mail"><input id="onlinePassword" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="margin-top:8px"><div class="actions"><button id="onlineSignup" class="primary">Criar conta</button><button id="onlineLogin">Entrar</button><button id="onlineLogout" class="hidden">Sair</button></div></div><div><b id="onlineAccountLabel">Visitante · dados apenas neste navegador</b><p id="onlineStatus" class="online-status">Estrutura online preparada; aguardando configuração.</p></div></div></div><div class="arena-gate"><div class="arena-gate-copy"><span class="arena-kicker">⚔ O CAMPO DE BATALHA CHAMA</span><h2>ARENA DOS TRÊS GRIMÓRIOS</h2><p>Escolha suas entidades, prepare sua estratégia e enfrente o Oráculo em um duelo de poderes, evolução e resistência.</p><div class="arena-tags"><span>66 entidades</span><span>3 grimórios</span><span>Duelo estratégico</span></div></div><button class="arena-enter" id="goArena"><span>⚔</span><b>ENTRAR NA ARENA</b><small>Preparar batalha</small></button></div><div class="home-menu"><button class="primary" id="goDuel">⚔ Treino rápido</button><button id="goMarket">⚒ Mercado de artefatos</button><button id="goCards">🃏 Minhas cartas</button><button id="goRecovery">✧ Ressurgimento</button><button id="goProfile">♛ Meu desempenho</button><button id="goSpectators">👁 Sala dos Espectadores</button></div><div class="panel"><h2>⚒ Mercado dos três grimórios</h2><div class="economy-strip"><div><small>SUAS MOEDAS</small><div class="coin-total" id="coinBalance">1.000 ◈</div></div><small>Artefatos específicos · bônus aplicados à entidade equipada</small></div><div class="market-tabs"><button data-market="all" class="active">Todos</button><button data-market="Arcanos Maiores">Arcanos</button><button data-market="Demônios">Demônios</button><button data-market="Deusas">Deusas</button></div><div id="marketGrid" class="market-grid"></div></div>
+ <div class="panel"><h2>♛ Conta ARCANUM · Arena online</h2><p class="hint">Crie sua conta para guardar seu perfil, publicar seu avatar e entrar no ranking global.</p><div class="online-panel"><div><input id="onlineEmail" type="email" autocomplete="email" placeholder="Seu e-mail"><input id="onlinePassword" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="margin-top:8px"><div class="actions"><button id="onlineSignup" class="primary">Criar conta</button><button id="onlineLogin">Entrar</button><button id="onlineLogout" class="hidden">Sair</button></div></div><div><b id="onlineAccountLabel">Visitante · dados apenas neste navegador</b><p id="onlineStatus" class="online-status">Estrutura online preparada; aguardando configuração.</p></div></div></div><section class="panel arc-online-arena" id="arcOnlineArena">
+ <div class="arc-online-heading"><div><span class="arena-kicker">✦ MULTIPLAYER AO VIVO</span><h2>ARENA ONLINE · 2 CONTRA 2</h2><p class="hint">Crie uma sala privada, convide três amigos e acompanhe os quatro lugares em tempo real.</p></div><span class="arc-online-live">● ONLINE</span></div>
+ <div class="arc-online-controls">
+  <button class="primary" id="arcOnlineCreate">＋ Criar sala 2×2</button>
+  <input id="arcOnlineCode" maxlength="6" placeholder="CÓDIGO DA SALA" autocomplete="off">
+  <button id="arcOnlineJoin">Entrar na sala</button>
+ </div>
+ <div class="arc-online-note" id="arcOnlineStatus">Entre na sua conta ARCANUM para criar ou entrar numa sala.</div>
+ <div id="arcOnlineLobby" class="hidden">
+  <div class="arc-online-codebar"><div><small>CÓDIGO PARA CONVIDAR</small><strong id="arcOnlineRoomCode">------</strong></div><button id="arcOnlineCopy">Copiar convite</button></div>
+  <div class="arc-online-teams">
+   <div class="arc-online-team"><h3>✦ DUPLA A</h3><div id="arcOnlineTeamA"></div></div>
+   <div class="arc-online-team"><h3>✧ DUPLA B</h3><div id="arcOnlineTeamB"></div></div>
+  </div>
+  <div class="arc-online-actions"><button class="primary" id="arcOnlineStart" disabled>⚔ Iniciar duelo (4 jogadores)</button><button id="arcOnlineLeave">Sair da sala</button></div>
+  <div id="arcOnlineBattle" class="arc-online-battle hidden"></div>
+  <div class="arc-online-chat"><h3>CHAT DA ARENA</h3><div id="arcOnlineChatLog"></div><div class="arc-online-controls"><input id="arcOnlineChatInput" maxlength="250" placeholder="Mensagem para a sala…"><button id="arcOnlineSend">Enviar</button></div></div>
+ </div>
+</section>
+<div class="arena-gate"><div class="arena-gate-copy"><span class="arena-kicker">⚔ O CAMPO DE BATALHA CHAMA</span><h2>ARENA DOS TRÊS GRIMÓRIOS</h2><p>Escolha suas entidades, prepare sua estratégia e enfrente o Oráculo em um duelo de poderes, evolução e resistência.</p><div class="arena-tags"><span>66 entidades</span><span>3 grimórios</span><span>Duelo estratégico</span></div></div><button class="arena-enter" id="goArena"><span>⚔</span><b>ENTRAR NA ARENA</b><small>Preparar batalha</small></button></div><div class="home-menu"><button class="primary" id="goDuel">⚔ Treino rápido</button><button id="goMarket">⚒ Mercado de artefatos</button><button id="goCards">🃏 Minhas cartas</button><button id="goRecovery">✧ Ressurgimento</button><button id="goProfile">♛ Meu desempenho</button><button id="goSpectators">👁 Sala dos Espectadores</button></div><div class="panel"><h2>⚒ Mercado dos três grimórios</h2><div class="economy-strip"><div><small>SUAS MOEDAS</small><div class="coin-total" id="coinBalance">1.000 ◈</div></div><small>Artefatos específicos · bônus aplicados à entidade equipada</small></div><div class="market-tabs"><button data-market="all" class="active">Todos</button><button data-market="Arcanos Maiores">Arcanos</button><button data-market="Demônios">Demônios</button><button data-market="Deusas">Deusas</button></div><div id="marketGrid" class="market-grid"></div></div>
  <div class="panel"><h2>Resumo do jogador</h2><div class="stats-grid"><div class="statbox"><strong id="winsCount">0</strong><small>Vitórias</small></div><div class="statbox"><strong id="lossCount">0</strong><small>Derrotas</small></div><div class="statbox"><strong id="cardsCount">66</strong><small>Cartas nos grimórios</small></div><div class="statbox"><strong id="winRate">0%</strong><small>Taxa de vitória</small></div></div></div>
  <div class="panel"><h2>♛ Ranking da demonstração</h2><p class="hint">Classificação local deste navegador. Ainda não é um ranking online entre jogadores reais.</p><div id="rankingList" class="ranking-list"></div></div>
  <div class="profile-grid"><div class="profile-panel"><h3>Seu estilo de combate</h3><div id="combatBars"></div><p class="hint" id="combatSummary"></p></div><div class="profile-panel"><h3>Diagnóstico do duelista</h3><p id="weaknessText" class="weakness">Seu ponto fraco será identificado conforme seu grimório.</p><h3 style="margin-top:16px">Sua melhor carta</h3><div id="bestCard" class="best-card">Entre na arena para revelar sua carta de destaque.</div></div></div>
@@ -1139,4 +1158,100 @@ initOnline();
 <script src="progression.js"></script>
 <script src="multiplayer.js?v=3"></script>
 <script src="hologram-arena.js?v=1"></script>
+<style>
+.arc-online-arena{border:1px solid #b99458;background:linear-gradient(145deg,#17111f,#0e0b14);box-shadow:0 12px 35px #0006}
+.arc-online-heading,.arc-online-codebar,.arc-online-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.arc-online-heading h2{margin:5px 0;color:#f2d69a}.arc-online-live{color:#8ce0a7;font-size:11px;letter-spacing:1px}
+.arc-online-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.arc-online-controls input{flex:1;min-width:130px;text-transform:uppercase}
+.arc-online-note{font-size:13px;color:#cbbbd5;min-height:22px;margin:8px 0}
+.arc-online-codebar{padding:12px;border:1px dashed #b99458;border-radius:12px;margin:12px 0}.arc-online-codebar small{display:block;color:#bda77e;font-size:10px;letter-spacing:1.5px}.arc-online-codebar strong{font: bold 28px Georgia;letter-spacing:6px;color:#ffe4a8}
+.arc-online-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.arc-online-team{background:#100c18;border:1px solid #544260;border-radius:12px;padding:12px;min-width:0}.arc-online-team h3{margin:0 0 8px;color:#e5c68e;font-size:13px}
+.arc-seat{padding:9px;margin:6px 0;border-radius:8px;background:#21182a;display:flex;justify-content:space-between;gap:8px;font-size:13px}.arc-seat.empty{color:#897b91;border:1px dashed #51445a;background:transparent}.arc-seat small{color:#b9a5c4}
+.arc-online-actions{margin:12px 0}.arc-online-battle{padding:14px;border:1px solid #9a7bc0;border-radius:12px;margin:12px 0;background:#100b18;color:#f4e9ff}
+.arc-online-chat{margin-top:12px;border-top:1px solid #493852;padding-top:10px}.arc-online-chat h3{font-size:13px;color:#e5c68e}.arc-online-chatlog{height:130px}
+#arcOnlineChatLog{height:130px;overflow:auto;background:#09070e;border:1px solid #493852;border-radius:9px;padding:8px;font-size:12px}
+#arcOnlineChatLog p{margin:5px 0;overflow-wrap:anywhere}
+.arc-online-chat input{flex:1;min-width:0}
+@media(max-width:520px){.arc-online-teams{grid-template-columns:1fr}.arc-online-codebar strong{font-size:24px}}
+</style><script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const ids=['arcOnlineCreate','arcOnlineJoin','arcOnlineStart','arcOnlineLeave','arcOnlineCopy','arcOnlineSend'];
+ if(ids.some(id=>!$(id))) return;
+ let roomId=null,roomCode=null,hostId=null,sub=null,currentUser=null,refreshing=false;
+ const status=t=>{$('arcOnlineStatus').textContent=t;};
+ const client=()=>window.arcanumSupabase||null;
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function auth(){
+  const sb=client();if(!sb){status('A conexão Supabase não carregou. Atualize a página.');return null;}
+  const {data,error}=await sb.auth.getUser();if(error||!data.user){status('Entre na sua conta ARCANUM antes de criar ou entrar numa sala.');return null;}
+  currentUser=data.user;return data.user;
+ }
+ function showLobby(v){$('arcOnlineLobby').classList.toggle('hidden',!v);}
+ async function renderRoom(){
+  const sb=client();if(!sb||!roomId||refreshing)return;refreshing=true;
+  try{
+   const [rr,pp,ee]=await Promise.all([
+    sb.from('arcanum_online_rooms').select('id,code,status,host_id,game_state').eq('id',roomId).single(),
+    sb.from('arcanum_online_players').select('user_id,seat,team,username').eq('room_id',roomId).order('seat'),
+    sb.from('arcanum_online_events').select('id,user_id,event_type,payload,created_at').eq('room_id',roomId).eq('event_type','chat').order('id',{ascending:true}).limit(60)
+   ]);
+   if(rr.error)throw rr.error;if(pp.error)throw pp.error;
+   const room=rr.data,players=pp.data||[];roomCode=room.code;hostId=room.host_id;
+   $('arcOnlineRoomCode').textContent=roomCode;
+   const slot=(seat)=>{const p=players.find(x=>x.seat===seat);return '<div class="arc-seat '+(p?'':'empty')+'"><span>'+(p?'♟ '+safe(p.username):'＋ Aguardando jogador '+(seat+1))+'</span><small>'+(p?(p.user_id===currentUser?.id?'VOCÊ':'CONECTADO'):'LIVRE')+'</small></div>';};
+   $('arcOnlineTeamA').innerHTML=slot(0)+slot(1);
+   $('arcOnlineTeamB').innerHTML=slot(2)+slot(3);
+   $('arcOnlineStart').disabled=!(players.length===4&&hostId===currentUser?.id&&room.status==='waiting');
+   $('arcOnlineStart').textContent=room.status==='playing'?'⚔ Partida iniciada':players.length===4?'⚔ Iniciar duelo':'⚔ Aguardando 4 jogadores ('+players.length+'/4)';
+   status(room.status==='playing'?'Arena aberta! As quatro posições estão conectadas.': 'Sala criada. Compartilhe o código com mais três amigos.');
+   const events=ee.data||[];$('arcOnlineChatLog').innerHTML=events.map(e=>'<p><b>'+safe(e.payload?.username||'Duelista')+':</b> '+safe(e.payload?.text||'')+'</p>').join('')||'<p>✦ O chat da sala começa aqui.</p>';
+   $('arcOnlineChatLog').scrollTop=$('arcOnlineChatLog').scrollHeight;
+   const battle=$('arcOnlineBattle');battle.classList.toggle('hidden',room.status!=='playing');
+   if(room.status==='playing'){const gs=room.game_state||{};battle.innerHTML='<h3>⚔ ARENA EM COMBATE</h3><p>Dupla A contra Dupla B · 3.000 pontos de vida iniciais por duelista.</p><p><b>Fase:</b> '+safe(gs.phase||'preparação')+' · <b>Rodada:</b> '+safe(gs.round||1)+'</p><p>As quatro contas estão reunidas. O motor de ações compartilhadas ainda precisa da integração final com as cartas do duelo.</p>';}
+  }catch(e){status('Falha ao atualizar sala: '+(e.message||e));}
+  finally{refreshing=false;}
+ }
+ async function watch(){
+  const sb=client();if(sub)await sb.removeChannel(sub);
+  sub=sb.channel('arc-online-lobby-'+roomId)
+   .on('postgres_changes',{event:'*',schema:'public',table:'arcanum_online_rooms',filter:'id=eq.'+roomId},renderRoom)
+   .on('postgres_changes',{event:'*',schema:'public',table:'arcanum_online_players',filter:'room_id=eq.'+roomId},renderRoom)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'arcanum_online_events',filter:'room_id=eq.'+roomId},renderRoom)
+   .subscribe(s=>{if(s==='SUBSCRIBED')renderRoom();else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')status('Sala criada; reconectando ao sinal em tempo real…');});
+ }
+ async function openRoom(result){
+  roomId=result.room_id;roomCode=result.code;showLobby(true);$('arcOnlineCode').value=roomCode;await watch();await renderRoom();
+ }
+ $('arcOnlineCreate').onclick=async()=>{
+  const user=await auth();if(!user)return;const sb=client();
+  $('arcOnlineCreate').disabled=true;
+  try{const {data,error}=await sb.rpc('arc_online_create_room',{p_username:$('nameInput')?.value||'Duelista'});if(error)throw error;await openRoom(data);}
+  catch(e){status('Não foi possível criar a sala: '+e.message);}
+  finally{$('arcOnlineCreate').disabled=false;}
+ };
+ $('arcOnlineJoin').onclick=async()=>{
+  const user=await auth();if(!user)return;const code=$('arcOnlineCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){status('Digite um código de sala com 6 caracteres.');return;}
+  try{const {data,error}=await client().rpc('arc_online_join_room',{p_code:code,p_username:$('nameInput')?.value||'Duelista'});if(error)throw error;await openRoom(data);}
+  catch(e){status('Não foi possível entrar: '+e.message);}
+ };
+ $('arcOnlineStart').onclick=async()=>{
+  try{const {error}=await client().rpc('arc_online_start_room',{p_room_id:roomId});if(error)throw error;await renderRoom();}
+  catch(e){status('Não foi possível iniciar: '+e.message);}
+ };
+ $('arcOnlineLeave').onclick=async()=>{
+  if(!roomId)return;try{const {error}=await client().rpc('arc_online_leave_room',{p_room_id:roomId});if(error)throw error;if(sub)await client().removeChannel(sub);sub=null;roomId=null;roomCode=null;showLobby(false);status('Você saiu da sala.');}
+  catch(e){status('Não foi possível sair: '+e.message);}
+ };
+ $('arcOnlineCopy').onclick=async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);status('Código '+roomCode+' copiado! Envie aos seus três amigos.');}catch(e){status('Código da sala: '+roomCode+' — selecione e copie.');}};
+ $('arcOnlineSend').onclick=async()=>{
+  const user=await auth();if(!user||!roomId)return;const text=$('arcOnlineChatInput').value.trim();if(!text)return;
+  const {error}=await client().from('arcanum_online_events').insert({room_id:roomId,user_id:user.id,event_type:'chat',payload:{username:$('nameInput')?.value||user.email?.split('@')[0]||'Duelista',text}});
+  if(error)status('Falha no chat: '+error.message);else $('arcOnlineChatInput').value='';
+ };
+ $('arcOnlineChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('arcOnlineSend').click();});
+ $('arcOnlineCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
+ const sb=client();if(sb)sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(!currentUser)status('Faça login para usar a Arena Online.');});
+})();
+</script>
 </body></html>
