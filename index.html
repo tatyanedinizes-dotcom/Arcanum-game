@@ -1519,7 +1519,7 @@ initOnline();
   onGameState(fn){onGameState=fn;if(liveGameState)fn(liveGameState);},
   onAction(fn){onAction=fn;},
   async publishState(state,action={}){if(!roomId)throw new Error('Entre em uma sala primeiro.');const {data,error}=await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:state,p_action:action});if(error)throw error;liveGameState=state;return data;},
-  async sendAction(action){if(!roomId||!currentUser)throw new Error('Entre em uma sala primeiro.');const {error}=await client().from('arcanum_room_events').insert({room_id:roomId,player_id:currentUser.id,event_type:'game_action',payload:action});if(error)throw error;}
+  async sendAction(action){if(!roomId||!currentUser)throw new Error('Entre em uma sala primeiro.');const {data,error}=await client().rpc('arcanum_submit_action',{p_room_id:roomId,p_action:action});if(error)throw error;liveGameState=data?.state||liveGameState;if(liveGameState&&onGameState)onGameState(liveGameState);return data;}
  };
  async function renderRoom(){
   const sb=client();if(!sb||!roomId)return;if(refreshing){refreshPending=true;return;}refreshing=true;
