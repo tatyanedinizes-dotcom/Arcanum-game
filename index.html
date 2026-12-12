@@ -979,7 +979,8 @@ const marketArtifacts=[
 {id:'goddess_menat',deck:'Deusas',name:'Colar Menat de Ísis',price:800,owner:'Ísis',desc:'Amuleto de proteção e restauração. +500 DEF.',atk:0,def:500},
 {id:'goddess_sekhmet',deck:'Deusas',name:'Disco Solar de Sekhmet',price:850,owner:'Sekhmet',desc:'Fúria solar concentrada. +450 ATQ.',atk:450,def:0}
 ];
-function coins(){return Number(localStorage.getItem('arcanum_coins')||1000)}
+function coins(){return Number(localStorage.getItem('arcanum_coins')||10000)}
+function grantStartingCoins(){try{const key='arcanum_starting_coins_10000_v1';if(localStorage.getItem(key)!=='yes'){const balance=Number(localStorage.getItem('arcanum_coins')||0);if(!Number.isFinite(balance)||balance<10000)localStorage.setItem('arcanum_coins','10000');localStorage.setItem(key,'yes');}}catch(e){console.warn('ARCANUM: não foi possível conceder as moedas iniciais.',e);}} grantStartingCoins();
 function setCoins(v){localStorage.setItem('arcanum_coins',String(Math.max(0,v)));const formatted=coins().toLocaleString('pt-BR');const n=el('coinBalance');if(n)n.textContent=formatted+' ◈';const h=el('headerCoinBalance');if(h)h.textContent=formatted}
 function ownedArtifacts(){try{return JSON.parse(localStorage.getItem('arcanum_artifacts')||'[]')}catch(e){return []}}
 let marketFilter='all';
@@ -1375,10 +1376,10 @@ initOnline();
     if(!guest){status('O servidor não confirmou a entrada como visitante. Tente novamente.');return null;}
     currentUser=guest;
     try{
-     const starterKey='arcanum_guest_starter_granted';
-     const savedCoins=localStorage.getItem('arcanum_coins');
+     const starterKey='arcanum_guest_starter_granted_v2';
+     const savedCoins=Number(localStorage.getItem('arcanum_coins')||0);
      if(localStorage.getItem(starterKey)!=='yes'){
-      if(savedCoins===null||Number(savedCoins)<=0)localStorage.setItem('arcanum_coins','1000');
+      if(!Number.isFinite(savedCoins)||savedCoins<10000)localStorage.setItem('arcanum_coins','10000');
       localStorage.setItem(starterKey,'yes');
      }
     }catch(storageError){console.warn('ARCANUM: não foi possível inicializar a carteira local.',storageError);}
