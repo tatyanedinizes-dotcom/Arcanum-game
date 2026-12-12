@@ -1394,7 +1394,7 @@ initOnline();
   if(room.host_id!==currentUser?.id||room.status!=='playing'||room.game_state?.players||initializingBattle)return;
   const loadouts={};(events||[]).filter(e=>e.event_type==='presence'&&e.payload?.kind==='loadout').forEach(e=>loadouts[e.player_id]=e.payload.cards||[]);
   if(players.length!==4||players.some(p=>(loadouts[p.player_id]||[]).length!==3))return;
-  const gs={phase:'active',round:1,turnSeat:1,hp:[3000,3000,3000,3000],players:players.map(p=>({id:p.player_id,name:p.display_name,deck:loadouts[p.player_id].map(c=>({name:c.name,deck:c.deck,atk:Number(c.atk)||1000,def:Number(c.def)||1000,description:c.description||''})),active:null,guard:false,skillUsed:false})),winner:null,log:['As quatro entidades chegaram à arena. A Dupla A começa.']};
+  const gs={phase:'active',round:1,turnSeat:1,hp:[3000,3000,3000,3000],players:players.map(p=>({id:p.player_id,name:p.display_name,deck:loadouts[p.player_id].map(c=>({name:c.name,deck:c.deck,atk:Number(c.atk)||1000,def:Number(c.def)||1000,description:c.description||''})),active:null,guard:false,skillUsed:false})),winner:null,lastProcessedEventId:String(Math.max(0,...(events||[]).map(e=>Number(e.id)||0))),log:['As quatro entidades chegaram à arena. A Dupla A começa.']};
   initializingBattle=true;
   try{const {error}=await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type:'battle_initialized'}});if(error)throw error;liveGameState=gs;}
   catch(e){status('Não foi possível preparar o combate: '+e.message);}
@@ -1405,12 +1405,13 @@ initOnline();
  let initializingBattle=false;
  async function processBattleAction(payload,playerId,eventId){
   if(!roomId||currentUser?.id!==hostId||processedActionIds.has(String(eventId)))return;
+  let stateForFailure=null;
   try{
    const {data:roomRow,error:readErr}=await client().from('arcanum_rooms').select('game_state,status').eq('id',roomId).single();
-   if(readErr)throw readErr;const gs=roomRow.game_state;if(roomRow.status!=='playing'||!gs?.players||gs.winner!==null)return;
+   if(readErr)throw readErr;const gs=roomRow.game_state;if(roomRow.status!=='playing'||!gs?.players||gs.winner!==null)return;stateForFailure=gs;
    const seat=roomPlayers.findIndex(p=>p.player_id===playerId)+1;
    if(seat<1)throw new Error('Duelista não encontrado na sala.');
-   if(seat!==gs.turnSeat){battleLog(gs,'Ação ignorada: não era a vez de '+gs.players[seat-1].name+'.');processedActionIds.add(String(eventId));return;}
+   if(seat!==gs.turnSeat){battleLog(gs,'Ação ignorada: não era a vez de '+gs.players[seat-1].name+'.');gs.lastProcessedEventId=String(eventId);const {error}=await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:gs,p_action:{type:'ignored_out_of_turn',event_id:String(eventId)}});if(error)throw error;processedActionIds.add(String(eventId));return;}
    const p=gs.players[seat-1],type=payload?.type;let targetSeat=null,damage=0;
    if(type==='summon'){
     if(p.active)throw new Error('Sua entidade já está invocada.');
@@ -1435,7 +1436,7 @@ initOnline();
     battleLog(gs,p.active.name+(type==='skill'?' despertou seu poder especial':' atacou')+' '+target.name+' e causou '+damage+' de dano.');
     if(gs.hp[targetSeat-1]===0)battleLog(gs,target.name+' foi derrotado.');
    }else if(type!=='end'){throw new Error('Ação de batalha desconhecida.');}
-   gs.lastAction={type,seat,targetSeat,actorName:p.name,entityName:p.active?.name||p.name,damage,at:Date.now(),eventId:String(eventId)};
+   gs.lastAction={type,seat,targetSeat,actorName:p.name,entityName:p.active?.name||p.name,damage,at:Date.now(),eventId:String(eventId)};gs.lastProcessedEventId=String(eventId);
    const teamA=gs.hp[0]+gs.hp[1],teamB=gs.hp[2]+gs.hp[3];
    if(teamA<=0||teamB<=0){gs.winner=teamA>0?0:1;gs.phase='finished';battleLog(gs,'A Dupla '+(gs.winner===0?'A':'B')+' venceu a batalha!');}
    else if(['attack','skill','end'].includes(type)){gs.turnSeat=nextLivingSeat(gs,seat);if(gs.turnSeat<=seat)gs.round++;}
@@ -1444,7 +1445,7 @@ initOnline();
    liveGameState=gs;processedActionIds.add(String(eventId));
    if(processedActionIds.size>500)processedActionIds=new Set([...processedActionIds].slice(-250));
    renderBattle(gs);if(onGameState)onGameState(gs);
-  }catch(e){processedActionIds.add(String(eventId));status('Ação não processada: '+e.message);}
+  }catch(e){if(stateForFailure){stateForFailure.lastProcessedEventId=String(eventId);battleLog(stateForFailure,'Ação descartada: '+(e.message||'erro desconhecido'));try{const retry=await client().rpc('arcanum_update_game',{p_room_id:roomId,p_state:stateForFailure,p_action:{type:'discarded_action',event_id:String(eventId)}});if(retry.error)throw retry.error;}catch(persistError){status('Ação falhou e não foi possível registrar o evento: '+persistError.message);}}processedActionIds.add(String(eventId));status('Ação não processada: '+e.message);}
  }
  function queueBattleAction(ev){
   const id=String(ev?.id??'');
@@ -1546,7 +1547,7 @@ initOnline();
     await initializeBattle(room,players,events);
     const currentState=liveGameState||room.game_state;
     if(currentUser?.id===hostId&&currentState?.players){
-     const lastId=currentState.lastAction?.eventId?BigInt(currentState.lastAction.eventId):0n;
+     const knownCursor=currentState.lastProcessedEventId??currentState.lastAction?.eventId;const lastId=knownCursor!==undefined&&knownCursor!==null?BigInt(knownCursor):events.reduce((max,e)=>e.event_type==='game_action'&&BigInt(e.id)>max?BigInt(e.id):max,0n);
      events.filter(e=>e.event_type==='game_action'&&BigInt(e.id)>lastId).forEach(queueBattleAction);
     }
     renderBattle(currentState);
