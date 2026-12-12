@@ -291,7 +291,7 @@ jobs:
               if (!arenaVisibility.cardVisible) fail('Módulo 7 UI: carta do campo não está visível após sincronização', arenaVisibility);
               // Verify touch selection updates the card in place (without replacing/detaching it), then moves only that entity.
               await clients[0].page.locator('#arcOnlineBattle .arc-duel-player.is-you [data-mp-entity="0"]').tap();
-              await clients[0].page.locator('#arcOnlineBattle .arc-duel-player.is-you [data-mp-position="defense"]').tap();
+              await clients[0].page.locator('#arcOnlineBattle [data-mp-position="defense"]').tap();
               for (let n = 0; n < 4; n++) {
                 await clients[n].page.waitForFunction(() => {
                   const entities = window.ArcanumOnline?.room?.game_state?.players?.[0]?.entities || [];
