@@ -338,19 +338,24 @@
 #arcSocial header{font-size:14px;margin:0}
 @keyframes arcAuraPulse{50%{transform:scale(1.06);filter:brightness(1.25)}}
 @media(max-width:600px){#arcOnlineBattle{padding:10px}#arcOnlineBattle>h3{font-size:23px}#arcOnlineBattle .arc-online-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#arcOnlineBattle .arc-online-loadout{min-height:160px;padding:10px 5px}#arcOnlineBattle .arc-online-loadout:before{width:62px;height:62px;font-size:32px}#arcOnlineBattle .arc-online-loadout b{font-size:14px}#arcOnlineBattle .arc-online-loadout small{font-size:10px}#arcOnlineBattle .arc-online-actions button{flex:1 1 100%}}
+</style><style id="arc-single-entry-flow">
+#arcOnlineChooseCards,#arcOnlineCreate,#arcOnlineJoin,#friendArenaBtn{display:none!important}
+#arcOnlineArena .arc-online-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+#arcOnlineCode{min-width:0;width:100%;text-transform:uppercase}
+#arcOnlineEnter{min-width:160px;white-space:normal}
+#friendArenaHint{color:#9fe8f3;font-weight:600}
+@media(max-width:520px){#arcOnlineArena .arc-online-controls{grid-template-columns:1fr}#arcOnlineEnter{width:100%;min-height:48px}}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill coin-header" aria-live="polite">◈ <strong id="headerCoinBalance">1.000</strong> MOEDAS</span><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
  <div class="home-hero"><div class="avatar-shell" id="avatarShell"><div class="avatar" id="playerAvatar">✦</div><span class="avatar-ornament" id="avatarOrnament">✧</span></div><div><div class="hint">PERFIL DO DUELISTA</div><h1 class="profile-name" id="playerName">Duelista</h1><p class="hint" id="playerRank">BRONZE · NÍVEL V</p><p class="hint" id="ornamentStatus">Moldura inicial · Grimório Bronze</p><p class="hint">Sua jornada, suas conquistas e sua entidade mais poderosa.</p><div class="actions"><input id="nameInput" maxlength="20" placeholder="Nome do jogador" style="max-width:190px"><button id="saveProfile">Salvar perfil</button><button id="changeAvatar">Avatar simbólico</button><label class="upload-avatar" for="avatarUpload">Enviar minha foto</label><input id="avatarUpload" type="file" accept="image/*" hidden></div></div></div>
  <div class="panel"><h2>♛ Conta ARCANUM · Arena online</h2><p class="hint">Conta opcional. Você pode jogar como visitante, sem e-mail ou cadastro; uma conta é necessária apenas para guardar seu perfil entre dispositivos.</p><div class="online-panel"><div><input id="onlineEmail" type="email" autocomplete="email" placeholder="Seu e-mail"><input id="onlinePassword" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="margin-top:8px"><div class="actions"><button id="onlineSignup" class="primary">Criar conta</button><button id="onlineLogin">Entrar</button><button id="onlineLogout" class="hidden">Sair</button></div></div><div><b id="onlineAccountLabel">Visitante · dados apenas neste navegador</b><p id="onlineStatus" class="online-status">Estrutura online preparada; aguardando configuração.</p></div></div></div><section class="panel arc-online-arena" id="arcOnlineArena">
  <div class="arc-online-heading"><div><span class="arena-kicker">✦ MULTIPLAYER AO VIVO</span><h2>ARENA ONLINE · 2 CONTRA 2</h2><p class="hint">Crie uma sala privada, convide três amigos e acompanhe os quatro lugares em tempo real.</p><p class="hint">Cada visitante novo recebe 1.000 moedas iniciais. O saldo e as compras ainda ficam salvos neste navegador, não são compartilhados entre jogadores.</p></div><span class="arc-online-live">● ONLINE</span></div>
- <div class="arc-online-actions"><button type="button" id="arcOnlineChooseCards">🃏 Escolher minhas 3 cartas</button><small class="hint">Escolha suas entidades antes ou depois de entrar na sala. A escalação será enviada automaticamente.</small></div>
  <div class="arc-online-controls">
-  <button class="primary" id="arcOnlineCreate">＋ Criar sala 2×2</button>
-  <input id="arcOnlineCode" maxlength="6" placeholder="CÓDIGO DA SALA" autocomplete="off">
-  <button id="arcOnlineJoin">Entrar na sala</button>
+  <input id="arcOnlineCode" maxlength="6" placeholder="CÓDIGO DO AMIGO (opcional)" autocomplete="off" aria-label="Código da sala">
+  <button type="button" class="primary" id="arcOnlineEnter">⚔ CRIAR MINHA SALA</button>
  </div>
- <div class="arc-online-note" id="arcOnlineStatus">Toque em Criar sala ou Entrar na sala para jogar como visitante — sem e-mail e sem cadastro.</div>
+ <div class="arc-online-note" id="arcOnlineStatus">Escolha 3 entidades. Você será trazida automaticamente para cá. Sem código, o botão cria uma sala; com código, entra na sala do amigo.</div>
  <div id="arcOnlineLobby" class="hidden">
   <div class="arc-online-codebar"><div><small>CÓDIGO PARA CONVIDAR</small><strong id="arcOnlineRoomCode">------</strong></div><button id="arcOnlineCopy">Copiar convite</button></div>
   <div class="arc-online-teams">
@@ -363,7 +368,7 @@
   <div class="arc-online-chat"><h3>CHAT DA ARENA</h3><div id="arcOnlineChatLog"></div><div class="arc-online-controls"><input id="arcOnlineChatInput" maxlength="250" placeholder="Mensagem para a sala…"><button id="arcOnlineSend">Enviar</button></div></div>
  </div>
 </section>
-<div class="arena-gate"><div class="arena-gate-copy"><span class="arena-kicker">⚔ O CAMPO DE BATALHA CHAMA</span><h2>ARENA DOS TRÊS GRIMÓRIOS</h2><p>Escolha suas entidades, prepare sua estratégia e enfrente o Oráculo em um duelo de poderes, evolução e resistência.</p><div class="arena-tags"><span>66 entidades</span><span>3 grimórios</span><span>Duelo estratégico</span></div></div><button class="arena-enter" id="goArena"><span>⚔</span><b>ENTRAR NA ARENA</b><small>Preparar batalha</small></button></div><div class="home-menu"><button class="primary" id="goDuel">⚔ Treino rápido</button><button id="goMarket">⚒ Mercado de artefatos</button><button id="goCards">🃏 Minhas cartas</button><button id="goRecovery">✧ Ressurgimento</button><button id="goProfile">♛ Meu desempenho</button><button id="goSpectators">👁 Sala dos Espectadores</button></div><div class="panel"><h2>⚒ Mercado dos três grimórios</h2><div class="economy-strip"><div><small>SUAS MOEDAS</small><div class="coin-total" id="coinBalance">1.000 ◈</div></div><small>Artefatos específicos · bônus aplicados à entidade equipada</small></div><div class="market-tabs"><button data-market="all" class="active">Todos</button><button data-market="Arcanos Maiores">Arcanos</button><button data-market="Demônios">Demônios</button><button data-market="Deusas">Deusas</button></div><div id="marketGrid" class="market-grid"></div></div>
+<div class="arena-gate"><div class="arena-gate-copy"><span class="arena-kicker">⚔ O CAMPO DE BATALHA CHAMA</span><h2>ARENA DOS TRÊS GRIMÓRIOS</h2><p>Escolha suas entidades, prepare sua estratégia e enfrente o Oráculo em um duelo de poderes, evolução e resistência.</p><div class="arena-tags"><span>66 entidades</span><span>3 grimórios</span><span>Duelo estratégico</span></div></div><button class="arena-enter" id="goArena"><span>⚔</span><b>ESCOLHER ENTIDADES</b><small>Preparar batalha</small></button></div><div class="home-menu"><button class="primary" id="goDuel">⚔ Treino rápido</button><button id="goMarket">⚒ Mercado de artefatos</button><button id="goCards">🃏 Minhas cartas</button><button id="goRecovery">✧ Ressurgimento</button><button id="goProfile">♛ Meu desempenho</button><button id="goSpectators">👁 Sala dos Espectadores</button></div><div class="panel"><h2>⚒ Mercado dos três grimórios</h2><div class="economy-strip"><div><small>SUAS MOEDAS</small><div class="coin-total" id="coinBalance">1.000 ◈</div></div><small>Artefatos específicos · bônus aplicados à entidade equipada</small></div><div class="market-tabs"><button data-market="all" class="active">Todos</button><button data-market="Arcanos Maiores">Arcanos</button><button data-market="Demônios">Demônios</button><button data-market="Deusas">Deusas</button></div><div id="marketGrid" class="market-grid"></div></div>
  <div class="panel"><h2>Resumo do jogador</h2><div class="stats-grid"><div class="statbox"><strong id="winsCount">0</strong><small>Vitórias</small></div><div class="statbox"><strong id="lossCount">0</strong><small>Derrotas</small></div><div class="statbox"><strong id="cardsCount">66</strong><small>Cartas nos grimórios</small></div><div class="statbox"><strong id="winRate">0%</strong><small>Taxa de vitória</small></div></div></div>
  <div class="panel"><h2>♛ Ranking da demonstração</h2><p class="hint">Classificação local deste navegador. Ainda não é um ranking online entre jogadores reais.</p><div id="rankingList" class="ranking-list"></div></div>
  <div class="profile-grid"><div class="profile-panel"><h3>Seu estilo de combate</h3><div id="combatBars"></div><p class="hint" id="combatSummary"></p></div><div class="profile-panel"><h3>Diagnóstico do duelista</h3><p id="weaknessText" class="weakness">Seu ponto fraco será identificado conforme seu grimório.</p><h3 style="margin-top:16px">Sua melhor carta</h3><div id="bestCard" class="best-card">Entre na arena para revelar sua carta de destaque.</div></div></div>
@@ -382,10 +387,10 @@
  <input id="friendCatalogSearch" type="search" placeholder="Pesquisar entidade em todos os grimórios…" autocomplete="off" aria-label="Pesquisar cartas do catálogo" style="width:100%;margin:8px 0;background:#100c17;color:#fff;border:1px solid #665274;border-radius:9px;padding:11px">
  <div id="friendCatalogCount" class="hint">Catálogo completo</div>
  <div id="friendCardGrid" class="team-picks friend-card-grid"></div>
- <button type="button" id="friendArenaBtn" class="primary" disabled>⚔ ENTRAR NA ARENA COM AMIGOS · 2×2</button>
+ 
  <p class="hint" id="friendArenaHint">Selecione 3 entidades para continuar.</p>
 </div>
-<div class="setup-entry-actions"><div><strong id="entryReady">Equipe pronta para o combate</strong><small id="entrySummary">3 entidades selecionadas · escolha sua aposta e adversário</small></div><button id="start" class="primary setup-enter">⚔ ENTRAR NA ARENA</button><button id="setupBack">Voltar</button></div></section>
+<div class="setup-entry-actions"><div><strong id="entryReady">Equipe pronta para o combate</strong><small id="entrySummary">3 entidades selecionadas · escolha sua aposta e adversário</small></div><button id="start" class="primary setup-enter">⚔ INICIAR TREINO SOLO</button><button id="setupBack">Voltar</button></div></section>
 <section id="game" class="hidden"><div class="panel"><div class="hint">Seu deck: <b id="deckName"></b> · Turno: <b id="turn">1</b> · 8000 pontos de vida iniciais</div><div class="match-clock"><div><small>DURAÇÃO MÍNIMA · 5 MINUTOS</small><br><strong id="matchClock">00:00:00</strong></div><small id="matchClockStatus">A partida não tem hora para acabar.</small></div></div><div id="opponentInfo" class="opponent-card"><div class="opponent-avatar">♜</div><div><h3>Oráculo · IA</h3><div class="opponent-meta"><span>Adversário de treino</span><span>Grimório: —</span><span>Estilo: estratégico</span></div></div><div class="opponent-rank"><b>BRONZE</b>DESAFIO</div></div>
 <div class="intel-panel">
  <div class="head"><h3>♜ Análise do adversário</h3><button id="toggleOpponentIntel" type="button">Mostrar análise</button></div>
@@ -720,6 +725,15 @@ function renderFriendCards(){
   if(friendSelected.includes(key))friendSelected=friendSelected.filter(x=>x!==key);
   else if(friendSelected.length<3)friendSelected.push(key);
   renderFriendCards();saveFriendSelection();
+  if(friendSelected.length===3){
+   showPage('home');
+   setTimeout(()=>{
+    const arena=el('arcOnlineArena');
+    if(arena)arena.scrollIntoView({behavior:'smooth',block:'start'});
+    const status=el('arcOnlineStatus');
+    if(status)status.textContent='✦ Suas 3 entidades estão prontas! Sem código, toque em CRIAR MINHA SALA. Para entrar com um amigo, digite o código e use o mesmo botão.';
+   },180);
+  }
  });
  el('friendCardGrid').querySelectorAll('.team-pick').forEach(card=>card.onclick=e=>{if(e.target.closest('button'))return;card.querySelector('[data-friend-card]')?.click();});
 }
@@ -732,29 +746,6 @@ function initFriendLoadout(){
   renderFriendCards();
  });
  renderFriendCards();saveFriendSelection();
- el('friendArenaBtn').onclick=async()=>{
-  if(friendSelected.length!==3)return;
-  saveFriendSelection();
-  showPage('home');
-  setTimeout(async()=>{
-   const sb=window.arcanumSupabase;
-   let loggedIn=false;
-   if(sb){try{const {data}=await sb.auth.getUser();loggedIn=!!data?.user;}catch(e){}}
-   const arena=el('arcOnlineArena');
-   if(arena)arena.scrollIntoView({behavior:'smooth',block:'center'});
-   if(loggedIn){
-    const status=el('arcOnlineStatus');
-    if(status)status.textContent='Escalação salva! Agora crie uma sala ou digite o código de convite de um amigo.';
-   }else{
-    const account=el('onlineEmail');
-    const target=account?.closest('.panel')||arena;
-    if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
-    if(account)account.focus({preventScroll:true});
-    const hint=el('onlineStatus');
-    if(hint)hint.textContent='Entre na sua conta ARCANUM. Depois volte à Arena Online para criar uma sala ou entrar com o código de um amigo.';
-   }
-  },120);
- };
 }
 
 let chosen='Arcanos Maiores',deck=[],enemyDeck=[],hand=[],enemyHand=[],pf=[null,null,null,null,null],cf=[null,null,null,null,null],selected=-1,plp=8000,clp=8000,turn=1,drew=false,ended=false;
@@ -1287,7 +1278,7 @@ initOnline();
 </style><script>
 (()=> {
  const $=id=>document.getElementById(id);
- const ids=['arcOnlineCreate','arcOnlineJoin','arcOnlineStart','arcOnlineLeave','arcOnlineCopy','arcOnlineSend','arcOnlineChooseCards'];
+ const ids=['arcOnlineEnter','arcOnlineStart','arcOnlineLeave','arcOnlineCopy','arcOnlineSend'];
  const missingIds=ids.filter(id=>!$(id));
  if(missingIds.length){const note=$('arcOnlineStatus');if(note)note.textContent='Falha ao carregar os controles da arena: '+missingIds.join(', ');console.error('ARCANUM: controles ausentes',missingIds);return;}
  let roomId=null,roomCode=null,hostId=null,sub=null,currentUser=null,refreshing=false,refreshPending=false;
@@ -1474,7 +1465,7 @@ initOnline();
  async function openRoom(result){
   const row=Array.isArray(result)?result[0]:result;
   roomId=row.room_id;roomCode=row.room_code||row.code;showLobby(true);$('arcOnlineCode').value=roomCode;
-  await watch();await renderRoom();await publishLoadout();setTimeout(()=>document.getElementById('arcHolo')?.scrollIntoView({behavior:'smooth',block:'center'}),250);
+  await watch();await renderRoom();await publishLoadout();setTimeout(()=>document.getElementById('arcOnlineLobby')?.scrollIntoView({behavior:'smooth',block:'start'}),180);
  }
  async function publishLoadout(){
   const cards=window.arcanumFriendSelection||[];if(!roomId||cards.length!==3||!currentUser)return;
@@ -1482,25 +1473,32 @@ initOnline();
   if(error)status('Sala aberta, mas não foi possível enviar sua escalação: '+error.message);else status('Escalação enviada! Código '+roomCode+' pronto para compartilhar.');
  }
  window.addEventListener('arcanum-loadout-updated',()=>{if(roomId&&currentUser&&(window.arcanumFriendSelection||[]).length===3)publishLoadout();});
- $('arcOnlineCreate').onclick=async()=>{
-  const button=$('arcOnlineCreate');button.disabled=true;status('Verificando sua conta e conexão com a Arena…');
+  async function enterOnlineRoom(){
+  const button=$('arcOnlineEnter'),code=$('arcOnlineCode').value.trim().toUpperCase();
+  button.disabled=true;
   try{
    const user=await auth();if(!user)return;
    const sb=client();if(!sb)throw new Error('Supabase não foi inicializado. Recarregue a página.');
-   status('Conta conectada. Criando sua sala…');
-   const {data,error}=await sb.rpc('arcanum_create_room',{p_display_name:$('nameInput')?.value||'Duelista'});
-   if(error)throw new Error('O servidor recusou a criação ('+(error.code||'sem código')+'): '+error.message+(error.hint?' · '+error.hint:'')+(error.details?' · '+error.details:''));
-   const row=Array.isArray(data)?data[0]:data;
-   if(!row?.room_id||!row?.room_code)throw new Error('A função arcanum_create_room respondeu sem room_id/room_code. Verifique se setup-complete.sql foi executado no projeto Supabase correto.');
-   await openRoom(row);status('SALA CRIADA! Código: '+roomCode+'. Convide seus três amigos.');
-  }catch(e){console.error('ARCANUM create room:',e);status('ERRO AO CRIAR SALA: '+(e?.message||String(e)));}
+   if(code){
+    if(!/^[A-Z0-9]{6}$/.test(code))throw new Error('O código precisa ter 6 letras ou números.');
+    status('Entrando na sala '+code+'…');
+    const {data,error}=await sb.rpc('arcanum_join_room',{p_code:code,p_display_name:$('nameInput')?.value||'Duelista'});
+    if(error)throw error;
+    await openRoom(data);status('Você entrou na sala '+roomCode+'. Aguarde os outros duelistas.');
+   }else{
+    status('Criando sua sala 2×2…');
+    const {data,error}=await sb.rpc('arcanum_create_room',{p_display_name:$('nameInput')?.value||'Duelista'});
+    if(error)throw new Error('O servidor recusou a criação ('+(error.code||'sem código')+'): '+error.message+(error.hint?' · '+error.hint:'')+(error.details?' · '+error.details:''));
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row?.room_id||!row?.room_code)throw new Error('A função de criação respondeu sem room_id/código. Verifique a instalação do Supabase.');
+    await openRoom(row);status('SALA CRIADA! Código: '+roomCode+'. Compartilhe o convite com seus três amigos.');
+   }
+  }catch(e){console.error('ARCANUM enter room:',e);status('NÃO FOI POSSÍVEL ENTRAR: '+(e?.message||String(e)));}
   finally{button.disabled=false;}
- };
- $('arcOnlineJoin').onclick=async()=>{
-  const user=await auth();if(!user)return;const code=$('arcOnlineCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){status('Digite um código de sala com 6 caracteres.');return;}
-  try{const {data,error}=await client().rpc('arcanum_join_room',{p_code:code,p_display_name:$('nameInput')?.value||'Duelista'});if(error)throw error;await openRoom(data);}
-  catch(e){status('Não foi possível entrar: '+e.message);}
- };
+ }
+ $('arcOnlineEnter').onclick=enterOnlineRoom;
+ function updateEnterButton(){const code=$('arcOnlineCode').value.trim();$('arcOnlineEnter').textContent=code?'⚔ ENTRAR NA SALA':'⚔ CRIAR MINHA SALA';}
+ $('arcOnlineCode').addEventListener('input',updateEnterButton);
  $('arcOnlineStart').onclick=async()=>{
   try{const {error}=await client().rpc('arcanum_start_match',{p_room_id:roomId});if(error)throw error;await renderRoom();setTimeout(()=>document.getElementById('arcHolo')?.scrollIntoView({behavior:'smooth',block:'center'}),250);}
   catch(e){status('Não foi possível iniciar: '+e.message);}
@@ -1516,7 +1514,7 @@ initOnline();
   if(error)status('Falha no chat: '+error.message);else $('arcOnlineChatInput').value='';
  };
  $('arcOnlineChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('arcOnlineSend').click();});
- $('arcOnlineCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});const inviteCode=new URLSearchParams(location.search).get('room');if(inviteCode)$('arcOnlineCode').value=inviteCode.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+ $('arcOnlineCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});const inviteCode=new URLSearchParams(location.search).get('room');if(inviteCode){$('arcOnlineCode').value=inviteCode.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);updateEnterButton();}
  const sb=client();if(sb)sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(!currentUser)status('Faça login para usar a Arena Online.');});
 })();
 </script>
