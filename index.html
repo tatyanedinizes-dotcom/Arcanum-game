@@ -1464,7 +1464,7 @@ initOnline();
  }
  async function openRoom(result){
   const row=Array.isArray(result)?result[0]:result;
-  roomId=row.room_id;roomCode=row.room_code||row.code;showLobby(true);$('arcOnlineCode').value=roomCode;
+  roomId=row.room_id;roomCode=row.room_code||row.code;showLobby(true);$('arcOnlineCode').value=roomCode;updateEnterButton();
   await watch();await renderRoom();await publishLoadout();setTimeout(()=>document.getElementById('arcOnlineLobby')?.scrollIntoView({behavior:'smooth',block:'start'}),180);
  }
  async function publishLoadout(){
