@@ -291,7 +291,7 @@ function render(){
  });
  $('hTarget').innerHTML=targets.map(t=>'<option value="'+t.value+'">'+esc(t.label)+'</option>').join('')||'<option value="">Sem alvo disponível</option>';
  const selected=entities[Number($('hEntity').value)||0],hasAttack=entities.some(e=>e.position==='attack'&&!e.attacked);
- $('hPosition').disabled=true;$('hPosition').hidden=true;
+ $('hPosition').textContent='🛡 Posição: '+(entities[0]?.position==='defense'?'defesa':'ataque');$('hPosition').disabled=true;$('hPosition').hidden=true;
  $('hSummon').disabled=!myTurn||entities.length>=3||!available.length;
  $('hEntity').disabled=!myTurn||!entities.length;
  $('hAttack').disabled=!myTurn||!selected||selected.position!=='attack'||!!selected.attacked||!targets.length;
