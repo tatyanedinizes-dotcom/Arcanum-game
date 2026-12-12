@@ -711,8 +711,8 @@ function saveFriendSelection(){
  try{localStorage.setItem('arcanum_friend_selection',JSON.stringify(window.arcanumFriendSelection));}catch(e){}
  const ready=friendSelected.length===3;
  el('friendTeamCounter').textContent=friendSelected.length+' de 3 selecionadas';
- el('friendArenaBtn').disabled=!ready;
- el('friendArenaHint').textContent=ready?'Equipe pronta! Entre na sala 2×2 e convide mais três jogadores.':'Selecione '+(3-friendSelected.length)+' entidade(s) para continuar.';
+ const friendButton=el('friendArenaBtn');if(friendButton)friendButton.disabled=!ready;
+ el('friendArenaHint').textContent=ready?'Equipe pronta! Abrindo a entrada da sala 2×2…':'Selecione '+(3-friendSelected.length)+' entidade(s) para continuar.';
  window.dispatchEvent(new Event('arcanum-loadout-updated'));
 }
 function renderFriendCards(){
