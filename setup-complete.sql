@@ -169,7 +169,8 @@ declare v_room public.arcanum_rooms%rowtype; v_code text;
 begin
   if auth.uid() is null then raise exception 'Faça login para criar uma sala.'; end if;
   loop
-    v_code := upper(substr(encode(gen_random_bytes(5),'hex'),1,6));
+    -- Código curto para sala; não depende da extensão pgcrypto nem do schema extensions.
+    v_code := upper(substr(md5(random()::text || clock_timestamp()::text || pg_backend_pid()::text),1,6));
     exit when not exists(select 1 from public.arcanum_rooms r where r.code=v_code and r.status<>'finished');
   end loop;
   insert into public.arcanum_rooms(code,host_id) values(v_code,auth.uid()) returning * into v_room;
