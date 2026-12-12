@@ -1653,8 +1653,9 @@ initOnline();
     else if(value.startsWith('summon:'))sendBattleAction({type:'summon',cardIndex:Number(value.slice(7))});
    });
    zone.addEventListener('click',ev=>{
-    if(Number(zone.dataset.seat)!==mySeatNum||!myTurn||!selectedEntity)return;
-    if((selectedEntity.position||'attack')!==zone.dataset.zone)sendBattleAction({type:'set_position',entityIndex:selectedIndex,position:zone.dataset.zone});
+    const activeEntity=myEntities[selectedIndex];
+    if(Number(zone.dataset.seat)!==mySeatNum||!myTurn||!activeEntity)return;
+    if((activeEntity.position||'attack')!==zone.dataset.zone)sendBattleAction({type:'set_position',entityIndex:selectedIndex,position:zone.dataset.zone});
    });
   });
   box.querySelectorAll('[data-mp-empty-zone]').forEach(btn=>btn.onclick=ev=>{
