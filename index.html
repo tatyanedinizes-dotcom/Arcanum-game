@@ -417,7 +417,51 @@
 .arc-duel-hand-card small,.arc-duel-hand-card span{font-size:10px;color:#d8c8e0}
 .arc-duel-hand-card em{font-size:10px;color:#91e7ef;font-style:normal}
 @media(max-width:600px){.arc-duel-board{grid-template-columns:1fr 1fr;gap:6px}.arc-duel-player{padding:6px}.arc-duel-zone{min-height:125px;padding:3px}.arc-duel-zone>label{font-size:8px}.arc-duel-card b{font-size:11px}.arc-duel-empty{min-height:85px}.arc-duel-hand-card{min-width:112px}}
-</style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill coin-header" aria-live="polite">◈ <strong id="headerCoinBalance">10.000</strong> MOEDAS</span><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
+</style>
+<style id="arc-arena-art-direction-v3">
+/* ARCANUM: campo de batalha e arte em primeiro plano */
+#arcOnlineBattle{background:radial-gradient(ellipse at 50% 0%,#263b4a 0%,#111522 48%,#080910 100%);border:1px solid #a88a5a;box-shadow:inset 0 0 55px #b58b4820,0 18px 48px #000b}
+#arcOnlineBattle>h3{font-size:clamp(23px,4vw,36px);letter-spacing:.13em;text-shadow:0 3px 18px #d2a85c44}
+.arc-duel-score{border-color:#806a4b;color:#f1d8a1;letter-spacing:.16em}
+.arc-duel-score b{padding:7px 12px;border:1px solid #8e7654;border-radius:50%;background:#090b12;color:#f4d79a}
+.arc-duel-board{gap:12px;padding:13px;border:1px solid #9a8058;background:radial-gradient(ellipse at 50% 50%,#283a42 0%,#141c27 54%,#090b12 100%);box-shadow:inset 0 0 50px #c19a5520,0 14px 35px #0009}
+.arc-duel-board:before{height:1px;background:linear-gradient(90deg,transparent,#a88a5a,#d7c18d,#a88a5a,transparent);box-shadow:0 0 16px #d7c18d66}
+.arc-duel-board:after{border-color:#a88a5a88;background:#0b0d13;color:#e7d4a9;padding:5px 12px;font-size:8px;letter-spacing:.2em}
+.arc-duel-player{border-color:#8b7757;background:linear-gradient(145deg,#222b32f5,#10131bf7 75%);box-shadow:inset 0 0 25px #c9a15b12,0 8px 18px #0008}
+.arc-duel-player:nth-child(n+3){border-color:#80617e;background:linear-gradient(145deg,#302331f5,#12111af7 75%)}
+.arc-duel-player header{font-family:Georgia,serif;font-size:13px;letter-spacing:.04em}
+.arc-duel-player header span{font:10px system-ui;letter-spacing:.08em}
+.arc-duel-zone{min-height:188px;border:1px solid #6d6759;background:linear-gradient(160deg,#111720,#090c12);padding:6px;gap:7px}
+.arc-duel-zone.zone-active{border-color:#e0bf78;background:linear-gradient(160deg,#29251e,#0d1017);box-shadow:inset 0 0 22px #d4ae6124,0 0 12px #d4ae611c}
+.arc-duel-zone>label{font-size:9px;letter-spacing:.12em;color:#d4c39f}
+.arc-duel-card{min-height:148px;padding:5px;border:1px solid #b08d54;border-radius:9px;background:linear-gradient(160deg,#3b3031,#101117 72%);box-shadow:0 8px 20px #0009,inset 0 0 16px #d6b36a12;gap:4px}
+.arc-duel-card .portrait-frame{width:100%;height:108px;min-height:108px;border:1px solid #a88a5a;border-radius:6px;background:#090a10;overflow:hidden}
+.arc-duel-card .portrait-frame .portrait{width:100%;height:100%;object-fit:cover;object-position:center 22%;filter:saturate(1.05) contrast(1.08)}
+.arc-duel-card b{font: bold 13px Georgia;color:#ffe7b0}
+.arc-duel-card small{font-size:9px}
+.arc-duel-card-type{color:#e2c98e;letter-spacing:.12em}
+.arc-duel-stats span{border:1px solid #766344;background:#0a0c11;color:#f3d9a1;padding:4px 6px}
+.arc-duel-empty{min-height:120px;border:1px dashed #55504a;border-radius:7px;color:#87795f;background:radial-gradient(ellipse,#29241d55,transparent 70%)}
+.arc-duel-hand-card{min-width:132px;padding:7px;border:1px solid #8c7655;background:linear-gradient(155deg,#302934,#101117);box-shadow:0 7px 16px #0007}
+.arc-duel-hand-card .portrait-frame{height:100px;width:100%;border-radius:7px;overflow:hidden}
+.arc-duel-hand-card .portrait-frame .portrait{width:100%;height:100%;object-fit:cover}
+.arc-duel-hand-card em{font-style:normal;color:#e7cb8f;font-size:10px;letter-spacing:.1em}
+.arc-online-loadout{min-height:unset!important;padding:12px!important;background:linear-gradient(150deg,#1b242c,#0c1018)!important;border-color:#85704f!important}
+.arc-loadout-player{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;text-align:left}
+.arc-loadout-player b{font:18px Georgia!important;color:#f4dba7!important}
+.arc-loadout-player span{font-size:9px;color:#a8c4c6;letter-spacing:.12em;text-align:right}
+.arc-loadout-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.arc-loadout-entity{min-width:0;padding:6px;border:1px solid #665b4b;border-radius:9px;background:#090d13;text-align:center;overflow:hidden}
+.arc-loadout-entity .portrait-frame{height:118px;width:100%;margin:0 auto 6px;border-radius:6px;overflow:hidden}
+.arc-loadout-entity .portrait-frame .portrait{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.arc-loadout-entity b{display:block;font:12px Georgia!important;color:#f3dca9!important;overflow-wrap:anywhere}
+.arc-loadout-entity small{display:block;font-size:9px!important;color:#b9adb8!important}
+.arc-loadout-wait{display:grid;place-items:center;min-height:95px;color:#d7bd85;font:34px Georgia}
+.arc-loadout-wait small{font:11px system-ui!important;color:#b7aeb7!important}
+.arc-online-loadout:before{display:none!important;content:none!important}
+@media(max-width:600px){.arc-duel-board{gap:6px;padding:6px}.arc-duel-player{padding:6px}.arc-duel-zones{grid-template-columns:1fr 1fr;gap:4px}.arc-duel-zone{min-height:145px;padding:4px}.arc-duel-card{min-height:120px}.arc-duel-card .portrait-frame{height:78px;min-height:78px}.arc-duel-card b{font-size:10px}.arc-duel-stats span{font-size:8px;padding:3px}.arc-loadout-roster{gap:4px}.arc-loadout-entity{padding:4px}.arc-loadout-entity .portrait-frame{height:88px}.arc-loadout-entity b{font-size:10px!important}.arc-loadout-player{align-items:flex-start;flex-direction:column}.arc-loadout-player span{text-align:left}}
+</style>
+</head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill coin-header" aria-live="polite">◈ <strong id="headerCoinBalance">10.000</strong> MOEDAS</span><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
  <div class="home-hero"><div class="avatar-shell" id="avatarShell"><div class="avatar" id="playerAvatar">✦</div><span class="avatar-ornament" id="avatarOrnament">✧</span></div><div><div class="hint">PERFIL DO DUELISTA</div><h1 class="profile-name" id="playerName">Duelista</h1><p class="hint" id="playerRank">BRONZE · NÍVEL V</p><p class="hint" id="ornamentStatus">Moldura inicial · Grimório Bronze</p><p class="hint">Sua jornada, suas conquistas e sua entidade mais poderosa.</p><div class="actions"><input id="nameInput" maxlength="20" placeholder="Nome do jogador" style="max-width:190px"><button id="saveProfile">Salvar perfil</button><button id="changeAvatar">Avatar simbólico</button><label class="upload-avatar" for="avatarUpload">Enviar minha foto</label><input id="avatarUpload" type="file" accept="image/*" aria-label="Escolher foto do duelista" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;left:-10000px"></div></div></div>
@@ -1577,7 +1621,7 @@ initOnline();
    $('arcOnlineStart').disabled=liveGameState?.mode==='solo_ai'||!(allReady&&hostId===currentUser?.id&&room.status==='waiting');
    $('arcOnlineStart').textContent=liveGameState?.mode==='solo_ai'?'♛ Duelo individual ativo':room.status==='playing'?'⚔ Partida iniciada':allReady?'⚔ Iniciar duelo 2×2':players.length<4?'⚔ Aguardando jogadores ('+players.length+'/4)':'⚔ Aguardando as 4 escalações';
    status(liveGameState?.mode==='solo_ai'?'Duelo individual ativo: você contra o Oráculo do ARCANUM.':room.status==='playing'?'Arena aberta! As quatro posições estão conectadas.':allReady?'As quatro equipes estão prontas. O anfitrião pode iniciar.':'Compartilhe o código e aguarde os quatro jogadores escolherem suas entidades.');
-   $('arcOnlineLoadouts').innerHTML=players.map(p=>{const cards=loadouts[p.player_id]||[];return '<div class="arc-online-loadout"><b>'+safe(p.display_name)+'</b><small>'+ (cards.length===3?cards.map(c=>safe(c.name)+' · '+safe(c.deck)).join(' / '):'Escolhendo 3 entidades…')+'</small></div>';}).join('')+(liveGameState?.mode==='solo_ai'?'<div class="arc-online-loadout"><b>♛ Oráculo do ARCANUM · IA</b><small>Guardião do Vazio / Serpente do Eclipse / Oráculo Carmesim</small></div>':'');
+   $('arcOnlineLoadouts').innerHTML=players.map(p=>{const cards=loadouts[p.player_id]||[];const roster=cards.map(c=>'<div class="arc-loadout-entity">'+portrait(c.name)+'<b>'+safe(c.name)+'</b><small>'+safe(c.deck||'Entidade')+'</small></div>').join('');return '<div class="arc-online-loadout"><header class="arc-loadout-player"><b>'+safe(p.display_name)+'</b><span>'+ (cards.length===3?'EQUIPE COMPLETA':'PREPARANDO EQUIPE')+'</span></header>'+(cards.length===3?'<div class="arc-loadout-roster">'+roster+'</div>':'<div class="arc-loadout-wait">✧<small>Escolhendo 3 entidades…</small></div>')+'</div>';}).join('')+(liveGameState?.mode==='solo_ai'?'<div class="arc-online-loadout arc-oracle-loadout"><header class="arc-loadout-player"><b>♛ Oráculo do ARCANUM · IA</b><span>GUARDIÃO DO VAZIO</span></header><div class="arc-loadout-roster"><div class="arc-loadout-entity">'+portrait('O Diabo')+'<b>Guardião do Vazio</b><small>Oráculo</small></div><div class="arc-loadout-entity">'+portrait('A Lua')+'<b>Serpente do Eclipse</b><small>Oráculo</small></div><div class="arc-loadout-entity">'+portrait('A Torre')+'<b>Oráculo Carmesim</b><small>Oráculo</small></div></div></div>':'');
    const chats=events.filter(e=>e.event_type==='chat');$('arcOnlineChatLog').innerHTML=chats.map(e=>'<p><b>'+safe(e.payload?.username||'Duelista')+':</b> '+safe(e.payload?.text||'')+'</p>').join('')||'<p>✦ O chat da sala começa aqui.</p>';
    $('arcOnlineChatLog').scrollTop=$('arcOnlineChatLog').scrollHeight;
    const battle=$('arcOnlineBattle');battle.classList.remove('hidden');
