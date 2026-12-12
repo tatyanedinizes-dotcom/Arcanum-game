@@ -321,7 +321,8 @@
 <section id="home" class="panel">
  <div class="home-hero"><div class="avatar-shell" id="avatarShell"><div class="avatar" id="playerAvatar">✦</div><span class="avatar-ornament" id="avatarOrnament">✧</span></div><div><div class="hint">PERFIL DO DUELISTA</div><h1 class="profile-name" id="playerName">Duelista</h1><p class="hint" id="playerRank">BRONZE · NÍVEL V</p><p class="hint" id="ornamentStatus">Moldura inicial · Grimório Bronze</p><p class="hint">Sua jornada, suas conquistas e sua entidade mais poderosa.</p><div class="actions"><input id="nameInput" maxlength="20" placeholder="Nome do jogador" style="max-width:190px"><button id="saveProfile">Salvar perfil</button><button id="changeAvatar">Avatar simbólico</button><label class="upload-avatar" for="avatarUpload">Enviar minha foto</label><input id="avatarUpload" type="file" accept="image/*" hidden></div></div></div>
  <div class="panel"><h2>♛ Conta ARCANUM · Arena online</h2><p class="hint">Conta opcional. Você pode jogar como visitante, sem e-mail ou cadastro; uma conta é necessária apenas para guardar seu perfil entre dispositivos.</p><div class="online-panel"><div><input id="onlineEmail" type="email" autocomplete="email" placeholder="Seu e-mail"><input id="onlinePassword" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="margin-top:8px"><div class="actions"><button id="onlineSignup" class="primary">Criar conta</button><button id="onlineLogin">Entrar</button><button id="onlineLogout" class="hidden">Sair</button></div></div><div><b id="onlineAccountLabel">Visitante · dados apenas neste navegador</b><p id="onlineStatus" class="online-status">Estrutura online preparada; aguardando configuração.</p></div></div></div><section class="panel arc-online-arena" id="arcOnlineArena">
- <div class="arc-online-heading"><div><span class="arena-kicker">✦ MULTIPLAYER AO VIVO</span><h2>ARENA ONLINE · 2 CONTRA 2</h2><p class="hint">Crie uma sala privada, convide três amigos e acompanhe os quatro lugares em tempo real.</p></div><span class="arc-online-live">● ONLINE</span></div>
+ <div class="arc-online-heading"><div><span class="arena-kicker">✦ MULTIPLAYER AO VIVO</span><h2>ARENA ONLINE · 2 CONTRA 2</h2><p class="hint">Crie uma sala privada, convide três amigos e acompanhe os quatro lugares em tempo real.</p><p class="hint">Cada visitante novo recebe 1.000 moedas iniciais. O saldo e as compras ainda ficam salvos neste navegador, não são compartilhados entre jogadores.</p></div><span class="arc-online-live">● ONLINE</span></div>
+ <div class="arc-online-actions"><button type="button" id="arcOnlineChooseCards">🃏 Escolher minhas 3 cartas</button><small class="hint">Escolha suas entidades antes ou depois de entrar na sala. A escalação será enviada automaticamente.</small></div>
  <div class="arc-online-controls">
   <button class="primary" id="arcOnlineCreate">＋ Criar sala 2×2</button>
   <input id="arcOnlineCode" maxlength="6" placeholder="CÓDIGO DA SALA" autocomplete="off">
@@ -1262,7 +1263,7 @@ initOnline();
 </style><script>
 (()=> {
  const $=id=>document.getElementById(id);
- const ids=['arcOnlineCreate','arcOnlineJoin','arcOnlineStart','arcOnlineLeave','arcOnlineCopy','arcOnlineSend'];
+ const ids=['arcOnlineCreate','arcOnlineJoin','arcOnlineStart','arcOnlineLeave','arcOnlineCopy','arcOnlineSend','arcOnlineChooseCards'];
  const missingIds=ids.filter(id=>!$(id));
  if(missingIds.length){const note=$('arcOnlineStatus');if(note)note.textContent='Falha ao carregar os controles da arena: '+missingIds.join(', ');console.error('ARCANUM: controles ausentes',missingIds);return;}
  let roomId=null,roomCode=null,hostId=null,sub=null,currentUser=null,refreshing=false;
@@ -1341,6 +1342,11 @@ initOnline();
 
  const status=t=>{$('arcOnlineStatus').textContent=t;};
  const client=()=>window.arcanumSupabase||null;
+ $('arcOnlineChooseCards').onclick=()=>{
+  if(typeof window.showPage!=='function'){status('Não foi possível abrir a preparação. Recarregue o Arcanum.');return;}
+  window.showPage('setup');
+  setTimeout(()=>{$('friendLoadout')?.scrollIntoView({behavior:'smooth',block:'start'});},120);
+ };
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function auth(){
   const sb=client();
@@ -1362,6 +1368,14 @@ initOnline();
     const guest=guestData?.user;
     if(!guest){status('O servidor não confirmou a entrada como visitante. Tente novamente.');return null;}
     currentUser=guest;
+    try{
+     const starterKey='arcanum_guest_starter_granted';
+     const savedCoins=localStorage.getItem('arcanum_coins');
+     if(localStorage.getItem(starterKey)!=='yes'){
+      if(savedCoins===null||Number(savedCoins)<=0)localStorage.setItem('arcanum_coins','1000');
+      localStorage.setItem(starterKey,'yes');
+     }
+    }catch(storageError){console.warn('ARCANUM: não foi possível inicializar a carteira local.',storageError);}
     status('Você entrou como visitante! Abrindo a Arena…');
     return guest;
    }
