@@ -320,14 +320,14 @@
 
 <section id="home" class="panel">
  <div class="home-hero"><div class="avatar-shell" id="avatarShell"><div class="avatar" id="playerAvatar">✦</div><span class="avatar-ornament" id="avatarOrnament">✧</span></div><div><div class="hint">PERFIL DO DUELISTA</div><h1 class="profile-name" id="playerName">Duelista</h1><p class="hint" id="playerRank">BRONZE · NÍVEL V</p><p class="hint" id="ornamentStatus">Moldura inicial · Grimório Bronze</p><p class="hint">Sua jornada, suas conquistas e sua entidade mais poderosa.</p><div class="actions"><input id="nameInput" maxlength="20" placeholder="Nome do jogador" style="max-width:190px"><button id="saveProfile">Salvar perfil</button><button id="changeAvatar">Avatar simbólico</button><label class="upload-avatar" for="avatarUpload">Enviar minha foto</label><input id="avatarUpload" type="file" accept="image/*" hidden></div></div></div>
- <div class="panel"><h2>♛ Conta ARCANUM · Arena online</h2><p class="hint">Crie sua conta para guardar seu perfil, publicar seu avatar e entrar no ranking global.</p><div class="online-panel"><div><input id="onlineEmail" type="email" autocomplete="email" placeholder="Seu e-mail"><input id="onlinePassword" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="margin-top:8px"><div class="actions"><button id="onlineSignup" class="primary">Criar conta</button><button id="onlineLogin">Entrar</button><button id="onlineLogout" class="hidden">Sair</button></div></div><div><b id="onlineAccountLabel">Visitante · dados apenas neste navegador</b><p id="onlineStatus" class="online-status">Estrutura online preparada; aguardando configuração.</p></div></div></div><section class="panel arc-online-arena" id="arcOnlineArena">
+ <div class="panel"><h2>♛ Conta ARCANUM · Arena online</h2><p class="hint">Conta opcional. Você pode jogar como visitante, sem e-mail ou cadastro; uma conta é necessária apenas para guardar seu perfil entre dispositivos.</p><div class="online-panel"><div><input id="onlineEmail" type="email" autocomplete="email" placeholder="Seu e-mail"><input id="onlinePassword" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="margin-top:8px"><div class="actions"><button id="onlineSignup" class="primary">Criar conta</button><button id="onlineLogin">Entrar</button><button id="onlineLogout" class="hidden">Sair</button></div></div><div><b id="onlineAccountLabel">Visitante · dados apenas neste navegador</b><p id="onlineStatus" class="online-status">Estrutura online preparada; aguardando configuração.</p></div></div></div><section class="panel arc-online-arena" id="arcOnlineArena">
  <div class="arc-online-heading"><div><span class="arena-kicker">✦ MULTIPLAYER AO VIVO</span><h2>ARENA ONLINE · 2 CONTRA 2</h2><p class="hint">Crie uma sala privada, convide três amigos e acompanhe os quatro lugares em tempo real.</p></div><span class="arc-online-live">● ONLINE</span></div>
  <div class="arc-online-controls">
   <button class="primary" id="arcOnlineCreate">＋ Criar sala 2×2</button>
   <input id="arcOnlineCode" maxlength="6" placeholder="CÓDIGO DA SALA" autocomplete="off">
   <button id="arcOnlineJoin">Entrar na sala</button>
  </div>
- <div class="arc-online-note" id="arcOnlineStatus">Entre na sua conta ARCANUM para criar ou entrar numa sala.</div>
+ <div class="arc-online-note" id="arcOnlineStatus">Toque em Criar sala ou Entrar na sala para jogar como visitante — sem e-mail e sem cadastro.</div>
  <div id="arcOnlineLobby" class="hidden">
   <div class="arc-online-codebar"><div><small>CÓDIGO PARA CONVIDAR</small><strong id="arcOnlineRoomCode">------</strong></div><button id="arcOnlineCopy">Copiar convite</button></div>
   <div class="arc-online-teams">
@@ -1350,10 +1350,20 @@ initOnline();
    if(error)throw error;
    const user=data?.session?.user;
    if(!user){
-    status('LOGIN NECESSÁRIO: entre na sua conta no painel Conta ARCANUM acima e depois toque novamente em Criar sala 2×2.');
-    $('onlineEmail')?.closest('.panel')?.scrollIntoView({behavior:'smooth',block:'center'});
-    $('onlineEmail')?.focus({preventScroll:true});
-    return null;
+    status('Entrando como visitante…');
+    const {data:guestData,error:guestError}=await sb.auth.signInAnonymously({options:{data:{username:$('nameInput')?.value||'Duelista',arcanum_guest:true}}});
+    if(guestError){
+     const msg=guestError.message||String(guestError);
+     if(/anonymous|disabled|not enabled|provider/i.test(msg)){
+      status('O acesso de visitante ainda está desativado no Supabase. É preciso ativar Auth → Providers → Anonymous Sign-Ins no projeto ARCANUM. Detalhe: '+msg);
+     }else status('Não foi possível entrar como visitante: '+msg);
+     return null;
+    }
+    const guest=guestData?.user;
+    if(!guest){status('O servidor não confirmou a entrada como visitante. Tente novamente.');return null;}
+    currentUser=guest;
+    status('Você entrou como visitante! Abrindo a Arena…');
+    return guest;
    }
    currentUser=user;return user;
   }catch(e){
