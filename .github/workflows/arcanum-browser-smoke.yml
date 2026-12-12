@@ -87,6 +87,7 @@ jobs:
             const browser = await chromium.launch({ headless: true });
             const clients = [];
             const errors = [];
+            const networkErrors = [];
             let roomId = null;
             let roomCode = null;
             const fail = (label, value) => { throw new Error(label + ': ' + (typeof value === 'string' ? value : JSON.stringify(value))); };
@@ -95,7 +96,8 @@ jobs:
                 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
                 const page = await context.newPage();
                 page.on('pageerror', e => errors.push('P' + (n+1) + ': ' + e.message));
-                page.on('console', m => { if (m.type() === 'error') errors.push('P' + (n+1) + ': ' + m.text()); });
+                page.on('console', m => { if (m.type() === 'error' && !m.text().includes('Failed to load resource')) errors.push('P' + (n+1) + ': ' + m.text()); });
+                page.on('response', r => { if (r.status() >= 400) networkErrors.push('P' + (n+1) + ' HTTP ' + r.status() + ' ' + r.url()); });
                 await page.goto(BASE + '-' + n, { waitUntil: 'domcontentloaded', timeout: 45000 });
                 await page.waitForFunction(() => !!window.arcanumSupabase && !!window.supabase, { timeout: 20000 });
                 await page.waitForSelector('#goArena', { timeout: 15000 });
@@ -191,7 +193,7 @@ jobs:
               });
               if (!avatar) fail('O perfil não guardou a URL do avatar', avatar);
 
-              if (errors.length) fail('Erros de JavaScript durante multiplayer/avatar', errors);
+              if (errors.length || networkErrors.length) fail('Erros durante multiplayer/avatar', { javascript: errors, network: networkErrors });
               console.log('PASSOU: 4 sessões anônimas independentes, criação e entrada por código, quatro lugares, quatro loadouts, Realtime, início da partida, invocação no servidor e upload de avatar.');
               console.log('Sala temporária validada: ' + roomCode);
 
