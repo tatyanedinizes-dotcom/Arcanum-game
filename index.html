@@ -1527,7 +1527,8 @@ initOnline();
 
  const status=t=>{$('arcOnlineStatus').textContent=t;};
  const client=()=>window.arcanumSupabase||null;
- $('arcOnlineChooseCards').onclick=()=>{
+ const chooseCardsButton=$('arcOnlineChooseCards');
+ if(chooseCardsButton)chooseCardsButton.onclick=()=>{
   const enterSetup=$('goArena');
   if(!enterSetup){status('Tela de preparação não encontrada. Atualize a página.');return;}
   enterSetup.click();
