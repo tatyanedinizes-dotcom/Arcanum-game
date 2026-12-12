@@ -316,6 +316,28 @@
 @keyframes heroGlow{from{box-shadow:0 0 3px #d8b46b22}to{box-shadow:0 0 18px #d8b46b55}}
 @keyframes starDrift{50%{transform:translateY(-9px) rotate(25deg);opacity:.45}}
 @media(max-width:500px){.victory-heroes{gap:5px}.victory-hero{padding:5px 3px}.victory-portrait{height:92px}.victory-hero b{font-size:13px}.victory-thanks{font-size:10px}}
+</style><style id="arc-arena-visual-refresh">
+#arcOnlineBattle{padding:18px;border:1px solid #67d9e8;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#1b4355,#101827 52%,#090d17);box-shadow:0 0 30px #43d5ed22,inset 0 0 30px #0bd4ef12;overflow:hidden}
+#arcOnlineBattle>h3{font:30px Georgia;color:#f4d99e;letter-spacing:2px;text-align:center;margin:0 0 8px}
+#arcOnlineBattle>p{color:#a7e9f4;text-align:center;font-size:13px;border-bottom:1px solid #427785;padding-bottom:12px}
+#arcOnlineBattle .arc-online-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#arcOnlineBattle .arc-online-loadout{position:relative;min-width:0;min-height:180px;padding:14px 10px 12px;border:1px solid #5cc5d5;border-radius:16px;background:radial-gradient(ellipse at 50% 15%,#286078,#121b2b 70%);text-align:center;overflow:hidden;box-shadow:inset 0 0 22px #65e5ff18}
+#arcOnlineBattle .arc-online-loadout:nth-child(even){border-color:#b17ac3;background:radial-gradient(ellipse at 50% 15%,#593b67,#171426 70%)}
+#arcOnlineBattle .arc-online-loadout:before{content:"✧";display:grid;place-items:center;width:78px;height:78px;margin:0 auto 10px;border:2px solid #b5f7ff;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eaffff,#49c6dc 28%,#174b70 72%);box-shadow:0 0 22px #55dfff;color:white;font:42px Georgia;text-shadow:0 0 12px white;animation:arcAuraPulse 2.6s ease-in-out infinite}
+#arcOnlineBattle .arc-online-loadout:nth-child(even):before{border-color:#f0c4ff;background:radial-gradient(circle at 35% 30%,#fff0ff,#bd6bd0 28%,#542d72 72%);box-shadow:0 0 22px #d17aff}
+#arcOnlineBattle .arc-online-loadout b{display:block;color:#ffe5a7;font:18px Georgia;overflow-wrap:anywhere}
+#arcOnlineBattle .arc-online-loadout small{display:block;color:#c7e4ed;font-size:12px;margin-top:5px;overflow-wrap:anywhere}
+#arcOnlineBattle .arc-online-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin-top:14px;border:1px solid #477f8d;border-radius:13px;background:#0b1522}
+#arcOnlineBattle .arc-online-actions select{flex:1 1 100%;min-width:0;padding:11px;background:#101d2b;color:white;border:1px solid #528d9b;border-radius:8px}
+#arcOnlineBattle .arc-online-actions button{flex:1 1 42%;min-height:46px;background:linear-gradient(145deg,#244b5a,#172637);border-color:#64c6d8;font-size:12px}
+#arcOnlineBattle .arc-online-actions button:nth-of-type(2){border-color:#c18ad3;background:linear-gradient(145deg,#57365f,#29203b)}
+#arcOnlineBattle h4{color:#f2d89e;font:18px Georgia;margin:18px 0 8px}
+#arcOnlineBattle .arc-online-chatlog{max-height:150px;overflow:auto;padding:10px;border:1px solid #385b6a;border-radius:10px;background:#080e18;color:#c9dce6;font-size:12px}
+#arcOnlineBattle .arc-online-chatlog p{margin:5px 0}
+#arcSocial{width:min(310px,calc(100vw - 24px));right:10px;bottom:10px;padding:9px;background:#15101eef;border-color:#6db9c8;box-shadow:0 8px 26px #000b}
+#arcSocial header{font-size:14px;margin:0}
+@keyframes arcAuraPulse{50%{transform:scale(1.06);filter:brightness(1.25)}}
+@media(max-width:600px){#arcOnlineBattle{padding:10px}#arcOnlineBattle>h3{font-size:23px}#arcOnlineBattle .arc-online-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#arcOnlineBattle .arc-online-loadout{min-height:160px;padding:10px 5px}#arcOnlineBattle .arc-online-loadout:before{width:62px;height:62px;font-size:32px}#arcOnlineBattle .arc-online-loadout b{font-size:14px}#arcOnlineBattle .arc-online-loadout small{font-size:10px}#arcOnlineBattle .arc-online-actions button{flex:1 1 100%}}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">ARCANUM</div><div class="sub">A GUERRA DAS ENTIDADES</div></div><div class="actions"><button id="headerHome">⌂ Menu principal</button><span class="pill coin-header" aria-live="polite">◈ <strong id="headerCoinBalance">1.000</strong> MOEDAS</span><span class="pill">FASE 1 · PROTÓTIPO DE DUELO</span></div></header>
 
 <section id="home" class="panel">
