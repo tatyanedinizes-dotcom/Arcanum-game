@@ -155,8 +155,7 @@ jobs:
               // Confirm all four seats and four loadouts are visible to the host via Realtime.
               await clients[0].page.waitForFunction(() => {
                 const seats = document.getElementById('arcOnlineTeamA')?.innerText + ' ' + document.getElementById('arcOnlineTeamB')?.innerText;
-                return (text.match(/\/Escolhendo 3 entidades|\/ /g) || []).length >= 0 &&
-                  (seats.match(/CONECTADO|VOCÊ/g) || []).length === 4 &&
+                return (seats.match(/CONECTADO|VOCÊ/g) || []).length === 4 &&
                   document.getElementById('arcOnlineStart')?.disabled === false;
               }, { timeout: 30000 });
 
