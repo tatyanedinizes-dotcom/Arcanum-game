@@ -222,6 +222,9 @@ jobs:
               const combatView = await clients[0].page.evaluate(() => ({
                 damage: 3000 - Number(window.ArcanumOnline?.room?.game_state?.hp?.[2] || 3000),
                 animation: !!document.querySelector('#arcOnlineBattle .arc-duel-player.arc-lunge') && !!document.querySelector('#arcOnlineBattle .arc-duel-player.arc-hit'),
+                animationDebug: window.__arcLastAnimationDebug || null,
+                lastAction: window.ArcanumOnline?.room?.game_state?.lastAction || null,
+                playerSeats: [...document.querySelectorAll('#arcOnlineBattle .arc-duel-player')].map(x => ({seat:x.dataset.playerSeat,classes:x.className})),
                 threeD: document.getElementById('hStage')?.classList.contains('three-ready') || false,
                 canvas: !!document.querySelector('#hStage canvas.arcanum-3d-canvas'),
                 fallback: !!document.querySelector('#hStage .fighter .avatar svg')
