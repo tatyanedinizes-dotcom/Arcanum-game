@@ -98,7 +98,7 @@ jobs:
                 const page = await context.newPage();
                 page.on('pageerror', e => errors.push('P' + (n+1) + ': ' + e.message));
                 page.on('console', m => { if (m.type() === 'error' && !m.text().includes('Failed to load resource')) errors.push('P' + (n+1) + ': ' + m.text()); });
-                page.on('response', r => { if (r.status() >= 400) networkErrors.push('P' + (n+1) + ' HTTP ' + r.status() + ' ' + r.url()); });
+                page.on('response', r => { const expectedCombatRejection = r.status() === 400 && /\/rpc\/arcanum_submit_action(?:\?|$)/.test(r.url()); if (r.status() >= 400 && !expectedCombatRejection) networkErrors.push('P' + (n+1) + ' HTTP ' + r.status() + ' ' + r.url()); });
                 await page.goto(BASE + '-' + n, { waitUntil: 'domcontentloaded', timeout: 45000 });
                 await page.waitForFunction(() => !!window.arcanumSupabase && !!window.supabase, { timeout: 20000 });
                 await page.waitForSelector('#goArena', { timeout: 15000 });
