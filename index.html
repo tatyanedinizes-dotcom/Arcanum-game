@@ -749,7 +749,7 @@ function portrait(name){
  'Inanna':['#d6a36e','#3a1c28','✧','Inanna, rainha do céu e da guerra','star'],
  'Morrigan':['#9b9db9','#171c2b','♜','Morrigan, rainha-fantasma da batalha','raven']
  };
- const d=designs[name]||['#b9a16d','#211b2b','✦',name,'crown'], gold=d[0],bg=d[1],sig=d[2],desc=d[3],kind=d[4];
+ const owner=Object.keys(source).find(deckName=>(source[deckName]||[]).some(c=>c[0]===name))||'Arcanos Maiores';const seed=Array.from(String(name)).reduce((n,ch)=>((n*31)+ch.charCodeAt(0))>>>0,17);const palettes={'Arcanos Maiores':['#b9a16d','#211b2b','#d8c6ff'],'Demônios':['#d45a67','#2a101c','#a58bd5'],'Deusas':['#77c7c3','#173b3b','#e6c27a']};const palette=palettes[owner],sigils=['✦','☾','♜','⚔','♛','✧','☼','◇','⚜','❖','♠','✺'];const kinds=['crown','horn','sea','moon','star','helm','raven','wheel'];const d=designs[name]||[palette[seed%3],palette[(seed+1)%3],sigils[seed%sigils.length],name+' · '+owner,kinds[seed%kinds.length]], gold=d[0],bg=d[1],sig=d[2],desc=d[3],kind=d[4];
  const horns=kind==='horn'?'<path d="M66 65Q25 12 48 7Q76 16 79 48M114 65Q155 12 132 7Q104 16 101 48" fill="none" stroke="'+gold+'" stroke-width="8"/>':'';
  const head=kind==='lion'?'<path d="M90 27Q35 18 34 79Q27 131 90 145Q153 131 146 79Q145 18 90 27Z" fill="'+gold+'" opacity=".35"/><path d="M58 67Q90 47 122 67L116 104Q90 135 64 104Z" fill="#d9a36b"/>':'<path d="M90 35Q58 35 56 77Q54 111 90 119Q126 111 124 77Q122 35 90 35Z" fill="#bd8c70"/>';
  const hair=kind==='lion'?'<path d="M52 56Q38 6 90 12Q142 6 128 56L119 117 105 93 90 110 75 93 61 117Z" fill="'+gold+'" opacity=".9"/>':'<path d="M54 76Q42 19 90 18Q138 19 126 76L120 113 108 93 90 106 72 93 60 113Z" fill="#17131d" stroke="'+gold+'" stroke-width="3"/>';
@@ -1392,18 +1392,18 @@ initOnline();
  async function publishLoadout(){
   const cards=window.arcanumFriendSelection||[];if(!roomId||cards.length!==3||!currentUser)return;
   const {error}=await client().from('arcanum_room_events').insert({room_id:roomId,player_id:currentUser.id,event_type:'presence',payload:{kind:'loadout',username:$('nameInput')?.value||'Duelista',cards}});
-  if(error)status('Sala aberta, mas não foi possível enviar sua escalação: '+error.message);
+  if(error)status('Sala aberta, mas não foi possível enviar sua escalação: '+error.message);else status('Escalação enviada! Código '+roomCode+' pronto para compartilhar.');
  }
  $('arcOnlineCreate').onclick=async()=>{
   const user=await auth();if(!user)return;const sb=client();
   $('arcOnlineCreate').disabled=true;
-  try{if((window.arcanumFriendSelection||[]).length!==3)throw new Error('Volte à preparação e escolha 3 entidades para sua equipe.');const {data,error}=await sb.rpc('arcanum_create_room',{p_display_name:$('nameInput')?.value||'Duelista'});if(error)throw error;await openRoom(data);}
+  try{const {data,error}=await sb.rpc('arcanum_create_room',{p_display_name:$('nameInput')?.value||'Duelista'});if(error)throw error;await openRoom(data);}
   catch(e){status('Não foi possível criar a sala: '+e.message);}
   finally{$('arcOnlineCreate').disabled=false;}
  };
  $('arcOnlineJoin').onclick=async()=>{
   const user=await auth();if(!user)return;const code=$('arcOnlineCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){status('Digite um código de sala com 6 caracteres.');return;}
-  try{if((window.arcanumFriendSelection||[]).length!==3)throw new Error('Volte à preparação e escolha 3 entidades para sua equipe.');const {data,error}=await client().rpc('arcanum_join_room',{p_code:code,p_display_name:$('nameInput')?.value||'Duelista'});if(error)throw error;await openRoom(data);}
+  try{const {data,error}=await client().rpc('arcanum_join_room',{p_code:code,p_display_name:$('nameInput')?.value||'Duelista'});if(error)throw error;await openRoom(data);}
   catch(e){status('Não foi possível entrar: '+e.message);}
  };
  $('arcOnlineStart').onclick=async()=>{
@@ -1414,14 +1414,14 @@ initOnline();
   if(!roomId)return;try{const {error}=await client().rpc('arcanum_leave_room',{p_room_id:roomId});if(error)throw error;if(sub)await client().removeChannel(sub);sub=null;roomId=null;roomCode=null;showLobby(false);status('Você saiu da sala.');}
   catch(e){status('Não foi possível sair: '+e.message);}
  };
- $('arcOnlineCopy').onclick=async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);status('Código '+roomCode+' copiado! Envie aos seus três amigos.');}catch(e){status('Código da sala: '+roomCode+' — selecione e copie.');}};
+ $('arcOnlineCopy').onclick=async()=>{if(!roomCode)return;const invite=location.origin+location.pathname+'?room='+encodeURIComponent(roomCode);try{if(navigator.share){await navigator.share({title:'Convite para a Arena ARCANUM',text:'Entre na minha sala 2×2. Código: '+roomCode,url:invite});status('Convite compartilhado!');}else{await navigator.clipboard.writeText(invite);status('Link do convite copiado! Código: '+roomCode);}}catch(e){try{await navigator.clipboard.writeText(roomCode);status('Código '+roomCode+' copiado.');}catch(_){status('Código da sala: '+roomCode+' · Link: '+invite);}}};
  $('arcOnlineSend').onclick=async()=>{
   const user=await auth();if(!user||!roomId)return;const text=$('arcOnlineChatInput').value.trim();if(!text)return;
   const {error}=await client().from('arcanum_room_events').insert({room_id:roomId,player_id:user.id,event_type:'chat',payload:{username:$('nameInput')?.value||user.email?.split('@')[0]||'Duelista',text}});
   if(error)status('Falha no chat: '+error.message);else $('arcOnlineChatInput').value='';
  };
  $('arcOnlineChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('arcOnlineSend').click();});
- $('arcOnlineCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
+ $('arcOnlineCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});const inviteCode=new URLSearchParams(location.search).get('room');if(inviteCode)$('arcOnlineCode').value=inviteCode.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
  const sb=client();if(sb)sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(!currentUser)status('Faça login para usar a Arena Online.');});
 })();
 </script>
