@@ -89,6 +89,7 @@ jobs:
             const errors = [];
             const networkErrors = [];
             let roomId = null;
+            let aiRoomId = null;
             let roomCode = null;
             const fail = (label, value) => { throw new Error(label + ': ' + (typeof value === 'string' ? value : JSON.stringify(value))); };
             try {
@@ -309,11 +310,46 @@ jobs:
               });
               if (!avatar) fail('O perfil não guardou a URL do avatar', avatar);
 
+              // Module 8: create a solo room and let the server-controlled Oracle take its own turn.
+              await clients[0].page.locator('#arcOnlineAI').tap();
+              await clients[0].page.waitForFunction(() => window.ArcanumOnline?.room?.game_state?.mode === 'solo_ai', { timeout: 20000 });
+              aiRoomId = await clients[0].page.evaluate(() => window.ArcanumOnline?.room?.id || null);
+              if (!aiRoomId) fail('Módulo 8: sala individual da IA não foi criada');
+              await clients[0].page.evaluate(async () => {
+                await window.ArcanumOnline.sendAction({ type: 'summon', cardIndex: 0 });
+                await window.ArcanumOnline.sendAction({ type: 'end' });
+              });
+              await clients[0].page.waitForFunction(() => {
+                const state = window.ArcanumOnline?.room?.game_state;
+                return state?.mode === 'solo_ai' && state?.turnSeat === 1 && state?.round === 2 &&
+                  state?.lastAction?.seat === 3 && state?.lastAction?.actorName === 'Oráculo do ARCANUM';
+              }, { timeout: 20000 });
+              const oracleTurn = await clients[0].page.evaluate(() => {
+                const state = window.ArcanumOnline?.room?.game_state;
+                return {
+                  mode: state?.mode,
+                  round: state?.round,
+                  turnSeat: state?.turnSeat,
+                  oracle: state?.players?.[2]?.name,
+                  oracleControlled: state?.players?.[2]?.isAI,
+                  lastActor: state?.lastAction?.actorName,
+                  hp: state?.hp,
+                  aiAssistantHidden: document.getElementById('hAiTurn')?.hidden,
+                  playerCanAct: !document.getElementById('hEnd')?.disabled
+                };
+              });
+              if (oracleTurn.mode !== 'solo_ai' || !oracleTurn.oracleControlled || oracleTurn.lastActor !== 'Oráculo do ARCANUM' ||
+                  !oracleTurn.aiAssistantHidden || !oracleTurn.playerCanAct) fail('Módulo 8: o Oráculo não executou um turno autônomo válido', oracleTurn);
+              console.log('MÓDULO 8 PASSOU: duelo individual criado; Oráculo invocou, atacou pelo servidor e devolveu o turno ao jogador.');
+
               if (errors.length || networkErrors.length) fail('Erros durante multiplayer/avatar', { javascript: errors, network: networkErrors });
               console.log('PASSOU: 4 sessões anônimas independentes, criação e entrada por código, quatro lugares, quatro loadouts, Realtime, início da partida, invocação no servidor e upload de avatar.');
               console.log('Sala temporária validada: ' + roomCode);
 
             } finally {
+              if (aiRoomId && clients[0]) {
+                try { await clients[0].page.evaluate(async (id) => { await window.arcanumSupabase.rpc('arcanum_leave_room', { p_room_id: id }); }, aiRoomId); } catch (_) {}
+              }
               if (roomId) {
                 for (let n = clients.length - 1; n >= 0; n--) {
                   try {
